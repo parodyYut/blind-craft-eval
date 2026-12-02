@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taktil R-01 — Pocket mechanical field recorder</title>
+<meta name="description" content="Taktil R-01: a 148 g milled-aluminum field recorder with a brass gain wheel, three-position pattern toggle and no touchscreen. First numbered run of 500, $490, shipping Autumn 2026.">
+<meta name="theme-color" content="#ebe8e0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23161614'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23c39a4b'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#controls">Skip to the controls</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="mark" href="#top" aria-label="Taktil R-01, top of page"><span class="mark-name">TAKTIL</span><span class="mark-model">R-01</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#controls">Controls</a>
+      <a href="#float">32-bit float</a>
+      <a href="#specs">Specs</a>
+      <a href="#logbook">Logbook</a>
+    </nav>
+    <a class="btn btn-sm" href="#reserve">Reserve · $490</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- 01 HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span>Numbered run 01</span><span>500 units</span><span>Autumn 2026</span></p>
+      <h1><span class="h1-line">Take the sound.</span> <span class="h1-line">Leave the screen.</span></h1>
+      <p class="lede">R-01 is a 148&nbsp;g field recorder machined from 6061 aluminum in Zurich. A brass wheel, a three-position toggle, a red switch. Nothing to wake, no menu to find while the moment passes.</p>
+      <div class="cta-row">
+        <a class="btn" href="#reserve">Reserve a number · $490</a>
+        <a class="link-arrow" href="#controls">Feel the controls <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <figure class="hero-device">
+      <div class="device" id="hero-device" data-device></div>
+      <figcaption class="hint">
+        <span class="hint-text">Drag the brass wheel. Throw the toggle. Press the red switch.</span>
+        <span class="hint-live" id="hero-live" aria-hidden="true">Detent 12 / 24 · +24 dB · Cardioid · Standby</span>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="wrap">
+    <dl class="factbar">
+      <div><dt>Weight</dt><dd>148 g</dd></div>
+      <div><dt>Body</dt><dd>92 × 58 × 14 mm</dd></div>
+      <div><dt>Recording</dt><dd>32-bit float · 96 kHz</dd></div>
+      <div><dt>Battery</dt><dd>18 h, removable</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 02 TENSION -->
+<section class="tension" id="why">
+  <div class="wrap tension-grid">
+    <div class="tension-head reveal">
+      <p class="eyebrow"><span>01</span><span>The problem with a phone</span></p>
+      <h2>The take you wanted happened while you were checking the meter.</h2>
+    </div>
+    <ol class="notes">
+      <li class="reveal" style="--i:1">
+        <span class="note-no">i.</span>
+        <h3>Glass between you and the room</h3>
+        <p>A touchscreen needs your eyes. Gloves, rain, a camera in your other hand: none of them help. Every tap is a second you weren’t listening.</p>
+      </li>
+      <li class="reveal" style="--i:2">
+        <span class="note-no">ii.</span>
+        <h3>Auto-gain guesses</h3>
+        <p>It pumps the room tone up between lines and ducks the first word of the next. You find out in the edit, when nothing can be done.</p>
+      </li>
+      <li class="reveal" style="--i:3">
+        <span class="note-no">iii.</span>
+        <h3>The red peak</h3>
+        <p>Set the level for the whisper and the slam clips. Set it for the slam and the whisper is hiss. You have to choose before you know which one is coming.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- 03 EXPLORER -->
+<section class="explore" id="controls">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow"><span>02</span><span>The controls</span></p>
+      <h2>Four controls. Your thumb already knows them.</h2>
+      <p class="lede">Everything below is live. Turn the wheel through its 24 detents, throw the toggle, press the switch, then drag the sound source around the pickup pattern.</p>
+    </div>
+
+    <div class="bench reveal">
+      <div class="device device-lg" id="explorer-device" data-device></div>
+      <button class="feedback" id="feedback" type="button" aria-pressed="false">
+        <span class="feedback-dot" aria-hidden="true"></span>
+        <span>Detent click &amp; haptics: <b id="feedback-state">off</b></span>
+      </button>
+    </div>
+
+    <ol class="legend">
+      <li class="reveal" style="--i:0"><span class="legend-no">1</span><div><h3>Gain wheel</h3><p>Weighted brass, 24 detents, 2&nbsp;dB a click. Drag it, or focus it and use ← →.</p></div></li>
+      <li class="reveal" style="--i:1"><span class="legend-no">2</span><div><h3>Pattern toggle</h3><p>Cardioid, Stereo XY, Omni. Three positions, nothing in between.</p></div></li>
+      <li class="reveal" style="--i:2"><span class="legend-no">3</span><div><h3>E-ink strip</h3><p>Level and timecode with no backlight to wash out in sun.</p></div></li>
+      <li class="reveal" style="--i:3"><span class="legend-no">4</span><div><h3>Record switch</h3><p>Red anodized and recessed, so a coat pocket can’t press it.</p></div></li>
+    </ol>
+
+    <div class="pattern-lab">
+      <div class="polar-wrap reveal">
+        <svg id="polar" viewBox="-210 -210 420 420" role="group" aria-label="Pickup pattern. Drag the speaker around the capsule to change the angle of the sound source.">
+          <g id="polar-grid"></g>
+          <path id="polar-r" class="lobe lobe-r" d=""/>
+          <path id="polar-l" class="lobe lobe-l" d=""/>
+          <g class="polar-device" aria-hidden="true">
+            <rect x="-20" y="-13" width="40" height="26" rx="5"/>
+            <circle cx="-7" cy="-13" r="2.6"/><circle cx="7" cy="-13" r="2.6"/>
+          </g>
+          <g id="polar-src" class="src" tabindex="0" role="slider" aria-label="Sound source angle" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0 degrees, directly in front">
+            <circle class="src-hit" r="26"/>
+            <circle class="src-dot" r="13"/>
+            <path class="src-wave" d="M-3,-6 q6,6 0,12 M2,-9 q9,9 0,18"/>
+          </g>
+        </svg>
+      </div>
+      <div class="pattern-info reveal" style="--i:1">
+        <p class="eyebrow"><span>Pickup pattern</span></p>
+        <div class="seg" role="group" aria-label="Mic pattern">
+          <button type="button" data-pattern="0" aria-pressed="true">Cardioid</button>
+          <button type="button" data-pattern="1" aria-pressed="false">Stereo XY</button>
+          <button type="button" data-pattern="2" aria-pressed="false">Omni</button>
+        </div>
+        <h3 id="pattern-title">Cardioid</h3>
+        <p id="pattern-text" class="pattern-text">Hears the front, rejects the rear. For dialogue, one instrument, the thing you’re holding it up to.</p>
+        <dl class="readouts">
+          <div><dt>Source</dt><dd id="ro-angle">0°</dd></div>
+          <div><dt>Pickup at source</dt><dd id="ro-pickup">0.0 dB</dd></div>
+          <div><dt>Gain</dt><dd id="ro-gain">+24 dB</dd></div>
+          <div><dt>Strip reads</dt><dd id="ro-level">—</dd></div>
+        </dl>
+        <p class="micro">Push the source to 180° on Cardioid and watch the strip fall away. That’s the null.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 FLOAT -->
+<section class="float" id="float">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow"><span>03</span><span>32-bit float · 96 kHz</span></p>
+      <h2>Set the gain for the whisper. The slam can’t hurt you.</h2>
+      <p class="lede">A door slams two metres away. The same moment, recorded twice: once in a fixed-point file with a hard ceiling, once in 32-bit float. Move the slider to change how loud it was.</p>
+    </div>
+
+    <div class="float-ctl reveal">
+      <label for="slam">How loud was the slam?</label>
+      <input id="slam" type="range" min="-12" max="18" step="0.5" value="9" aria-describedby="slam-out">
+      <output id="slam-out" for="slam">+9.0 dB over the ceiling</output>
+    </div>
+
+    <div class="traces">
+      <figure class="trace reveal">
+        <figcaption><b>Fixed-point file</b><span id="fixed-note">—</span></figcaption>
+        <svg id="trace-fixed" viewBox="0 0 600 280" role="img" aria-label="Waveform in a fixed-point file. Peaks above the ceiling are flattened."></svg>
+      </figure>
+      <figure class="trace reveal" style="--i:1">
+        <figcaption><b>32-bit float, R-01</b><span id="float-note">—</span></figcaption>
+        <svg id="trace-float" viewBox="0 0 600 280" role="img" aria-label="Waveform in a 32-bit float file. Peaks above the ceiling are intact."></svg>
+      </figure>
+    </div>
+
+    <div class="float-foot reveal">
+      <button class="btn btn-light" id="post" type="button" aria-pressed="false">Pull the peak down in the edit</button>
+      <p class="micro">Capsules and preamps still have physical limits. Float removes the one inside the file, and with it the gain anxiety.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 SPECS -->
+<section class="specs" id="specs">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow"><span>04</span><span>The object</span></p>
+      <h2>148 grams, most of it metal.</h2>
+      <p class="lede">One bead-blasted enclosure milled from 6061 aluminum. The weight you feel is the brass wheel and the aluminum around it. It fits a shirt pocket at 14&nbsp;mm thick.</p>
+    </div>
+
+    <div class="specs-grid">
+      <figure class="drawing reveal">
+        <svg viewBox="0 0 640 400" role="img" aria-label="Front and side dimensioned drawing: 92 by 58 millimetres, 14 millimetres thick.">
+          <defs>
+            <linearGradient id="sp-body" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#d2d4d4"/><stop offset="1" stop-color="#a9acae"/></linearGradient>
+            <radialGradient id="sp-brass" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#eac985"/><stop offset=".55" stop-color="#c39a4b"/><stop offset="1" stop-color="#8f6b2c"/></radialGradient>
+          </defs>
+          <!-- front view: 92 × 58 at 4.6 px/mm -->
+          <g transform="translate(70 92) scale(.46)">
+            <rect width="920" height="580" rx="46" fill="url(#sp-body)" stroke="#161614" stroke-width="3"/>
+            <rect x="56" y="56" width="808" height="118" rx="12" fill="#161614"/>
+            <rect x="64" y="64" width="792" height="102" rx="6" fill="#d8d6ca"/>
+            <circle cx="205" cy="380" r="140" fill="#2b2b2a"/>
+            <circle cx="205" cy="380" r="122" fill="url(#sp-brass)"/>
+            <circle cx="205" cy="380" r="30" fill="#8f6b2c"/>
+            <rect x="415" y="306" width="300" height="56" rx="28" fill="#2b2b2a"/>
+            <rect x="445" y="302" width="64" height="64" rx="14" fill="#c9cbcc" stroke="#161614" stroke-width="3"/>
+            <circle cx="810" cy="400" r="62" fill="#2b2b2a"/>
+            <circle cx="810" cy="400" r="40" fill="#c2301b"/>
+          </g>
+          <!-- side view: 14 × 58 -->
+          <rect x="560" y="92" width="64.4" height="266.8" rx="9" fill="url(#sp-body)" stroke="#161614" stroke-width="1.5"/>
+          <path d="M560,168 h-5 v18 h5" fill="url(#sp-brass)" stroke="#161614" stroke-width="1"/>
+          <!-- dimensions -->
+          <g class="dim">
+            <path d="M70,66 H493.2 M70,58 V74 M493.2,58 V74"/>
+            <path d="M560,66 H624.4 M560,58 V74 M624.4,58 V74"/>
+            <path d="M524,92 V358.8 M516,92 H532 M516,358.8 H532"/>
+            <text x="281" y="56" text-anchor="middle">92 mm</text>
+            <text x="592" y="56" text-anchor="middle">14 mm</text>
+            <text transform="translate(512 225) rotate(-90)" text-anchor="middle">58 mm</text>
+            <text x="70" y="388" class="dim-cap">Front</text>
+            <text x="560" y="388" class="dim-cap">Side</text>
+          </g>
+          <!-- callouts -->
+          <g class="call">
+            <g transform="translate(266 128)"><circle r="11"/><text y="4" text-anchor="middle">1</text></g>
+            <g transform="translate(164 266)"><circle r="11"/><text y="4" text-anchor="middle">2</text></g>
+            <g transform="translate(335 272)"><circle r="11"/><text y="4" text-anchor="middle">3</text></g>
+            <g transform="translate(442 330)"><circle r="11"/><text y="4" text-anchor="middle">4</text></g>
+          </g>
+        </svg>
+      </figure>
+
+      <ol class="parts reveal" style="--i:1">
+        <li><span class="legend-no">1</span><div><h3>Enclosure</h3><p>6061 aluminum, milled, then bead-blasted so it reads as a surface rather than a shine.</p></div></li>
+        <li><span class="legend-no">2</span><div><h3>Gain wheel</h3><p>Brass, weighted, 24 detents. The edge is knurled so it turns under a glove.</p></div></li>
+        <li><span class="legend-no">3</span><div><h3>Pattern toggle</h3><p>Cardioid, Stereo XY, Omni. Your thumb finds the position without a glance.</p></div></li>
+        <li><span class="legend-no">4</span><div><h3>Record switch</h3><p>Red anodized aluminum, sunk below the face.</p></div></li>
+      </ol>
+    </div>
+
+    <dl class="spec-table reveal">
+      <div><dt>Enclosure</dt><dd>Machined 6061 aluminum, bead-blasted</dd></div>
+      <div><dt>Weight</dt><dd>148 g</dd></div>
+      <div><dt>Dimensions</dt><dd>92 × 58 × 14 mm</dd></div>
+      <div><dt>Controls</dt><dd>Brass gain wheel (24 detents), 3-position pattern toggle, recessed record switch. No touchscreen.</dd></div>
+      <div><dt>Display</dt><dd>E-ink level and timecode strip</dd></div>
+      <div><dt>Capsules</dt><dd>Dual matched MEMS + condenser hybrid</dd></div>
+      <div><dt>Preamps</dt><dd>−128 dBu EIN</dd></div>
+      <div><dt>Recording</dt><dd>32-bit float, 96 kHz</dd></div>
+      <div><dt>Battery</dt><dd>18 hours, removable</dd></div>
+      <div><dt>Storage</dt><dd>128 GB internal</dd></div>
+      <div><dt>Connection</dt><dd>USB-C, including audio interface mode</dd></div>
+      <div><dt>Run</dt><dd>First numbered run of 500 · $490 · Autumn 2026</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 06 LOGBOOK -->
+<section class="log" id="logbook">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow"><span>05</span><span>Prototype logbook</span></p>
+      <h2>What it’s like to use, in the order it happened.</h2>
+      <p class="lede">Entries from our own engineering unit. Not testimonials: settings and notes, as written down on the day.</p>
+    </div>
+    <ol class="logbook">
+      <li class="reveal">
+        <div class="log-when"><span>05:12</span><span>Albis ridge, above Zurich</span></div>
+        <div class="log-set">Stereo XY<br>Detent 08 · +16 dB</div>
+        <p>Dawn. Church bells down in the valley arrive a beat late. Nothing touched after pressing the red switch.</p>
+      </li>
+      <li class="reveal">
+        <div class="log-when"><span>13:40</span><span>A Zurich tram, standing</span></div>
+        <div class="log-set">Cardioid<br>Detent 15 · +30 dB</div>
+        <p>A conversation held at chest height; the carriage falls behind it. One hand on the rail, one on the wheel.</p>
+      </li>
+      <li class="reveal">
+        <div class="log-when"><span>16:30</span><span>Rhine Falls, Neuhausen</span></div>
+        <div class="log-set">Omni<br>Detent 04 · +8 dB</div>
+        <p>Spray on the aluminum, gloves on. Found the wheel by feel: four clicks up from the stop.</p>
+      </li>
+      <li class="reveal">
+        <div class="log-when"><span>21:05</span><span>Basement studio</span></div>
+        <div class="log-set">Omni<br>Detent 12 · +24 dB</div>
+        <p>Twenty minutes of room tone for the edit. Nobody moved. Nobody pressed the switch by accident.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- 07 RESERVE -->
+<section class="reserve" id="reserve">
+  <div class="wrap">
+    <div class="reserve-grid">
+      <div class="reserve-left">
+        <div class="reveal">
+          <p class="eyebrow"><span>06</span><span>First numbered run</span></p>
+          <h2>Five hundred numbers. Pick yours.</h2>
+          <p class="lede">Every R-01 in the first run carries its number. Choose one that means something, or take the next free one.</p>
+        </div>
+        <dl class="deal reveal" style="--i:1">
+          <div><dt>Price</dt><dd>$490</dd></div>
+          <div><dt>Run</dt><dd>500 units</dd></div>
+          <div><dt>Ships</dt><dd>Autumn 2026</dd></div>
+        </dl>
+        <figure class="plate reveal" style="--i:2">
+          <svg viewBox="0 0 360 200" role="img" aria-label="Serial plate preview" id="plate">
+            <defs>
+              <linearGradient id="pl-g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#d5d7d7"/><stop offset="1" stop-color="#a8abad"/></linearGradient>
+              <clipPath id="pl-clip"><rect x="2" y="2" width="356" height="196" rx="22"/></clipPath>
+              <filter id="pl-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .1  0 0 0 0 .1  1.6 0 0 0 -.55"/></filter>
+            </defs>
+            <rect x="2" y="2" width="356" height="196" rx="22" fill="url(#pl-g)" stroke="#161614" stroke-opacity=".5" stroke-width="1.5"/>
+            <g clip-path="url(#pl-clip)"><rect x="2" y="2" width="356" height="196" filter="url(#pl-grain)" opacity=".3"/></g>
+            <g class="plate-text">
+              <text x="28" y="52" class="pl-brand">TAKTIL</text>
+              <text x="332" y="52" text-anchor="end" class="pl-model">R-01</text>
+              <line x1="28" y1="68" x2="332" y2="68"/>
+              <text x="28" y="152" class="pl-no">No.</text>
+              <text x="332" y="152" text-anchor="end" class="pl-num" id="plate-num">0137</text>
+              <text x="332" y="182" text-anchor="end" class="pl-of">of 0500 · Zürich</text>
+            </g>
+          </svg>
+          <figcaption class="micro">Your number, as it will read on the plate.</figcaption>
+        </figure>
+      </div>
+
+      <div class="reserve-right reveal" style="--i:1">
+        <div class="picker-head">
+          <p class="eyebrow"><span>Choose a number</span></p>
+          <p class="held"><b id="held-count">0</b> of 500 held</p>
+        </div>
+        <div class="unit-grid" id="unit-grid" aria-hidden="true"></div>
+        <div class="legend-row" aria-hidden="true">
+          <span><i class="sw sw-free"></i>Free</span><span><i class="sw sw-held"></i>Held</span><span><i class="sw sw-sel"></i>Yours</span>
+        </div>
+
+        <div class="stepper" role="group" aria-label="Choose your number">
+          <button type="button" class="step" id="num-down" aria-label="Previous number">−</button>
+          <label class="num-field"><span class="sr">Unit number, 1 to 500</span><input id="num-input" type="number" inputmode="numeric" min="1" max="500" value="137"></label>
+          <button type="button" class="step" id="num-up" aria-label="Next number">+</button>
+          <button type="button" class="btn btn-ghost" id="num-free">Next free number</button>
+        </div>
+        <p class="num-msg" id="num-msg" role="status" aria-live="polite"></p>
+
+        <form class="hold-form" id="hold-form" novalidate>
+          <label for="email">Email</label>
+          <div class="hold-row">
+            <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@studio.ch">
+            <button class="btn" type="submit" id="hold-btn">Hold No. 0137 · $490</button>
+          </div>
+          <p class="micro">Preview page: nothing is sent or stored.</p>
+        </form>
+        <div class="confirm" id="confirm" hidden role="status">
+          <p class="confirm-title">No. <span id="confirm-num">0137</span> is held for you.</p>
+          <p>We’ll write to <b id="confirm-mail"></b> when the run is scheduled. Shipping Autumn 2026, $490.</p>
+          <button type="button" class="link-arrow" id="confirm-reset">Choose a different number</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-line">Go and listen to something.</p>
+    <div class="foot-row">
+      <span class="mark"><span class="mark-name">TAKTIL</span><span class="mark-model">R-01</span></span>
+      <span>Designed in Zurich. First numbered run of 500, $490, Autumn 2026.</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

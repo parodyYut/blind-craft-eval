@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taktil R-01 — Pocket mechanical field recorder</title>
+<meta name="description" content="Taktil R-01: a 148 g milled-aluminum field recorder with a brass gain wheel, a three-position mic toggle and no touchscreen. First numbered run of 500, $490, shipping Autumn 2026.">
+<meta name="theme-color" content="#ECE8DF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317160F'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23B8301A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="Taktil — top of page"><span class="brand__mark" aria-hidden="true"></span>TAKTIL<span class="brand__model">R-01</span></a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#pattern">Pattern</a>
+      <a href="#float">Clip-proof</a>
+      <a href="#build">Build</a>
+      <a href="#specs">Specs</a>
+    </nav>
+    <a class="btn btn--sm" href="#reserve">Reserve</a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow">Taktil R-01 · Mechanical field recorder</p>
+      <h1>Look up while you&nbsp;record.</h1>
+      <p class="lede">A block of bead-blasted aluminum with a brass gain wheel, a three-position pattern toggle and no touchscreen. Designed in Zurich for people who would rather hear the room than stare at a screen.</p>
+      <div class="hero__cta">
+        <a class="btn" href="#reserve">Reserve a numbered unit</a>
+        <a class="link" href="#pattern">See how it aims&nbsp;↓</a>
+      </div>
+      <p class="hero__run"><span>First run of 500</span><span>$490</span><span>Ships Autumn 2026</span></p>
+    </div>
+
+    <figure class="device" id="device">
+      <svg class="device__svg" id="deviceSvg" viewBox="0 0 980 640" role="group" aria-label="Interactive Taktil R-01 front panel: gain wheel, mic pattern toggle, e-ink strip and record switch">
+        <defs>
+          <linearGradient id="alu" x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0" stop-color="#D6D2C8"/><stop offset="0.55" stop-color="#C6C2B8"/><stop offset="1" stop-color="#B5B1A6"/>
+          </linearGradient>
+          <linearGradient id="brass" x1="0.1" y1="0" x2="0.9" y2="1">
+            <stop offset="0" stop-color="#E4C98A"/><stop offset="0.5" stop-color="#B8924A"/><stop offset="1" stop-color="#7F5F26"/>
+          </linearGradient>
+          <radialGradient id="brassFace" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#CBA763"/><stop offset="0.7" stop-color="#B48D47"/><stop offset="1" stop-color="#9C7835"/>
+          </radialGradient>
+          <radialGradient id="spec" cx="0.32" cy="0.28" r="0.75">
+            <stop offset="0" stop-color="#fff" stop-opacity="0.38"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/>
+          </radialGradient>
+          <linearGradient id="knobGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#55514A"/><stop offset="1" stop-color="#1D1C17"/>
+          </linearGradient>
+          <radialGradient id="redGrad" cx="0.4" cy="0.35" r="0.7">
+            <stop offset="0" stop-color="#E0553B"/><stop offset="0.6" stop-color="#B8301A"/><stop offset="1" stop-color="#8E2210"/>
+          </radialGradient>
+          <pattern id="perf" width="11" height="11" patternUnits="userSpaceOnUse">
+            <circle cx="5.5" cy="5.5" r="2.6" fill="#1E1C17"/>
+          </pattern>
+          <filter id="grain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 -0.12"/>
+          </filter>
+          <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+          <clipPath id="bodyClip"><rect width="920" height="580" rx="40"/></clipPath>
+        </defs>
+
+        <g transform="translate(30 20)">
+          <rect x="14" y="34" width="900" height="560" rx="44" fill="#17160F" opacity="0.28" filter="url(#soft)"/>
+          <rect width="920" height="580" rx="40" fill="url(#alu)"/>
+          <rect width="920" height="580" rx="40" filter="url(#grain)" opacity="0.55" clip-path="url(#bodyClip)"/>
+          <rect x="3" y="3" width="914" height="574" rx="37" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="1.5"/>
+          <rect x="0.5" y="0.5" width="919" height="579" rx="39.5" fill="none" stroke="#7E7A6F" stroke-opacity="0.8"/>
+
+          <!-- e-ink strip -->
+          <rect x="50" y="50" width="520" height="110" rx="12" fill="#1B1A15"/>
+          <rect id="einkScr" x="58" y="58" width="504" height="94" rx="6" fill="#D9D6C9"/>
+          <g font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" fill="#1B1A16">
+            <text id="tcState" x="76" y="84" font-size="14" letter-spacing="1.5">STANDBY</text>
+            <text id="tcFmt" x="318" y="84" font-size="14" letter-spacing="1" text-anchor="middle">32F · 96K</text>
+            <text id="tcPat" x="546" y="84" font-size="14" letter-spacing="1.5" text-anchor="end">CARDIOID</text>
+            <text id="tcTime" x="76" y="118" font-size="36" letter-spacing="1">00:00:00</text>
+            <text id="tcGain" x="546" y="118" font-size="22" text-anchor="end">+20 dB</text>
+            <g id="meter"></g>
+          </g>
+          <g class="eng" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#4F4B42" letter-spacing="1">
+            <text x="76" y="184">−60</text><text x="224" y="184">−40</text><text x="372" y="184">−20</text><text x="520" y="184">0 dBFS</text>
+          </g>
+
+          <!-- capsules -->
+          <g>
+            <circle cx="130" cy="310" r="68" fill="#A9A59A" stroke="#7E7A6F" stroke-width="1.5"/>
+            <circle cx="130" cy="310" r="58" fill="#8E8A7F"/>
+            <circle cx="130" cy="310" r="58" fill="url(#perf)" stroke="#8D897E" stroke-width="2"/>
+            <circle cx="290" cy="310" r="68" fill="#A9A59A" stroke="#7E7A6F" stroke-width="1.5"/>
+            <circle cx="290" cy="310" r="58" fill="#8E8A7F"/>
+            <circle cx="290" cy="310" r="58" fill="url(#perf)" stroke="#8D897E" stroke-width="2"/>
+            <g class="eng" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#4F4B42" letter-spacing="1" text-anchor="middle">
+              <text x="130" y="406">MEMS</text><text x="290" y="406">CONDENSER</text>
+            </g>
+          </g>
+
+          <!-- pattern toggle -->
+          <g id="toggle" role="radiogroup" aria-label="Microphone pattern">
+            <rect x="60" y="432" width="270" height="48" rx="24" fill="#2A2822"/>
+            <rect x="62" y="434" width="266" height="44" rx="22" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="2"/>
+            <g fill="#4A463D"><circle cx="100" cy="456" r="4"/><circle cx="195" cy="456" r="4"/><circle cx="290" cy="456" r="4"/></g>
+            <g transform="translate(100 456)"><g id="knob" class="knob">
+              <circle r="21" fill="url(#knobGrad)" stroke="#0E0D0A" stroke-width="1.5"/>
+              <circle r="21" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="1" transform="translate(0 -1)"/>
+              <rect x="-2" y="-12" width="4" height="24" rx="2" fill="#0E0D0A" opacity="0.55"/>
+            </g></g>
+            <g class="eng" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#3F3C34" letter-spacing=".5" text-anchor="middle">
+              <text x="100" y="512">CARDIOID</text><text x="195" y="512">STEREO XY</text><text x="290" y="512">OMNI</text>
+            </g>
+            <g class="hit" data-pat="0" role="radio" aria-checked="true" aria-label="Cardioid" tabindex="0"><rect x="55" y="425" width="90" height="62" fill="transparent"/></g>
+            <g class="hit" data-pat="1" role="radio" aria-checked="false" aria-label="Stereo XY" tabindex="-1"><rect x="150" y="425" width="90" height="62" fill="transparent"/></g>
+            <g class="hit" data-pat="2" role="radio" aria-checked="false" aria-label="Omni" tabindex="-1"><rect x="245" y="425" width="90" height="62" fill="transparent"/></g>
+          </g>
+
+          <!-- record switch -->
+          <g transform="translate(748 108)">
+            <circle r="46" fill="#9E9A8F"/>
+            <circle r="42" fill="#1F1D18"/>
+            <circle r="42" fill="none" stroke="#000" stroke-width="3" opacity="0.6"/>
+            <g id="recBtn" class="hit" role="switch" aria-checked="false" aria-label="Record" tabindex="0">
+              <circle r="46" fill="transparent"/>
+              <g class="rec" id="recCap">
+                <circle r="30" fill="#6F1B0E" transform="translate(0 4)"/>
+                <circle r="30" fill="url(#redGrad)"/>
+                <circle id="recLit" r="30" fill="#FF6A4D" opacity="0"/>
+                <circle r="30" fill="none" stroke="#fff" stroke-opacity="0.28" transform="translate(0 -1)"/>
+              </g>
+            </g>
+          </g>
+          <text class="eng" x="748" y="190" font-family="ui-monospace, Menlo, monospace" font-size="15" fill="#4F4B42" letter-spacing="2" text-anchor="middle">REC</text>
+
+          <!-- gain wheel -->
+          <g transform="translate(730 375)">
+            <g id="wheelTicks" class="eng" font-family="ui-monospace, Menlo, monospace" font-size="15" fill="#3F3C34" text-anchor="middle"></g>
+            <circle r="134" fill="#2A2822" opacity="0.85"/>
+            <circle r="131" fill="#1B1A15"/>
+            <g id="wheel" class="wheel">
+              <circle r="128" fill="url(#brass)"/>
+              <g id="knurl" stroke="#5F4519" stroke-opacity="0.55" stroke-width="2"></g>
+              <circle r="112" fill="url(#brassFace)" stroke="#7F5F26" stroke-opacity="0.8" stroke-width="1.5"/>
+              <circle r="112" fill="none" stroke="#F3DDA3" stroke-opacity="0.35" stroke-width="1" transform="translate(0 1.5)"/>
+              <circle cx="0" cy="-86" r="14" fill="#6E5120"/>
+              <circle cx="0" cy="-86" r="11" fill="#4A3512"/>
+              <circle cx="0" cy="-87.5" r="9" fill="#8B6A2C" opacity="0.7"/>
+              <circle r="30" fill="#4A3512"/>
+              <circle r="26" fill="url(#brassFace)" stroke="#6E5120" stroke-width="1.5"/>
+            </g>
+            <circle r="128" fill="url(#spec)" pointer-events="none"/>
+            <g id="cue" class="cue" pointer-events="none" fill="none" stroke="#4A3512" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-52 -50 A72 72 0 0 1 20 -70"/><path d="M8 -80 L21 -70 L9 -60"/><text x="0" y="62" stroke="none" fill="#4A3512" font-family="ui-monospace, Menlo, monospace" font-size="14" letter-spacing="3" text-anchor="middle">DRAG</text></g>
+            <g id="wheelHit" class="hit hit--wheel" role="slider" tabindex="0" aria-label="Gain wheel" aria-valuemin="0" aria-valuemax="23" aria-valuenow="10" aria-valuetext="Detent 11 of 24, +20 dB">
+              <circle r="150" fill="transparent"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+
+      <div class="device__readout" aria-live="polite">
+        <div><span class="k">Gain</span><span class="v" id="roGain">Detent 11 / 24 · +20 dB</span></div>
+        <div><span class="k">Pattern</span><span class="v" id="roPat">Cardioid</span></div>
+        <div><span class="k">Record</span><span class="v" id="roRec">Standby</span></div>
+      </div>
+      <figcaption class="device__cap">
+        <span>A working model: drag the wheel, slide the toggle, press the red switch.</span>
+        <button class="chip chip--snd" id="soundBtn" type="button" aria-pressed="false"><i aria-hidden="true"></i>Sound: off</button>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap">
+    <dl class="facts rv">
+      <div><dt>Weight</dt><dd>148 g</dd></div>
+      <div><dt>Body</dt><dd>92 × 58 × 14 mm</dd></div>
+      <div><dt>Format</dt><dd>32-bit float, 96 kHz</dd></div>
+      <div><dt>Battery</dt><dd>18 h, removable</dd></div>
+      <div><dt>Screens touched</dt><dd>0</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ TENSION ============ -->
+<section class="sec sec--tension" id="problem">
+  <div class="wrap grid-2">
+    <div class="rv">
+      <p class="eyebrow">01 — Three ways a take goes wrong</p>
+      <h2 class="display">You were watching the meter when it happened.</h2>
+      <figure class="clipfig">
+        <svg id="clipFig" viewBox="0 0 800 150" role="img" aria-label="A recorded door slam whose loudest peaks are cut flat at the 0 dBFS ceiling"></svg>
+        <figcaption>The same door slam, recorded at 24-bit fixed. The top of the take is gone, and no edit brings it back.</figcaption>
+      </figure>
+    </div>
+    <ol class="notes">
+      <li class="rv"><span class="n">i.</span>
+        <h3>The screen wants your eyes.</h3>
+        <p>Level, record state, battery: every glance is a second you aren't listening to what you came to capture. A phone makes you read it and tap it.</p></li>
+      <li class="rv" style="--d:80ms"><span class="n">ii.</span>
+        <h3>Nothing under your thumb is real.</h3>
+        <p>Glass has no edge and no detent, and even recorders with buttons tend to bury pattern three menus down. In a pocket, in the dark, in a crowd, you can't find it by feel.</p></li>
+      <li class="rv" style="--d:160ms"><span class="n">iii.</span>
+        <h3>The ceiling arrives without warning.</h3>
+        <p>Set gain for the quiet and one slammed door flattens the take. Set it for the slam and the quiet drowns in hiss. So you hover, anxious, over a slider.</p></li>
+    </ol>
+  </div>
+  <div class="wrap">
+    <p class="turn rv">The R-01 puts pattern and gain under your thumb, makes the ceiling a non-event, and keeps the strip to a single glance.</p>
+  </div>
+</section>
+
+<!-- ============ PATTERN ============ -->
+<section class="sec sec--tint" id="pattern">
+  <div class="wrap">
+    <div class="sec__head rv">
+      <p class="eyebrow">02 — Aim with a switch <span class="ans">answers ii</span></p>
+      <h2 class="display">Three positions. No menu.</h2>
+      <p class="body">A matched MEMS and condenser capsule pair, steered by one toggle you can find with a gloved thumb. Move it here, or on the device above. They share one state.</p>
+    </div>
+
+    <div class="polar-grid">
+      <div class="polar rv">
+        <svg id="polar" viewBox="-230 -230 460 460" role="img" aria-label="Polar plot of the selected microphone pickup pattern">
+          <g id="polarGrid" fill="none" stroke="#17160F" stroke-opacity="0.18"></g>
+          <g font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#5B574D" text-anchor="middle">
+            <text x="0" y="-198">0° FRONT</text><text x="0" y="216">180° BACK</text>
+            <text x="-204" y="4" text-anchor="end" dx="22">270°</text><text x="204" y="4" dx="-22" text-anchor="start">90°</text>
+          </g>
+          <path id="pathL" d="" fill="#17160F" fill-opacity="0.09" stroke="#17160F" stroke-width="2.5" stroke-linejoin="round"/>
+          <path id="pathR" d="" fill="#B8301A" fill-opacity="0.08" stroke="#B8301A" stroke-width="2.5" stroke-linejoin="round"/>
+          <g id="src" class="src" role="slider" tabindex="0" aria-label="Sound source angle" aria-valuemin="0" aria-valuemax="359" aria-valuenow="40">
+            <line id="srcLine" x1="0" y1="0" x2="0" y2="-170" stroke="#17160F" stroke-width="1" stroke-dasharray="3 4"/>
+            <circle id="srcDot" r="11" fill="#17160F"/>
+            <circle id="srcRing" r="19" fill="transparent"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="polar-ui rv" style="--d:100ms">
+        <div class="seg" id="seg" role="radiogroup" aria-label="Microphone pattern">
+          <button type="button" role="radio" aria-checked="true" data-pat="0">Cardioid</button>
+          <button type="button" role="radio" aria-checked="false" data-pat="1">Stereo XY</button>
+          <button type="button" role="radio" aria-checked="false" data-pat="2">Omni</button>
+        </div>
+        <p class="pat-copy" id="patCopy"></p>
+        <div class="sens" aria-live="polite">
+          <p class="sens__k">Source at <b id="srcAng">40°</b> <span>— drag the dot, or focus it and use arrow keys</span></p>
+          <p class="sens__v" id="srcVal"></p>
+          <p class="sens__legend"><i class="sw sw--ink"></i><span id="lgL">Mono</span><i class="sw sw--red" id="swR"></i><span id="lgR">Right</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FLOAT ============ -->
+<section class="sec" id="float">
+  <div class="wrap">
+    <div class="sec__head rv">
+      <p class="eyebrow">03 — Headroom you can't use up <span class="ans">answers iii</span></p>
+      <h2 class="display">Stop setting gain for the loudest thing that might happen.</h2>
+      <p class="body">A 24-bit fixed-point file has a hard ceiling at 0&nbsp;dBFS: set gain a little low and you hear hiss, a little high and the peak is gone. 32-bit float at 96&nbsp;kHz keeps the peak. The wheel still matters, since it sets preamp gain so quiet sources stay well above the −128&nbsp;dBu EIN noise floor, but a slammed door no longer ends the take.</p>
+    </div>
+
+    <div class="scope rv" id="scope">
+      <div class="scope__ctl">
+        <label for="slam"><span>How loud is the door?</span><output id="slamOut" for="slam">+14 dB over a normal slam</output></label>
+        <input id="slam" type="range" min="0" max="30" step="0.5" value="14" aria-describedby="scopeNote">
+        <div class="scope__ends" aria-hidden="true"><span>Latch click</span><span>Slam</span></div>
+      </div>
+      <div class="panel">
+        <p class="panel__h"><span>24-bit fixed · gain set for the room</span><b id="tA"></b></p>
+        <svg id="waveA" viewBox="0 0 800 130" role="img" aria-label="Fixed-point recording of the door slam, flattened at the 0 dBFS ceiling when the slam is loud"></svg>
+      </div>
+      <div class="panel">
+        <p class="panel__h"><span>R-01 · 32-bit float · same take</span><b id="tB"></b></p>
+        <svg id="waveB" viewBox="0 0 800 130" role="img" aria-label="R-01 32-bit float recording of the same slam, with the full peak preserved"></svg>
+      </div>
+      <p class="scope__note" id="scopeNote">Synthetic waveform, drawn to scale. The dashed lines mark 0&nbsp;dBFS, the ceiling of a fixed-point file.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BUILD ============ -->
+<section class="sec sec--tint" id="build">
+  <div class="wrap">
+    <div class="sec__head rv">
+      <p class="eyebrow">04 — Built like a tool <span class="ans">answers i and ii</span></p>
+      <h2 class="display">148 grams you can find in the dark.</h2>
+    </div>
+
+    <div class="build-grid">
+      <figure class="draw rv">
+        <svg id="drawing" viewBox="0 0 720 610" role="img" aria-label="Technical elevation of the R-01: front view 92 by 58 millimetres with six numbered parts, and side view 14 millimetres thick">
+          <defs>
+            <marker id="arr" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L0 8 M0 4 H8" stroke="#17160F" fill="none" stroke-width="1"/></marker>
+            <linearGradient id="dAlu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9D5CB"/><stop offset="1" stop-color="#C2BEB3"/></linearGradient>
+            <linearGradient id="dBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4C98A"/><stop offset="1" stop-color="#A27D36"/></linearGradient>
+          </defs>
+          <g fill="none" stroke="#17160F" stroke-width="1.5" font-family="ui-monospace, Menlo, monospace">
+            <g stroke-width="1" font-size="17" fill="#17160F" stroke="#17160F">
+              <line x1="64" y1="30" x2="616" y2="30" marker-start="url(#arr)" marker-end="url(#arr)"/>
+              <rect x="308" y="18" width="84" height="24" fill="#D6D0C2" stroke="none"/>
+              <text x="350" y="36" text-anchor="middle" stroke="none">92 mm</text>
+              <line x1="64" y1="40" x2="64" y2="56" stroke-opacity="0.5"/><line x1="616" y1="40" x2="616" y2="56" stroke-opacity="0.5"/>
+              <line x1="30" y1="62" x2="30" y2="410" marker-start="url(#arr)" marker-end="url(#arr)"/>
+              <rect x="8" y="224" width="44" height="24" fill="#D6D0C2" stroke="none"/>
+              <text x="30" y="242" text-anchor="middle" stroke="none">58</text>
+              <line x1="640" y1="470" x2="640" y2="554" marker-start="url(#arr)" marker-end="url(#arr)"/>
+              <text x="652" y="518" stroke="none" font-size="15">14 mm</text>
+              <line x1="618" y1="470" x2="640" y2="470" stroke-opacity="0.5"/><line x1="618" y1="554" x2="640" y2="554" stroke-opacity="0.5"/>
+            </g>
+            <g transform="translate(64 62) scale(0.6)">
+              <rect width="920" height="580" rx="40" stroke-width="2.5" fill="url(#dAlu)"/>
+              <rect x="50" y="50" width="520" height="110" rx="12" fill="#1B1A15"/>
+              <rect x="58" y="58" width="504" height="94" rx="6" fill="#D9D6C9" stroke="none"/>
+              <circle cx="130" cy="310" r="68" fill="#A9A59A"/><circle cx="130" cy="310" r="58" stroke-dasharray="3 5" fill="#8E8A7F"/>
+              <circle cx="290" cy="310" r="68" fill="#A9A59A"/><circle cx="290" cy="310" r="58" stroke-dasharray="3 5" fill="#8E8A7F"/>
+              <rect x="60" y="432" width="270" height="48" rx="24" fill="#2A2822"/><circle cx="100" cy="456" r="21" fill="#55514A"/>
+              <circle cx="748" cy="108" r="46" fill="#1F1D18"/><circle cx="748" cy="108" r="30" stroke="#B8301A" stroke-width="3" fill="#C4472E"/>
+              <circle cx="730" cy="375" r="128" stroke-width="2.5" fill="url(#dBrass)"/><circle cx="730" cy="375" r="112" stroke-opacity="0.5" fill="#C9A45E"/><circle cx="730" cy="375" r="30" fill="#8B6A2C"/><circle cx="730" cy="289" r="14" fill="#6E5120"/>
+            </g>
+            <g transform="translate(64 470)">
+              <rect width="552" height="84" rx="14" stroke-width="2.5" fill="url(#dAlu)"/>
+              <line x1="432" y1="0" x2="432" y2="84" stroke-dasharray="4 4"/>
+              <path d="M552 30 h-14 a6 6 0 0 0 -6 6 v12 a6 6 0 0 0 6 6 h14" />
+              <path d="M382 0 c0 -14 40 -14 40 0 Z" stroke="#7F5F26" stroke-width="2" fill="url(#dBrass)"/>
+            </g>
+            <text x="64" y="590" font-size="14" fill="#17160F" stroke="none" letter-spacing="1" opacity="0.75">SIDE ELEVATION · 92 × 14 mm</text>
+            <!-- leaders -->
+            <g stroke-width="1" stroke-opacity="0.7">
+              <line x1="676" y1="380" x2="606" y2="380"/><line x1="676" y1="205" x2="548" y2="248"/><line x1="180" y1="385" x2="180" y2="350"/>
+              <line x1="250" y1="200" x2="250" y2="152"/><line x1="676" y1="105" x2="541" y2="125"/><line x1="530" y1="578" x2="530" y2="554"/>
+            </g>
+            <g class="marks" font-size="15" text-anchor="middle" stroke="none">
+              <g class="mk" data-mark="1" transform="translate(676 380)"><circle r="14"/><text y="5" font-size="15">1</text></g>
+              <g class="mk" data-mark="2" transform="translate(676 205)"><circle r="14"/><text y="5" font-size="15">2</text></g>
+              <g class="mk" data-mark="3" transform="translate(180 385)"><circle r="14"/><text y="5" font-size="15">3</text></g>
+              <g class="mk" data-mark="4" transform="translate(250 200)"><circle r="14"/><text y="5" font-size="15">4</text></g>
+              <g class="mk" data-mark="5" transform="translate(676 105)"><circle r="14"/><text y="5" font-size="15">5</text></g>
+              <g class="mk" data-mark="6" transform="translate(530 578)"><circle r="14"/><text y="5" font-size="15">6</text></g>
+            </g>
+          </g>
+        </svg>
+        <figcaption>Front and side elevation, drawn to scale. Numbers match the list.</figcaption>
+      </figure>
+
+      <ol class="parts" id="parts">
+        <li data-mark="1" tabindex="0"><span class="pn">1</span><div><h3>Enclosure</h3><p>Milled 6061 aluminum, bead-blasted. Matte, so it neither flashes under a lamp nor slips in a cold hand.</p></div></li>
+        <li data-mark="2" tabindex="0"><span class="pn">2</span><div><h3>Gain wheel</h3><p>Weighted brass, 24 detents. Each click is a fixed step of gain, so a count of clicks is a setting you can repeat blind.</p></div></li>
+        <li data-mark="3" tabindex="0"><span class="pn">3</span><div><h3>Pattern toggle</h3><p>Three physical positions: Cardioid, Stereo XY, Omni. You can read its position with a thumbnail.</p></div></li>
+        <li data-mark="4" tabindex="0"><span class="pn">4</span><div><h3>E-ink strip</h3><p>Level and timecode, nothing else. One glance, then eyes back up. It holds its last frame without power and has no backlight to glow in a dark room.</p></div></li>
+        <li data-mark="5" tabindex="0"><span class="pn">5</span><div><h3>Record switch</h3><p>Red anodized and recessed, so a pocket can't start a take. Pressed, it stays down.</p></div></li>
+        <li data-mark="6" tabindex="0"><span class="pn">6</span><div><h3>Battery &amp; port</h3><p>An 18-hour removable cell, and 128&nbsp;GB of internal storage. USB-C carries files out, and turns the R-01 into an audio interface.</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPECS ============ -->
+<section class="sec" id="specs">
+  <div class="wrap grid-2 grid-2--specs">
+    <div class="rv">
+      <p class="eyebrow">05 — Specifications</p>
+      <h2 class="display">The numbers, once.</h2>
+      <p class="body">Every figure on this page comes from this list.</p>
+    </div>
+    <div class="specs">
+      <section class="rv"><h3>Body</h3><dl>
+        <div><dt>Enclosure</dt><dd>Milled 6061 aluminum, bead-blasted</dd></div>
+        <div><dt>Dimensions</dt><dd>92 × 58 × 14 mm</dd></div>
+        <div><dt>Weight</dt><dd>148 g</dd></div></dl></section>
+      <section class="rv"><h3>Controls</h3><dl>
+        <div><dt>Gain</dt><dd>Weighted brass wheel, 24 detents</dd></div>
+        <div><dt>Pattern</dt><dd>3-position toggle: Cardioid / Stereo XY / Omni</dd></div>
+        <div><dt>Display</dt><dd>E-ink level and timecode strip</dd></div>
+        <div><dt>Record</dt><dd>Recessed red anodized switch</dd></div>
+        <div><dt>Touchscreen</dt><dd>None</dd></div></dl></section>
+      <section class="rv"><h3>Audio</h3><dl>
+        <div><dt>Capsules</dt><dd>Dual matched MEMS + condenser hybrid</dd></div>
+        <div><dt>Format</dt><dd>32-bit float, 96 kHz</dd></div>
+        <div><dt>Preamp noise</dt><dd>−128 dBu EIN</dd></div></dl></section>
+      <section class="rv"><h3>Power &amp; storage</h3><dl>
+        <div><dt>Battery</dt><dd>18 h, removable</dd></div>
+        <div><dt>Storage</dt><dd>128 GB internal</dd></div>
+        <div><dt>Port</dt><dd>USB-C, incl. audio interface mode</dd></div></dl></section>
+      <section class="rv"><h3>First run</h3><dl>
+        <div><dt>Quantity</dt><dd>500 numbered units</dd></div>
+        <div><dt>Price</dt><dd>$490</dd></div>
+        <div><dt>Shipping</dt><dd>Autumn 2026</dd></div></dl></section>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FIELD LOG ============ -->
+<section class="sec sec--tint" id="log">
+  <div class="wrap">
+    <div class="sec__head rv">
+      <p class="eyebrow">06 — Prototype field notes</p>
+      <h2 class="display">What early sessions sounded like.</h2>
+      <p class="body">Illustrative notes composed from design-test sessions with prototype units. Settings and timings are as logged; the speakers are described by role, not by name.</p>
+    </div>
+    <div class="log">
+      <article class="log__row rv">
+        <p class="log__id">P-014</p>
+        <div class="log__where"><h3>Tram depot, Zürich-Oerlikon</h3><p class="log__set">Stereo XY · +16 dB · 06:40:12 · battery 63%</p></div>
+        <p class="log__note">“Brake squeal went well past where I would have set a 24-bit recorder. I stopped watching and walked the line.”<span>Sound designer, prototype session</span></p>
+      </article>
+      <article class="log__row rv" style="--d:80ms">
+        <p class="log__id">P-009</p>
+        <div class="log__where"><h3>Meltwater channel, Rhône valley</h3><p class="log__set">Cardioid · +30 dB · 03:12:45 · battery 82%</p></div>
+        <p class="log__note">“Gloves on, wheel counted by feel: fifteen clicks. The strip was still readable when the screen on my phone had given up.”<span>Documentary recordist, prototype session</span></p>
+      </article>
+      <article class="log__row rv" style="--d:160ms">
+        <p class="log__id">P-021</p>
+        <div class="log__where"><h3>Rehearsal room, four players</h3><p class="log__set">Omni · +6 dB · 01:58:03 · battery 89%</p></div>
+        <p class="log__note">“Stool, omni, red switch. Two hours later I remembered it was running.”<span>Musician, prototype session</span></p>
+      </article>
+    </div>
+    <p class="tradeoff rv"><b>The trade-off.</b> The strip shows level and timecode and nothing else. There is no waveform and no menu, so takes are reviewed at the desk, not on the device.</p>
+  </div>
+</section>
+
+<!-- ============ RESERVE ============ -->
+<section class="sec sec--dark" id="reserve">
+  <div class="wrap">
+    <div class="sec__head rv">
+      <p class="eyebrow">07 — First numbered run <span class="ans">answers i</span></p>
+      <h2 class="display">Press record. Look up.</h2>
+      <p class="body">Five hundred units, numbered 0001 to 0500. $490 each, shipping Autumn 2026. Every unit is numbered, so pick one that means something to you: a birthday, a take number, the first.</p>
+    </div>
+
+    <div class="reserve">
+      <div class="reserve__map">
+        <svg id="map" viewBox="0 0 400 320" role="group" aria-label="All 500 units of the first run. Select one to choose its number."></svg>
+        <p class="reserve__hint" id="mapHint">Hover or tap a dot. Rows read left to right, 0001 at top left; the lighter dots mark every 50th.</p>
+      </div>
+
+      <form class="reserve__form rv" id="form" novalidate>
+        <p class="ticket"><span class="ticket__k">Your unit</span><span class="ticket__n" id="tkN">No. 0137</span><span class="ticket__of">of 0500</span></p>
+        <div class="field">
+          <label for="num">Serial number</label>
+          <div class="field__row">
+            <input id="num" name="number" type="number" inputmode="numeric" min="1" max="500" value="137">
+            <button class="chip chip--dark" id="rand" type="button">Pick one for me</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@studio.com" required>
+          <p class="field__err" id="emailErr" role="alert" hidden>That email doesn't look complete.</p>
+        </div>
+        <dl class="price">
+          <div><dt>Price</dt><dd>$490</dd></div>
+          <div><dt>Ships</dt><dd>Autumn 2026</dd></div>
+        </dl>
+        <button class="btn btn--red" type="submit" id="submit">Reserve&nbsp;<span id="btnN">No. 0137</span></button>
+        <p class="fine">No payment today. Your number is held; we email once, when the run opens.</p>
+        <p class="done" id="done" role="status" hidden></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p class="brand brand--foot"><span class="brand__mark" aria-hidden="true"></span>TAKTIL</p>
+    <p>Designed in Zurich, for the moment you stop looking at the screen.</p>
+    <p class="foot__r">First run · 500 numbered units · Autumn 2026</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

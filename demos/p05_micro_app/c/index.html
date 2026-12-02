@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadence — Focus Soundscape Studio</title>
+<meta name="description" content="Cadence builds a quiet, procedural soundscape for the kind of work you're about to do, then holds the time for you.">
+<meta name="theme-color" content="#17120e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317120e'/%3E%3Ccircle cx='16' cy='16' r='4' fill='none' stroke='%23e3a95f' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e3a95f' stroke-width='1.5' opacity='.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-mode="writing" data-step="1">
+
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top" id="top">
+  <a class="brand" href="#" data-go="1" aria-label="Cadence — back to the start">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5" opacity=".55"/><path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2" opacity=".35"/></svg>
+    <span>Cadence</span>
+  </a>
+
+  <nav class="steps" aria-label="Progress">
+    <button type="button" class="step" data-go="1" data-n="1"><b>01</b><span>Mode</span></button>
+    <button type="button" class="step" data-go="2" data-n="2"><b>02</b><span>Blend</span></button>
+    <button type="button" class="step" data-go="3" data-n="3"><b>03</b><span id="stepThreeLabel">Session</span></button>
+  </nav>
+
+  <div class="audio-state" id="audioState" data-state="silent" title="Cadence stays silent until you press play">
+    <i aria-hidden="true"></i><span id="audioStateText">Silent</span>
+  </div>
+</header>
+
+<main id="stages">
+
+  <!-- STEP 1 · MODE -->
+  <section class="stage" id="s1" data-step="1" aria-labelledby="h-1">
+    <div class="col">
+      <p class="eyebrow rise" style="--i:0">Step 1 of 3 · Cognitive mode</p>
+      <h1 id="h-1" class="display rise" style="--i:1" tabindex="-1">What kind of attention are you making room for?</h1>
+      <p class="lede rise" style="--i:2">One sound doesn't fit every kind of work. Pick a mode and Cadence tunes the light, the field and the opening mix.</p>
+
+      <fieldset class="modes rise" style="--i:3">
+        <legend class="sr">Mode</legend>
+        <label class="mode">
+          <input type="radio" name="mode" value="writing" checked>
+          <span class="mode-body"><span class="mode-name">Deep Writing</span><span class="mode-desc">Warm brown noise under distant rain. Room for a long first draft.</span></span>
+          <span class="bars" aria-hidden="true" data-bars="writing"><i></i><i></i><i></i><i></i></span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="coding">
+          <span class="mode-body"><span class="mode-name">Systems Coding</span><span class="mode-desc">A steady low pulse and a dry room. Hold the whole system in your head.</span></span>
+          <span class="bars" aria-hidden="true" data-bars="coding"><i></i><i></i><i></i><i></i></span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="reading">
+          <span class="mode-body"><span class="mode-name">Reading &amp; Synthesis</span><span class="mode-desc">Library air, hardly any weather. Space to keep three sources open.</span></span>
+          <span class="bars" aria-hidden="true" data-bars="reading"><i></i><i></i><i></i><i></i></span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="unwind">
+          <span class="mode-body"><span class="mode-name">Unwind</span><span class="mode-desc">Rain forward, a slow pulse beneath. A way to set the day down.</span></span>
+          <span class="bars" aria-hidden="true" data-bars="unwind"><i></i><i></i><i></i><i></i></span>
+        </label>
+      </fieldset>
+
+      <fieldset class="lengths rise" style="--i:4">
+        <legend>Session length</legend>
+        <div class="seg" id="seg">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <label><input type="radio" name="len" value="15"><span>15<small>min</small></span></label>
+          <label><input type="radio" name="len" value="25" checked><span>25<small>min</small></span></label>
+          <label><input type="radio" name="len" value="45"><span>45<small>min</small></span></label>
+          <label><input type="radio" name="len" value="60"><span>60<small>min</small></span></label>
+        </div>
+      </fieldset>
+
+      <div class="actions rise" style="--i:5">
+        <button type="button" class="btn primary" data-go="2"><span>Sculpt the sound</span><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></button>
+        <span class="hint" aria-hidden="true"><kbd>→</kbd> to continue</span>
+      </div>
+    </div>
+    <div class="field-anchor" aria-hidden="true"></div>
+  </section>
+
+  <!-- STEP 2 · BLEND -->
+  <section class="stage" id="s2" data-step="2" aria-labelledby="h-2">
+    <div class="col">
+      <p class="eyebrow rise" style="--i:0">Step 2 of 3 · <span data-mode-name>Deep Writing</span> blend</p>
+      <h2 id="h-2" class="display rise" style="--i:1" tabindex="-1">Sculpt the room.</h2>
+      <p class="lede rise" style="--i:2">Drag until the room stops asking for attention.</p>
+
+      <div class="layers rise" style="--i:3">
+        <div class="layer" data-layer="brown">
+          <div class="layer-head">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 14c2.5-6 4.5-6 6.5 0s4 6 6.5 0 3-4 5-2"/></svg>
+            <label for="l-brown">Warm Brown Noise</label>
+            <span class="layer-word" data-word></span>
+            <output for="l-brown" data-val>0</output>
+          </div>
+          <input type="range" id="l-brown" min="0" max="100" step="1" data-layer-input="brown">
+          <p class="layer-note">The low, rounded hush everything else rests on.</p>
+        </div>
+        <div class="layer" data-layer="rain">
+          <div class="layer-head">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 4v4M7 13v3M12 7v5M12 17v3M17 3v3M17 11v4"/></svg>
+            <label for="l-rain">Distant Rain</label>
+            <span class="layer-word" data-word></span>
+            <output for="l-rain" data-val>0</output>
+          </div>
+          <input type="range" id="l-rain" min="0" max="100" step="1" data-layer-input="rain">
+          <p class="layer-note">Weather on a window two rooms away.</p>
+        </div>
+        <div class="layer" data-layer="room">
+          <div class="layer-head">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5.5h6V20M14 20V9h6v11M2.5 20h19"/></svg>
+            <label for="l-room">Library Room Tone</label>
+            <span class="layer-word" data-word></span>
+            <output for="l-room" data-val>0</output>
+          </div>
+          <input type="range" id="l-room" min="0" max="100" step="1" data-layer-input="room">
+          <p class="layer-note">Air, a far-off radiator, carpet and shelves.</p>
+        </div>
+        <div class="layer" data-layer="pulse">
+          <div class="layer-head">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="12" r="6" opacity=".6"/><circle cx="12" cy="12" r="10" opacity=".3"/></svg>
+            <label for="l-pulse">Sub-Harmonic Pulse</label>
+            <span class="layer-word" data-word></span>
+            <output for="l-pulse" data-val>0</output>
+          </div>
+          <input type="range" id="l-pulse" min="0" max="100" step="1" data-layer-input="pulse">
+          <p class="layer-note">A slow swell felt more than heard. Headphones help.</p>
+        </div>
+      </div>
+
+      <div class="tools rise" style="--i:4">
+        <button type="button" class="btn ghost" id="previewBtn" aria-pressed="false">
+          <svg class="i-play" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6 4.2v11.6a.6.6 0 0 0 .9.5l9.2-5.8a.6.6 0 0 0 0-1L6.9 3.7a.6.6 0 0 0-.9.5Z"/></svg>
+          <svg class="i-stop" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1.5"/></svg>
+          <span id="previewLabel">Preview sound</span>
+        </button>
+        <div class="master">
+          <label for="l-master">Volume</label>
+          <input type="range" id="l-master" min="0" max="100" step="1" value="70">
+        </div>
+        <button type="button" class="link" id="resetBtn">Reset blend</button>
+      </div>
+
+      <div class="actions rise" style="--i:5">
+        <button type="button" class="btn quiet" data-go="1"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H5M9 5.5 4.5 10 9 14.5"/></svg><span>Mode</span></button>
+        <button type="button" class="btn primary" data-go="3"><span id="beginLabel">Begin 25 minutes</span><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></button>
+      </div>
+    </div>
+
+    <div class="field-wrap">
+      <div class="field-anchor" aria-hidden="true"></div>
+      <ul class="legend rise" style="--i:3" aria-label="How to read the field">
+        <li data-for="brown"><i class="lg lg-brown"></i>Swell<span>brown</span></li>
+        <li data-for="rain"><i class="lg lg-rain"></i>Streaks<span>rain</span></li>
+        <li data-for="room"><i class="lg lg-room"></i>Halo<span>room</span></li>
+        <li data-for="pulse"><i class="lg lg-pulse"></i>Rings<span>pulse</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- STEP 3 · SESSION -->
+  <section class="stage" id="s3" data-step="3" aria-labelledby="h-3">
+    <button type="button" class="back-link calm-fade" data-go="2"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H5M9 5.5 4.5 10 9 14.5"/></svg>Adjust blend</button>
+
+    <div class="session">
+      <p class="eyebrow rise" style="--i:0"><span data-mode-name>Deep Writing</span> · <span data-len>25</span> min</p>
+      <h2 id="h-3" class="sr" tabindex="-1">Focus session</h2>
+
+      <div class="orb rise" style="--i:1">
+        <div class="field-anchor" aria-hidden="true"></div>
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="ring-track" cx="100" cy="100" r="97"/><circle class="ring-prog" id="ringProg" cx="100" cy="100" r="97" pathLength="1000"/></svg>
+        <div class="time-wrap">
+          <div class="time" id="time" role="timer" aria-label="Time remaining">25:00</div>
+          <p class="cue" id="cue">Settle in</p>
+        </div>
+      </div>
+
+      <div class="controls calm-fade rise" style="--i:2">
+        <button type="button" class="btn ghost round" id="pauseBtn" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="5" y="4.5" width="3.4" height="11" rx="1"/><rect x="11.6" y="4.5" width="3.4" height="11" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6 4.2v11.6a.6.6 0 0 0 .9.5l9.2-5.8a.6.6 0 0 0 0-1L6.9 3.7a.6.6 0 0 0-.9.5Z"/></svg>
+          <span id="pauseLabel">Pause</span>
+        </button>
+        <button type="button" class="btn ghost round" id="muteBtn" aria-pressed="false">
+          <svg class="i-sound" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8v4h3l4 3.5v-11L6.5 8h-3ZM14 7.5a3.5 3.5 0 0 1 0 5M16.2 5.3a6.6 6.6 0 0 1 0 9.4"/></svg>
+          <svg class="i-muted" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8v4h3l4 3.5v-11L6.5 8h-3ZM14 8l4 4M18 8l-4 4"/></svg>
+          <span id="muteLabel">Mute</span>
+        </button>
+        <button type="button" class="btn quiet round" id="finishBtn"><span>Finish early</span></button>
+      </div>
+
+      <div class="nudges calm-fade rise" style="--i:3" role="group" aria-label="Nudge each layer">
+        <div class="nudge" data-nudge="brown"><span class="nudge-name">Brown</span><button type="button" aria-label="Warm brown noise, quieter" data-d="-8">−</button><output data-val>0</output><button type="button" aria-label="Warm brown noise, louder" data-d="8">+</button></div>
+        <div class="nudge" data-nudge="rain"><span class="nudge-name">Rain</span><button type="button" aria-label="Distant rain, quieter" data-d="-8">−</button><output data-val>0</output><button type="button" aria-label="Distant rain, louder" data-d="8">+</button></div>
+        <div class="nudge" data-nudge="room"><span class="nudge-name">Room</span><button type="button" aria-label="Library room tone, quieter" data-d="-8">−</button><output data-val>0</output><button type="button" aria-label="Library room tone, louder" data-d="8">+</button></div>
+        <div class="nudge" data-nudge="pulse"><span class="nudge-name">Pulse</span><button type="button" aria-label="Sub-harmonic pulse, quieter" data-d="-8">−</button><output data-val>0</output><button type="button" aria-label="Sub-harmonic pulse, louder" data-d="8">+</button></div>
+      </div>
+
+      <button type="button" class="link calm-fade rise" style="--i:4" id="skipBtn">Preview the ending</button>
+    </div>
+  </section>
+
+  <!-- STEP 4 · REFLECTION -->
+  <section class="stage" id="s4" data-step="4" aria-labelledby="h-4">
+    <article class="card">
+      <p class="eyebrow rise" style="--i:0" id="doneEyebrow">Session complete</p>
+      <h2 id="h-4" class="display rise" style="--i:1" tabindex="-1">Twenty-five minutes, held.</h2>
+      <p class="lede rise" style="--i:2" id="doneLede">The room stays as you left it. Note what moved before it fades.</p>
+
+      <dl class="facts rise" style="--i:3">
+        <div><dt>Mode</dt><dd id="doneMode">Deep Writing</dd></div>
+        <div><dt>Held</dt><dd id="doneHeld">25:00 <small>of 25:00</small></dd></div>
+        <div><dt>Blend</dt><dd><span class="mini-mix" id="doneMix" aria-label="Final blend"></span><small id="doneMixNums" class="mono-s"></small></dd></div>
+      </dl>
+
+      <fieldset class="feel rise" style="--i:4">
+        <legend>How did the attention land?</legend>
+        <label><input type="radio" name="feel" value="steady"><span>Steady</span></label>
+        <label><input type="radio" name="feel" value="wandered"><span>Wandered, came back</span></label>
+        <label><input type="radio" name="feel" value="hard"><span>Hard to land</span></label>
+      </fieldset>
+
+      <div class="note rise" style="--i:5">
+        <label for="noteText">One line for next time</label>
+        <textarea id="noteText" rows="2" maxlength="240" placeholder="Drafted the opening scene. Rain was too loud after minute 20."></textarea>
+        <p class="fine">Stays on this screen. Nothing is saved or sent.</p>
+      </div>
+
+      <div class="actions rise" style="--i:6">
+        <button type="button" class="btn primary" id="againBtn"><span>Another session</span></button>
+        <button type="button" class="btn quiet" id="retuneBtn"><span>Retune the blend</span></button>
+      </div>
+    </article>
+  </section>
+</main>
+
+<div class="sr" id="sr" role="status" aria-live="polite"></div>
+<noscript><p style="padding:2rem;color:#ccc">Cadence needs JavaScript to synthesize sound and keep time.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

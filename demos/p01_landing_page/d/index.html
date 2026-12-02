@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taktil R-01 — Pocket mechanical field recorder</title>
+<meta name="description" content="Taktil R-01: a 148 g machined-aluminum field recorder with a brass gain wheel, a three-position pattern toggle and no touchscreen. First numbered run of 500, $490, shipping Autumn 2026.">
+<meta name="theme-color" content="#E9E6DE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316150F'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23D23A1E'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <a class="wordmark" href="#top" aria-label="Taktil R-01, top of page">TAKTIL <span>R-01</span></a>
+  <nav aria-label="Sections">
+    <a href="#explore">Controls</a>
+    <a href="#float">32-bit float</a>
+    <a href="#built">Built</a>
+    <a href="#reserve" class="nav-cta">Reserve · $490</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow rise" style="--d:0ms">First numbered run · 500 units · Zurich</p>
+      <h1 id="h1" class="rise" style="--d:60ms">Eyes on the room. Hands on the&nbsp;gain.</h1>
+      <p class="lede rise" style="--d:120ms">Taktil R-01 is a 148&nbsp;g field recorder machined from bead-blasted aluminum. One brass wheel, one three-way toggle, one red switch. No touchscreen to look at, so you don’t.</p>
+      <div class="cta-row rise" style="--d:180ms">
+        <a class="btn btn-primary" href="#reserve">Reserve your number — $490</a>
+        <a class="btn-link" href="#explore">Work the controls <span aria-hidden="true">↓</span></a>
+      </div>
+      <dl class="facts rise" style="--d:240ms">
+        <div><dt>Weight</dt><dd>148 g</dd></div>
+        <div><dt>Body</dt><dd>92 × 58 × 14 mm</dd></div>
+        <div><dt>Records</dt><dd>32-bit float, 96 kHz</dd></div>
+        <div><dt>Ships</dt><dd>Autumn 2026</dd></div>
+      </dl>
+    </div>
+    <div class="hero-device rise" style="--d:120ms">
+      <svg id="heroDevice" class="device" viewBox="0 0 640 1000" role="img" aria-label="Front view of the Taktil R-01: two capsule grilles, an e-ink level and timecode strip, a brass gain wheel, a three-position pattern toggle and a red record switch."></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TENSION ============ -->
+<section class="tension" aria-labelledby="h-tension">
+  <div class="wrap two">
+    <div class="reveal">
+      <p class="eyebrow">01 — The usual morning</p>
+      <h2 id="h-tension">The heron lifts off while you’re finding the record&nbsp;button.</h2>
+      <p class="body">A phone can’t record a moment that won’t repeat. The controls live behind glass, the gain is a slider you hit by sight, and any notification can land inside the take.</p>
+      <p class="body"><strong>You look down. The sound doesn’t wait.</strong></p>
+    </div>
+    <figure class="log reveal" aria-label="Field log of a failed phone recording">
+      <figcaption>Canal, 06:42 · a composite of bad mornings, not one customer</figcaption>
+      <ol>
+        <li style="--i:0"><time>06:42:08</time> Heron on the far bank. Phone out.</li>
+        <li style="--i:1"><time>06:42:10</time> Lock screen. Cold fingers, second try.</li>
+        <li style="--i:2"><time>06:42:12</time> Recorder app. Gain slider is 3&nbsp;mm wide.</li>
+        <li style="--i:3"><time>06:42:13</time> Wings. Peak hits the ceiling.</li>
+        <li style="--i:4" class="bad"><time>06:42:13</time> Banner slides in over the take.</li>
+        <li style="--i:5"><time>06:42:15</time> Heron gone. Waveform flat-topped.</li>
+      </ol>
+      <svg class="clipwave" viewBox="0 0 520 112" aria-hidden="true" id="clipWave"></svg>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ EXPLORER ============ -->
+<section class="explore" id="explore" aria-labelledby="h-explore">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">02 — Three controls and a readout</p>
+      <h2 id="h-explore">So we took the glass away. Now you can find everything in the&nbsp;dark.</h2>
+      <p class="body">Count the wheel’s 24 clicks with your thumb, in a coat pocket, without looking. Throw the toggle. Press the red switch. The strip is the only thing that talks. Try them here.</p>
+    </div>
+
+    <div class="explorer reveal">
+      <div class="explorer-device">
+        <svg id="mainDevice" class="device" viewBox="0 0 640 1000" aria-label="Interactive Taktil R-01. Drag the brass wheel to set gain, click the toggle to change pattern, press the red switch to record."></svg>
+        <p class="hint" id="hint"><span class="hint-dot" aria-hidden="true"></span>Drag the wheel · click the toggle · press red</p>
+      </div>
+
+      <div class="explorer-panel">
+        <div class="polar-wrap">
+          <div class="panel-label"><span>Mic pattern</span><span id="patName" class="mono">Cardioid</span></div>
+          <svg id="polar" viewBox="-200 -200 400 400" role="img" aria-label="Polar plot of the selected microphone pattern. Drag the source marker around the ring to read sensitivity at that angle."></svg>
+          <p class="readout mono" id="polarReadout" aria-live="off"></p>
+        </div>
+
+        <div class="segmented" role="radiogroup" aria-label="Mic pattern">
+          <button type="button" role="radio" aria-checked="true"  data-pattern="0">Cardioid</button>
+          <button type="button" role="radio" aria-checked="false" data-pattern="1">Stereo XY</button>
+          <button type="button" role="radio" aria-checked="false" data-pattern="2">Omni</button>
+        </div>
+
+        <p class="caption" id="patCaption" aria-live="polite"></p>
+
+        <div class="state-grid">
+          <div class="stepper" role="group" aria-label="Gain detent">
+            <button type="button" id="gainDown" aria-label="One detent down">−</button>
+            <div><span class="mono small-label">Gain</span><output id="gainOut" class="mono">08 / 24</output></div>
+            <button type="button" id="gainUp" aria-label="One detent up">+</button>
+          </div>
+          <button type="button" class="rec-btn" id="recBtn" aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span id="recLabel">Standby</span></button>
+          <button type="button" class="sound-btn" id="soundBtn" aria-pressed="false"><span id="soundLabel">Detent click: off</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 32-BIT FLOAT ============ -->
+<section class="float" id="float" aria-labelledby="h-float">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">03 — No gain anxiety</p>
+      <h2 id="h-float">Set it roughly. Fix it later. Nothing&nbsp;clips.</h2>
+      <p class="body">The wingbeat in that log peaked 5&nbsp;dB over full scale. R-01 records 32-bit float at 96&nbsp;kHz, and floating-point samples keep their headroom: the peak is still in the file, intact, and you can pull it down in post. A fixed-point recorder flattens it for good. Drag the slider and watch the same take twice.</p>
+    </div>
+
+    <div class="scrub reveal">
+      <div class="scrub-control">
+        <label for="trim"><span>Pull it down in post</span><output id="trimOut" class="mono">0.0 dB</output></label>
+        <input type="range" id="trim" min="0" max="12" step="0.5" value="0" aria-describedby="trimNote">
+        <div class="scrub-ticks mono" aria-hidden="true"><span>0</span><span>−3</span><span>−6</span><span>−9</span><span>−12 dB</span></div>
+      </div>
+      <div class="scope-pair">
+        <figure class="scope">
+          <figcaption><span>The wingbeat, fixed-point, gain set too hot</span><b class="mono" id="fixedNote">flat tops stay flat</b></figcaption>
+          <svg id="scopeFixed" viewBox="0 0 800 300" role="img" aria-label="Waveform from a fixed-point recorder; the loudest peaks are flattened at full scale."></svg>
+        </figure>
+        <figure class="scope">
+          <figcaption><span>The wingbeat, R-01, 32-bit float</span><b class="mono" id="floatNote">peaks above full scale</b></figcaption>
+          <svg id="scopeFloat" viewBox="0 0 800 300" role="img" aria-label="Waveform from the R-01 in 32-bit float; the loud peaks extend above full scale and fit inside it once the slider is lowered."></svg>
+        </figure>
+      </div>
+      <p class="fine" id="trimNote">Illustration of the principle with a synthetic transient 5&nbsp;dB over full scale. Not a measured recording.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BUILT ============ -->
+<section class="built" id="built" aria-labelledby="h-built">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">04 — Built</p>
+      <h2 id="h-built">Matte, milled, and heavier than it&nbsp;looks.</h2>
+      <p class="body">6061 aluminum, machined and then bead-blasted, so it grips and doesn’t shout. At 148&nbsp;g and 14&nbsp;mm it disappears into a jacket pocket until you reach for it. The face carries five things; each does one job.</p>
+    </div>
+
+    <div class="anatomy reveal">
+      <svg id="anatomySvg" viewBox="0 0 560 520" role="img" aria-label="Dimensioned drawing: front view 58 by 92 millimetres with five numbered parts, and a side view 14 millimetres thick."></svg>
+      <ol class="parts">
+        <li><b>Capsules</b><span>Dual matched MEMS + condenser hybrid capsules into −128&nbsp;dBu EIN preamps.</span></li>
+        <li><b>E-ink strip</b><span>Level and timecode. It holds its image without drawing power.</span></li>
+        <li><b>Gain wheel</b><span>Weighted brass, 24 detents. One click per step.</span></li>
+        <li><b>Pattern toggle</b><span>Cardioid, Stereo XY, Omni. Three positions, no menu.</span></li>
+        <li><b>Record switch</b><span>Red anodized and recessed, so a pocket can’t press it.</span></li>
+      </ol>
+    </div>
+
+    <div class="bignums reveal">
+      <div><b>148 g</b><span>Machined 6061 aluminum</span></div>
+      <div><b>18 h</b><span>Removable battery</span></div>
+      <div><b>128 GB</b><span>Internal storage</span></div>
+      <div><b>−128 dBu</b><span>Preamp EIN</span></div>
+    </div>
+
+    <dl class="spec reveal">
+      <div><dt>Enclosure</dt><dd>Machined 6061 aluminum, bead-blasted · 92 × 58 × 14 mm</dd></div>
+      <div><dt>Capsules</dt><dd>Dual matched MEMS + condenser hybrid</dd></div>
+      <div><dt>Recording</dt><dd>32-bit float / 96 kHz</dd></div>
+      <div><dt>Patterns</dt><dd>Cardioid / Stereo XY / Omni, physical 3-position toggle</dd></div>
+      <div><dt>Interface</dt><dd>USB-C audio interface mode</dd></div>
+      <div><dt>Display</dt><dd>E-ink level and timecode strip. No touchscreen.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ RESERVE ============ -->
+<section class="reserve" id="reserve" aria-labelledby="h-reserve">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">05 — Run 001</p>
+      <h2 id="h-reserve">Five hundred units. Each one&nbsp;numbered.</h2>
+      <p class="body">The first run is limited to 500 R-01s at $490 each, shipping Autumn 2026. Pick the number you’d like engraved. If someone holds it first, we write to you before assigning another.</p>
+    </div>
+
+    <div class="reserve-grid reveal">
+      <div class="serial">
+        <div class="grid-head"><span class="mono">Choose a number</span><span class="mono" id="hoverNo">Hover to preview</span></div>
+        <div class="serial-grid" id="serialGrid" aria-hidden="true"></div>
+      </div>
+
+      <form class="order" id="orderForm" novalidate>
+        <svg id="plate" viewBox="0 0 420 190" role="img" aria-label="Engraved serial plate preview"></svg>
+        <div class="field">
+          <label for="serialNo">Serial number (1–500)</label>
+          <input id="serialNo" name="serial" type="number" inputmode="numeric" min="1" max="500" value="117" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@studio.com" required>
+        </div>
+        <button class="btn btn-primary" type="submit" id="holdBtn">Hold No. 117 — $490</button>
+        <p class="fine" id="formMsg" role="status">No payment today. We’ll write to confirm before the Autumn 2026 shipment.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSE ============ -->
+<section class="close" aria-labelledby="h-close">
+  <div class="wrap">
+    <h2 id="h-close" class="reveal">Next time the heron lifts, keep watching&nbsp;it.</h2>
+    <p class="close-sub reveal">No lock screen. No banner. Just the take.</p>
+    <div class="close-row reveal">
+      <p class="mono">Taktil R-01 · $490 · First run of 500 · Autumn 2026</p>
+      <a class="btn btn-light" href="#reserve">Reserve your number</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <span class="wordmark">TAKTIL <span>R-01</span></span>
+    <span class="mono">Designed in Zurich · Specifications may change before production</span>
+    <a href="#top" class="mono">Back to top ↑</a>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

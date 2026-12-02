@@ -1,0 +1,3239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Invisible Counterparty: How Market Makers Keep Markets Liquid</title>
+<meta name="description" content="A scroll-driven essay on how market makers quote both sides of a market, earn the spread and get hurt by informed traders, ending in a playable simulation.">
+<meta name="theme-color" content="#F5F0E6">
+<link rel="icon" href="data:,">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ===== lib/styles.css ===== */
+/* =====================================================================
+   The Invisible Counterparty — design system (lib/styles.css)
+   Warm newsprint + instrument-grade diagrams. System fonts only.
+   Semantics: teal = bid, coral = ask, amber = truth (mid / true value / news), ink = market maker.
+   ===================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  --paper: #F5F0E6;
+  --paper-2: #ECE5D5;
+  --paper-3: #E2D9C5;
+  --surface: #FFFDF8;
+  --ink: #15202B;
+  --ink-2: #46515C;
+  --ink-3: #5C6670;
+  --rule: #CFC5AF;
+  --bid: #0E7C6B;
+  --bid-ink: #0A6153;
+  --bid-soft: #CFE8E0;
+  --ask: #D4512F;
+  --ask-ink: #B03A1D;
+  --ask-soft: #F6D8CC;
+  --signal: #D99A1E;
+  --signal-line: #A87206;
+  --signal-ink: #7A5400;
+  --signal-soft: #F7E5B8;
+
+  --font-serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --font-sans: Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono: ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+
+  --topbar-h: 64px;
+  --stage-h-sm: 46vh;
+  --sticky-offset: var(--topbar-h);
+  --ease-out: cubic-bezier(0.22,1,0.36,1);
+  --ease-inout: cubic-bezier(0.65,0,0.35,1);
+  --dur-s: 150ms;
+  --dur-m: 280ms;
+  --dur-l: 520ms;
+
+  --gutter: clamp(20px, 4vw, 56px);
+  --radius: 6px;
+}
+@supports (height: 1svh) {
+  :root { --stage-h-sm: 46svh; }
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.62;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+[hidden] { display: none !important; }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, p, ol, ul, figure, fieldset { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+button, input, output { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+em { font-style: italic; }
+strong { font-weight: 700; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+::selection { background: var(--signal-soft); color: var(--ink); }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 12px; top: -80px; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 0 0 var(--radius) var(--radius);
+  font-weight: 600; text-decoration: none;
+}
+.skip-link:focus { top: 0; }
+
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.94em; letter-spacing: -0.01em; }
+.t-bid { color: var(--bid-ink); font-weight: 600; }
+.t-ask { color: var(--ask-ink); font-weight: 600; }
+.t-signal { color: var(--signal-ink); font-weight: 600; }
+.t-mm { color: var(--ink); font-weight: 700; }
+
+/* ---------- 3. Topbar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  height: var(--topbar-h);
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 0 var(--gutter);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  font-family: var(--font-serif); font-weight: 700; font-size: 18px; letter-spacing: -0.005em;
+  text-decoration: none; color: var(--ink); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+}
+.brand::before {
+  content: ""; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--ink); box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink);
+  flex: none;
+}
+#chapter-nav ol { display: flex; align-items: center; gap: 2px; }
+.chapter-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; min-width: 44px; padding: 0 10px;
+  background: transparent; border: 0; border-radius: var(--radius);
+  color: var(--ink-2); font-family: var(--font-sans); font-size: 14px; font-weight: 600; line-height: 1;
+  white-space: nowrap; justify-content: center;
+  position: relative;
+}
+.chapter-btn:hover { color: var(--ink); background: var(--paper-2); }
+.chapter-btn__num {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid var(--ink-3); color: var(--ink-2);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.chapter-btn[aria-current="step"] { color: var(--ink); }
+.chapter-btn[aria-current="step"] .chapter-btn__num { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: transparent; overflow: hidden;
+}
+#progress-bar {
+  width: 100%; height: 100%; background: var(--ink);
+  transform: scaleX(0); transform-origin: 0 50%;
+}
+/* labels shown only where six buttons fit beside the brand */
+@media (max-width: 1099px) {
+  .chapter-btn__label {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  .chapter-btn { padding: 0 8px; }
+}
+
+/* ---------- 4. Intro / hero ---------- */
+.intro {
+  min-height: calc(100vh - var(--topbar-h));
+  min-height: calc(100svh - var(--topbar-h));
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(207,197,175,0.38) 0%, rgba(207,197,175,0) 55%),
+    var(--paper-2);
+  border-bottom: 1px solid var(--rule);
+  padding: clamp(32px, 6vh, 72px) var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-areas:
+    "eyebrow viz"
+    "title   viz"
+    "dek     viz"
+    "meta    viz"
+    "cta     viz";
+  grid-template-rows: auto auto auto auto auto;
+  align-content: center;
+  column-gap: clamp(32px, 5vw, 80px);
+  row-gap: 0;
+}
+.intro > * { min-width: 0; }
+.intro__eyebrow {
+  grid-area: eyebrow; align-self: end;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2);
+  display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+}
+.intro__eyebrow::before { content: ""; width: 36px; height: 2px; background: var(--ink); }
+.intro h1 {
+  grid-area: title;
+  font-family: var(--font-serif); font-weight: 700; color: var(--ink);
+  font-size: clamp(44px, 6vw, 84px); line-height: 1.02; letter-spacing: -0.02em;
+}
+.h1-a { display: block; }
+.h1-b {
+  display: block; margin-top: 18px;
+  font-size: 0.4em; line-height: 1.18; font-weight: 400; letter-spacing: -0.005em; color: var(--ink-2);
+  max-width: 24ch;
+}
+.intro__dek {
+  grid-area: dek; max-width: 34em; margin-top: 28px;
+  font-family: var(--font-serif); font-size: 21px; line-height: 1.48; color: var(--ink);
+}
+.intro__meta {
+  grid-area: meta; margin-top: 18px;
+  font-family: var(--font-mono); font-size: 13px; line-height: 1.5; color: var(--ink-2); max-width: 52ch;
+}
+#intro-start { grid-area: cta; justify-self: start; margin-top: 28px; }
+#intro-viz {
+  grid-area: viz; align-self: center; width: 100%; max-width: 640px; justify-self: end;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius);
+  padding: 14px; aspect-ratio: 520 / 460;
+}
+#intro-viz svg { width: 100%; height: 100%; }
+
+/* ---------- 5. Buttons, switches, sliders, fields ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 20px;
+  background: var(--surface); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: var(--radius);
+  font-family: var(--font-sans); font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: none; text-align: center;
+}
+.btn:hover { background: var(--paper-3); }
+.btn--primary { background: var(--ink); color: var(--paper); }
+.btn--primary:hover { background: var(--ink-2); border-color: var(--ink-2); }
+.btn:disabled, .btn[aria-disabled="true"] {
+  background: var(--paper-3); color: var(--ink-2); border-color: var(--ink-3); cursor: not-allowed;
+}
+.btn--primary:disabled, .btn--primary[aria-disabled="true"] { background: var(--paper-3); color: var(--ink-2); }
+
+.switch {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px;
+  background: transparent; border: 0; color: var(--ink); text-align: left;
+}
+.switch__label { font-size: 16px; font-weight: 600; }
+.switch__track {
+  position: relative; flex: none; width: 48px; height: 28px; border-radius: 14px;
+  background: var(--paper-3); border: 1.5px solid var(--ink);
+  transition: background-color var(--dur-s) var(--ease-out);
+}
+.switch__knob {
+  position: absolute; top: 2px; left: 2px; width: 21px; height: 21px; border-radius: 50%;
+  background: var(--surface); border: 1.5px solid var(--ink);
+  transition: transform 180ms var(--ease-out);
+}
+.switch[aria-checked="true"] .switch__track { background: var(--ink); }
+.switch[aria-checked="true"] .switch__knob { transform: translateX(20px); background: var(--paper); }
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; padding: 0;
+  background: transparent; cursor: pointer; touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px; background: var(--paper-3); border: 1px solid var(--rule);
+}
+input[type="range"]::-moz-range-track {
+  height: 6px; border-radius: 3px; background: var(--paper-3); border: 1px solid var(--rule);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 26px; height: 26px; margin-top: -11px; border-radius: 50%;
+  background: var(--ink); border: 3px solid var(--surface); box-shadow: 0 0 0 1.5px var(--ink);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%; background: var(--ink); border: 3px solid var(--surface); box-shadow: 0 0 0 1.5px var(--ink);
+}
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+input[type="range"]:disabled { cursor: not-allowed; opacity: 1; }
+input[type="range"]:disabled::-webkit-slider-thumb { background: var(--ink-3); }
+input[type="range"]:disabled::-moz-range-thumb { background: var(--ink-3); }
+
+.field { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 12px; row-gap: 0; border: 0; min-width: 0; }
+.field > label, .field > legend { font-size: 16px; font-weight: 600; color: var(--ink); padding: 0; }
+.field > output {
+  font-family: var(--font-mono); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink);
+  text-align: right; white-space: nowrap;
+}
+.field > input[type="range"] { grid-column: 1 / -1; }
+.field__hint { grid-column: 1 / -1; font-size: 15px; line-height: 1.45; color: var(--ink-2); margin-top: 2px; }
+
+fieldset.field { display: block; padding: 0; margin: 0; }
+fieldset.field > legend { float: none; display: block; width: 100%; margin-bottom: 8px; padding: 0; }
+.radio {
+  display: grid; grid-template-columns: 24px 1fr; column-gap: 12px; row-gap: 0; align-items: start;
+  padding: 12px 14px; margin-top: 8px; min-height: 52px;
+  background: var(--surface); border: 1.5px solid var(--rule); border-radius: var(--radius); cursor: pointer;
+}
+.radio:hover { border-color: var(--ink-3); }
+.radio:has(input:checked) { border-color: var(--ink); background: var(--surface); box-shadow: inset 4px 0 0 var(--ink); }
+.radio input {
+  -webkit-appearance: none; appearance: none; grid-row: 1 / span 2; margin: 2px 0 0; width: 22px; height: 22px;
+  border-radius: 50%; border: 2px solid var(--ink); background: var(--surface); display: grid; place-content: center; cursor: pointer;
+}
+.radio input::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); transform: scale(0); }
+.radio input:checked::before { transform: scale(1); }
+.radio input:disabled { border-color: var(--ink-3); }
+.radio > span { font-size: 16px; font-weight: 600; line-height: 1.35; }
+.radio > small { font-size: 15px; line-height: 1.4; color: var(--ink-2); grid-column: 2; }
+.radio:has(input:disabled) { cursor: not-allowed; }
+
+.readout {
+  font-family: var(--font-mono); font-size: 14.5px; line-height: 1.5; color: var(--ink);
+  padding: 10px 14px; background: var(--paper-2); border-left: 3px solid var(--ink-3); border-radius: 0 var(--radius) var(--radius) 0;
+  min-height: 3.6em; margin: 0; flex: 1 1 100%;
+}
+.readout:empty { visibility: hidden; }
+
+/* ---------- 6. Scrolly layout ---------- */
+.scrolly {
+  display: grid;
+  grid-template-columns: minmax(440px, 40%) 1fr;
+  grid-template-areas: "text stage";
+  align-items: stretch;
+}
+.text-col { grid-area: text; min-width: 0; padding: 0 24px 0 clamp(48px, 5vw, 72px); }
+.stage-col { grid-area: stage; min-width: 0; padding: 16px 24px 16px 8px; }
+.stage {
+  position: sticky;
+  top: calc(var(--topbar-h) + 16px);
+  height: calc(100vh - var(--topbar-h) - 32px);
+  height: calc(100svh - var(--topbar-h) - 32px);
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius);
+  padding: 16px;
+}
+.stage__title {
+  flex: none; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; color: var(--ink-2);
+  padding-bottom: 10px; border-bottom: 1px solid var(--rule); min-height: 28px;
+}
+.stage__canvas { position: relative; flex: 1 1 auto; min-height: 0; }
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+.scene.is-active { opacity: 1; visibility: visible; }
+.scene > div { width: 100%; height: 100%; }
+#viz-6 { display: flex; flex-direction: column; }
+#viz-6 > svg { flex: 1 1 auto; min-height: 0; }
+.scene svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* chapters & steps */
+.chapter { scroll-margin-top: var(--sticky-offset); }
+.chapter__head { padding: clamp(80px, 16vh, 160px) 0 6vh; max-width: 62ch; }
+.chapter__eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2);
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+}
+.chapter__eyebrow::before { content: ""; width: 36px; height: 2px; background: var(--ink); flex: none; }
+.chapter__head h2, #outro h2 {
+  font-family: var(--font-serif); font-weight: 700; color: var(--ink);
+  font-size: clamp(30px, 3.2vw, 44px); line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance;
+}
+.chapter__dek { margin-top: 18px; font-family: var(--font-serif); font-size: 21px; line-height: 1.45; color: var(--ink-2); max-width: 36em; }
+
+.step {
+  scroll-margin-top: var(--sticky-offset);
+  min-height: 78vh;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: 6vh 0 6vh 24px; max-width: 62ch;
+  border-left: 3px solid transparent;
+  outline: none;
+}
+.step > * { width: 100%; max-width: 60ch; }
+.step.is-active { border-left-color: var(--ink); }
+.step__label {
+  font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
+  margin-bottom: 12px;
+}
+.step.is-active .step__label { color: var(--ink); }
+.step__body { font-size: 18px; line-height: 1.62; color: var(--ink); max-width: 60ch; text-wrap: pretty; }
+.step__body em { font-style: italic; }
+.step__note {
+  margin-top: 22px; padding: 14px 18px 16px; background: var(--signal-soft);
+  border: 1px solid var(--signal-line); border-left-width: 4px; border-radius: var(--radius);
+}
+.step__note-label {
+  display: block; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--signal-ink); margin-bottom: 6px;
+}
+.step__note p { font-family: var(--font-mono); font-size: 14.5px; line-height: 1.6; color: var(--ink); font-variant-numeric: tabular-nums; }
+.step__controls { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px 12px; align-items: center; }
+.step__controls > .field { flex: 1 1 100%; }
+#s6-2 { min-height: auto; padding-block: 8vh; }
+#s6-2 .step__controls { display: block; }
+
+/* sandbox */
+.sandbox {
+  background: var(--surface); border: 1px solid var(--ink); border-radius: var(--radius);
+  padding: 24px; display: grid; gap: 18px; box-shadow: 6px 6px 0 var(--paper-3);
+}
+.sandbox h3 { font-family: var(--font-serif); font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+.sandbox__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.sandbox .readout { min-height: 0; }
+#sb-preview { min-height: 2.6em; }
+#sb-result {
+  border-left: 4px solid var(--ink); padding: 4px 0 4px 16px; display: grid; gap: 8px;
+}
+#sb-result-head { font-family: var(--font-serif); font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--ink); }
+#sb-result-body { font-family: var(--font-mono); font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+#sb-result-tip { font-size: 16px; line-height: 1.5; color: var(--ink); }
+#sb-result[data-verdict="profit"] #sb-result-head { color: var(--bid-ink); }
+#sb-result[data-verdict="loss"] #sb-result-head { color: var(--ask-ink); }
+
+/* ---------- 7. Outro ---------- */
+.outro {
+  background: var(--paper-2); border-top: 1px solid var(--rule);
+  padding: clamp(64px, 12vh, 128px) var(--gutter) 72px;
+}
+.outro > * { max-width: 62ch; margin-left: auto; margin-right: auto; }
+.outro h2 { margin-top: 0; }
+.outro > p:not(.chapter__eyebrow):not(.disclaimer) { margin-top: 20px; font-size: 18px; line-height: 1.65; }
+.outro h3 {
+  margin-top: 44px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+  padding-top: 14px; border-top: 1px solid var(--rule);
+}
+.outro h3 + p { margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--ink); }
+.refs { margin-top: 14px; padding-left: 0; counter-reset: ref; display: grid; gap: 12px; }
+.refs li {
+  counter-increment: ref; position: relative; padding-left: 34px;
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.55; color: var(--ink-2);
+}
+.refs li::before {
+  content: counter(ref); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--ink-3); display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--ink-2);
+}
+#outro-restart { margin-top: 40px; display: flex; width: fit-content; }
+.disclaimer { margin-top: 24px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+
+/* ---------- 8. SVG vocabulary (scenes built by visuals.js) ---------- */
+.mv { transform-box: view-box; transform-origin: 0 0; }
+.vbar { transform-box: fill-box; transform-origin: 0 50%; }
+.vscale { transform-box: fill-box; transform-origin: 0 0; }
+.fade { }
+
+.vt { font-family: var(--font-sans); font-size: 18px; font-weight: 500; fill: var(--ink-2); }
+.vt-b { font-weight: 700; fill: var(--ink); }
+.vt-ink { fill: var(--ink); }
+.vt-2 { fill: var(--ink-2); }
+.vt-3 { fill: var(--ink-3); }
+.vt-bid { fill: var(--bid-ink); }
+.vt-ask { fill: var(--ask-ink); }
+.vt-sig { fill: var(--signal-ink); }
+.vt-paper { fill: var(--paper); }
+.vt-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.01em; }
+.vt-serif { font-family: var(--font-serif); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.vt-it { font-style: italic; }
+.fs18 { font-size: 18px; } .fs20 { font-size: 20px; } .fs22 { font-size: 22px; } .fs24 { font-size: 24px; }
+.fs28 { font-size: 28px; } .fs34 { font-size: 34px; } .fs36 { font-size: 36px; } .fs44 { font-size: 44px; } .fs84 { font-size: 84px; }
+.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 6px; stroke-linejoin: round; }
+.halo-sig { paint-order: stroke; stroke: var(--signal-soft); stroke-width: 6px; stroke-linejoin: round; }
+
+.vf-surface { fill: var(--surface); }
+.vf-paper { fill: var(--paper); }
+.vf-paper2 { fill: var(--paper-2); }
+.vf-paper3 { fill: var(--paper-3); }
+.vf-ink { fill: var(--ink); }
+.vf-bid { fill: var(--bid); }
+.vf-bid-soft { fill: var(--bid-soft); }
+.vf-ask { fill: var(--ask); }
+.vf-ask-soft { fill: var(--ask-soft); }
+.vf-sig { fill: var(--signal); }
+.vf-sig-soft { fill: var(--signal-soft); }
+.vf-none { fill: none; }
+.vs-rule { stroke: var(--rule); stroke-width: 1; fill: none; }
+.vs-axis { stroke: var(--ink-3); stroke-width: 1.5; fill: none; }
+.vs-ink { stroke: var(--ink); stroke-width: 2; fill: none; }
+.vs-ink-thin { stroke: var(--ink); stroke-width: 1.25; fill: none; }
+.vs-bid { stroke: var(--bid); stroke-width: 2.5; fill: none; }
+.vs-ask { stroke: var(--ask); stroke-width: 2.5; fill: none; }
+.vs-sig { stroke: var(--signal-line); stroke-width: 3; fill: none; }
+.vs-dash { stroke-dasharray: 6 6; }
+.vs-dash-s { stroke-dasharray: 3 5; }
+.vs-round { stroke-linecap: round; stroke-linejoin: round; }
+.vl-bid { stroke: var(--bid); stroke-width: 1.75; fill: none; stroke-linejoin: round; }
+.vl-ask { stroke: var(--ask); stroke-width: 1.75; fill: none; stroke-linejoin: round; }
+.vl-val { stroke: var(--signal-line); stroke-width: 2.75; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.vl-ink { stroke: var(--ink); stroke-width: 2.25; fill: none; stroke-linejoin: round; }
+.vband { fill: var(--ink); fill-opacity: 0.1; }
+.varea-pos { fill: var(--bid); fill-opacity: 0.22; }
+.varea-neg { fill: var(--ask); fill-opacity: 0.22; }
+.varea-inv { fill: var(--ink); fill-opacity: 0.1; }
+.vdot-bid { fill: var(--bid); stroke: var(--surface); stroke-width: 1.5; }
+.vdot-ask { fill: var(--ask); stroke: var(--surface); stroke-width: 1.5; }
+.vring { fill: none; stroke: var(--signal-line); stroke-width: 4; }
+
+/* scene-specific */
+.vbar-bid { fill: var(--bid); } .vbar-ask { fill: var(--ask); }
+.vbar-person { fill: none; stroke: var(--ink-3); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.vbar-gone { fill: var(--bid-soft); stroke: var(--bid); stroke-width: 2; stroke-dasharray: 6 5; }
+.vbar-gone-ask { fill: var(--ask-soft); stroke: var(--ask); stroke-width: 2; stroke-dasharray: 6 5; }
+.vtag-bid { fill: var(--bid-soft); stroke: var(--bid); stroke-width: 2; }
+.vtag-ask { fill: var(--ask-soft); stroke: var(--ask); stroke-width: 2; }
+.vtag-ghost { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 5 5; }
+.vorder-buy { fill: var(--ask); stroke: var(--surface); stroke-width: 2.5; }
+.vorder-sell { fill: var(--bid); stroke: var(--surface); stroke-width: 2.5; }
+.vorder-inf { fill: var(--signal); stroke: var(--ink); stroke-width: 2.5; }
+.vstamp { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; }
+.vchip { fill: var(--ink); }
+.vtip-bg { fill: var(--ink); }
+.vhit { fill: transparent; cursor: pointer; }
+[data-viz="pnl-readout"] .pnl-bg { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; transition: fill var(--dur-m) var(--ease-out); }
+[data-viz="pnl-readout"].is-flash .pnl-bg { fill: var(--signal-soft); }
+.vcard { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; }
+
+/* scene 6 HUD (HTML over the chart) */
+.hud {
+  flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
+  border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); margin-bottom: 4px;
+}
+.hud__cell { padding: 8px 12px 9px; border-right: 1px solid var(--rule); min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hud__cell:last-child { border-right: 0; }
+.hud__label {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap;
+}
+.hud__value { font-family: var(--font-serif); font-weight: 700; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.hud__value.is-pos { color: var(--bid-ink); }
+.hud__value.is-neg { color: var(--ask-ink); }
+.hud__sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); white-space: nowrap; min-height: 1.3em; font-variant-numeric: tabular-nums; }
+.hud__sub b { font-weight: 700; color: var(--signal-ink); }
+
+/* utilities */
+.hide-sm { }
+
+/* ---------- 9. Responsive: tablet & mobile ---------- */
+@media (max-width: 1099px) {
+  .scrolly { grid-template-columns: minmax(400px, 44%) 1fr; }
+  .text-col { padding-left: 32px; }
+}
+
+@media (max-width: 899px) {
+  :root { --topbar-h: 52px; --sticky-offset: calc(var(--topbar-h) + var(--stage-h-sm)); }
+  body { font-size: 17px; line-height: 1.6; }
+  .intro {
+    min-height: calc(100vh - var(--topbar-h)); min-height: calc(100svh - var(--topbar-h));
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+    padding: 28px 20px 32px;
+  }
+  .intro__eyebrow { margin-bottom: 14px; align-self: stretch; }
+  .intro h1 { font-size: 44px; }
+  .h1-b { margin-top: 12px; font-size: 0.5em; max-width: none; }
+  .intro__dek { font-size: 18px; line-height: 1.5; margin-top: 18px; }
+  .intro__meta { margin-top: 14px; font-size: 12.5px; }
+  #intro-start { margin-top: 22px; }
+  #intro-viz { margin-top: 32px; max-width: none; justify-self: stretch; }
+
+  .scrolly { display: block; }
+  .stage-col {
+    position: sticky; top: var(--topbar-h); z-index: 5; height: var(--stage-h-sm);
+    padding: 0; background: var(--surface); border-bottom: 1px solid var(--rule);
+  }
+  .stage { position: static; top: auto; height: 100%; border: 0; border-radius: 0; padding: 6px 10px 8px; gap: 4px; background: transparent; }
+  .stage__title { font-size: 11.5px; padding-bottom: 5px; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .text-col { padding: 0 0 16px; }
+  .chapter__head { padding: 14svh 20px 24px; max-width: none; }
+  .chapter__dek { font-size: 19px; }
+  .step {
+    margin: 0 16px 24svh; padding: 20px; min-height: 34vh; min-height: 34svh; max-width: none;
+    background: var(--surface); border: 1px solid var(--rule); border-left-width: 3px; border-radius: var(--radius);
+    justify-content: flex-start;
+  }
+  .step > * { max-width: none; }
+  .step__body { font-size: 17px; line-height: 1.6; }
+  #s6-2 { min-height: auto; padding: 20px; }
+  .step:last-of-type { margin-bottom: 8svh; }
+  .sandbox { padding: 18px; box-shadow: 4px 4px 0 var(--paper-3); }
+  .readout { font-size: 14px; }
+  .field__hint, .radio > small { font-size: 15px; }
+  input[type="range"] { height: 48px; }
+  .outro { padding: 56px 20px 56px; }
+  .outro > * { max-width: none; }
+  .hud__cell { padding: 6px 8px 7px; }
+  .hud__value { font-size: 18px; }
+  .hud__label { font-size: 10px; letter-spacing: 0.06em; }
+  .hud__sub { font-size: 10.5px; }
+}
+
+@media (max-width: 700px) {
+  .hide-sm { display: none !important; }
+}
+
+@media (max-width: 419px) {
+  .brand { display: none; }
+  .topbar { justify-content: center; padding: 0 8px; }
+  #chapter-nav ol { gap: 4px; }
+}
+
+@media (max-width: 380px) {
+  .intro h1 { font-size: 40px; }
+}
+
+/* short desktop viewports: keep step text and stage inside the fold */
+@media (min-width: 900px) and (max-height: 760px) {
+  .step { min-height: 90vh; }
+}
+
+/* ---------- 10. Reduced motion (design-system-level safety net; motion.css owns the rest) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  .topbar, .stage-col { display: none; }
+  .step { min-height: 0; }
+}
+
+/* ===== lib/motion.css ===== */
+/* =====================================================================
+   lib/motion.css — transitions, reveal, micro-interactions, reduced motion.
+   Loaded after styles.css. Animates only transform / opacity / colour tokens.
+   Nothing here can leave content invisible: every hidden state is gated by
+   html.motion-ready AND :not(.is-in), and motion.js force-adds .is-in on a failsafe.
+   ===================================================================== */
+
+/* ---------- 1. Reveal (first intersect). Visible by default. ---------- */
+[data-motion="reveal"] {
+  transition: opacity var(--dur-l, 520ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)) var(--reveal-delay, 0ms),
+              transform var(--dur-l, 520ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)) var(--reveal-delay, 0ms);
+}
+html.motion-ready [data-motion="reveal"]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+/* ---------- 2. Scene cross-fade (stage frame never moves) ---------- */
+.scene {
+  transform: translateY(10px);
+  transition: opacity 180ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              transform 180ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              visibility 0s linear 180ms;
+}
+.scene.is-active {
+  transform: translateY(0);
+  transition: opacity 420ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              transform 420ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              visibility 0s linear 0s;
+}
+.scene:not(.is-active) { pointer-events: none; }
+
+/* Stage figure title swap: one-shot entrance (no fill-mode, so it can never stay hidden) */
+.stage__title.is-swap { animation: title-in 320ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+@keyframes title-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 3. SVG tweens (Visual sets style.transform on .mv, opacity on .fade) ---------- */
+.mv   { transition: transform var(--dur-m, 280ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+.fade { transition: opacity var(--dur-m, 280ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+
+/* ---------- 4. Step activation, nav, progress ---------- */
+.step {
+  transition: border-left-color 200ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              background-color 200ms var(--ease-out, cubic-bezier(0.22,1,0.36,1));
+}
+.step__label { transition: color 200ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+
+#chapter-nav { position: relative; }
+.nav-ind {
+  position: absolute; left: 0; top: 0; width: 100px; height: 2px;
+  background: var(--ink, #15202B);
+  transform-origin: 0 50%;
+  transform: translate(0, 0) scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-ind.is-on { opacity: 1; }
+.nav-ind.is-placed {
+  transition: transform var(--dur-m, 280ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              opacity var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1));
+}
+#progress-bar { will-change: transform; transform-origin: 0 50%; }
+.chapter-btn { transition: color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), background-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+.chapter-btn__num { transition: background-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), border-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+
+/* ---------- 5. Micro-interactions (150 ms) ---------- */
+[data-motion="control"] {
+  transition: transform var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              background-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              border-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1));
+}
+button[data-motion="control"]:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(0.97); }
+.btn { transition: transform var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), background-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), border-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+.btn[aria-disabled="true"] { opacity: 0.7; }
+.switch__knob { transition: transform 180ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)), background-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+.switch[aria-disabled="true"] { cursor: not-allowed; }
+.switch[aria-disabled="true"] .switch__label { color: var(--ink-2, #46515C); }
+
+input[type="range"]::-webkit-slider-thumb { transition: transform var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), box-shadow var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+input[type="range"]:active:not(:disabled)::-webkit-slider-thumb { transform: scale(1.08); }
+input[type="range"]::-moz-range-thumb { transition: transform var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), box-shadow var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+input[type="range"]:active:not(:disabled)::-moz-range-thumb { transform: scale(1.08); }
+
+/* One-shot pulse (HTML readouts and SVG groups). Class is removed by JS after 640 ms. */
+@keyframes flash {
+  0%   { background-color: var(--signal-soft, #F7E5B8); outline: 2px solid var(--signal, #D99A1E); outline-offset: 2px; }
+  100% { background-color: transparent; outline: 2px solid transparent; outline-offset: 2px; }
+}
+@keyframes flash-svg {
+  0%   { opacity: 0.35; transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.is-flash { animation: flash 600ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+svg .is-flash, svg.is-flash { animation: flash-svg 600ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)); transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* Sandbox result: one-shot rise when [hidden] is removed */
+#sb-result:not([hidden]) { animation: result-in var(--dur-l, 520ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+@keyframes result-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 6. Intro: nothing hidden. One subtle ambient drift, one optional cue. ---------- */
+#intro-viz { animation: drift 9s ease-in-out infinite; }
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+[data-motion="cue"] { animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(6px); }
+}
+
+/* ---------- 7. Reduced motion: no transitions, no animation, no transform tweens ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  [data-motion="reveal"], html.motion-ready [data-motion="reveal"]:not(.is-in) { opacity: 1 !important; transform: none !important; }
+  .scene, .scene.is-active { transform: none !important; }
+  .nav-ind { transition: none !important; }
+  #intro-viz, [data-motion="cue"] { animation: none !important; transform: none !important; }
+  .is-flash { outline: 2px solid var(--signal-line, #A87206); outline-offset: 2px; background-color: var(--signal-soft, #F7E5B8); }
+  svg .is-flash { outline: none; background: none; }
+}
+/* same rules when the page is forced into the reduced path with ?reduced=1 (motion.js adds html.is-reduced) */
+html.is-reduced *, html.is-reduced *::before, html.is-reduced *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+html.is-reduced [data-motion="reveal"], html.is-reduced.motion-ready [data-motion="reveal"]:not(.is-in) { opacity: 1 !important; transform: none !important; }
+html.is-reduced .scene, html.is-reduced .scene.is-active { transform: none !important; }
+html.is-reduced #intro-viz, html.is-reduced [data-motion="cue"] { animation: none !important; transform: none !important; }
+html.is-reduced .is-flash { outline: 2px solid var(--signal-line, #A87206); outline-offset: 2px; background-color: var(--signal-soft, #F7E5B8); }
+html.is-reduced svg .is-flash { outline: none; background: none; }
+
+</style>
+</head>
+<body>
+<div id="top" tabindex="-1">
+  <a class="skip-link" href="#essay" data-copy="ui.skip">Skip to the essay</a>
+
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#top" data-copy="ui.brand">The Invisible Counterparty</a>
+    <nav id="chapter-nav" data-copy-aria="ui.nav_label" aria-label="Chapters">
+      <ol>
+        <li><button type="button" class="chapter-btn" id="navbtn-1" data-goto="ch1" data-motion="nav-btn"><span class="chapter-btn__num">1</span><span class="chapter-btn__label" data-copy="nav.ch1">The price</span></button></li>
+        <li><button type="button" class="chapter-btn" id="navbtn-2" data-goto="ch2" data-motion="nav-btn"><span class="chapter-btn__num">2</span><span class="chapter-btn__label" data-copy="nav.ch2">The book</span></button></li>
+        <li><button type="button" class="chapter-btn" id="navbtn-3" data-goto="ch3" data-motion="nav-btn"><span class="chapter-btn__num">3</span><span class="chapter-btn__label" data-copy="nav.ch3">Market maker</span></button></li>
+        <li><button type="button" class="chapter-btn" id="navbtn-4" data-goto="ch4" data-motion="nav-btn"><span class="chapter-btn__num">4</span><span class="chapter-btn__label" data-copy="nav.ch4">Inventory</span></button></li>
+        <li><button type="button" class="chapter-btn" id="navbtn-5" data-goto="ch5" data-motion="nav-btn"><span class="chapter-btn__num">5</span><span class="chapter-btn__label" data-copy="nav.ch5">Toxic flow</span></button></li>
+        <li><button type="button" class="chapter-btn" id="navbtn-6" data-goto="ch6" data-motion="nav-btn"><span class="chapter-btn__num">6</span><span class="chapter-btn__label" data-copy="nav.ch6">Sandbox</span></button></li>
+      </ol>
+    </nav>
+    <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-copy-aria="ui.progress_label" aria-label="Reading progress"><div id="progress-bar" data-motion="progress"></div></div>
+  </header>
+
+  <section class="intro" id="intro" data-motion="hero">
+    <p class="intro__eyebrow" data-copy="intro.eyebrow">A visual essay · 6 chapters</p>
+    <h1><span class="h1-a" data-copy="intro.title">The Invisible Counterparty</span> <span class="h1-b" data-copy="intro.subtitle">How Market Makers Keep Markets Liquid</span></h1>
+    <p class="intro__dek" data-copy="intro.dek">Every trade needs someone on the other side, and most of the time that someone is a program you never see. Over six short chapters you will watch one earn a living, get hurt, and then run one yourself.</p>
+    <p class="intro__meta" data-copy="intro.meta">About 12 minutes · one simulation you can lose money in (it is not real money)</p>
+    <a class="btn btn--primary" id="intro-start" href="#ch1" data-copy="intro.cta">Start with the missing price</a>
+    <div id="intro-viz" role="img" data-copy-aria="intro.viz_alt" aria-label="A teal column of bids on the left and a coral column of asks on the right, with an empty gap between them."></div>
+  </section>
+
+  <main id="essay" tabindex="-1">
+    <div class="scrolly" id="scrolly" data-active-chapter="1" data-active-step="s1-1">
+      <div class="stage-col" id="stage-col">
+        <figure class="stage" id="stage" data-motion="stage" data-scene="1" data-copy-aria="ui.stage_label" aria-label="Interactive figure">
+          <figcaption class="stage__title" id="stage-title" data-copy="stage.ch1.title">Fig. 1 · An empty market</figcaption>
+          <div class="stage__canvas" id="stage-canvas">
+            <div class="scene is-active" id="scene-1" data-motion="scene" data-scene="1" role="img" data-copy-aria="stage.ch1.alt" aria-label="A ten-second timeline starting at 10:14:00: a buyer is present from second 1 to 4 and a seller from second 7 to 10, with a three-second gap between them and no trade."><div id="viz-1"></div></div>
+            <div class="scene" id="scene-2" data-motion="scene" data-scene="2" role="img" data-copy-aria="stage.ch2.alt" aria-label="An order book: teal bars for bids and coral bars for asks, stacked by price on either side of a 4¢ gap, with the $50.00 mid-price inside it."><div id="viz-2"></div></div>
+            <div class="scene" id="scene-3" data-motion="scene" data-scene="3" role="img" data-copy-aria="stage.ch3.alt" aria-label="A market maker in the center quotes a bid of $49.98 and an ask of $50.02 while buyers and sellers arrive at random and her spread earnings count up."><div id="viz-3"></div></div>
+            <div class="scene" id="scene-4" data-motion="scene" data-scene="4" role="img" data-copy-aria="stage.ch4.alt" aria-label="A gauge of shares held, from short to long, beside the market maker&#x27;s quotes. Inventory climbs to long 800 shares, then drains to flat as her quotes skew lower."><div id="viz-4"></div></div>
+            <div class="scene" id="scene-5" data-motion="scene" data-scene="5" role="img" data-copy-aria="stage.ch5.alt" aria-label="A price chart where the true value jumps from $50.00 to $50.30 while the bid and ask stay put, an informed buyer takes the ask, and wider new quotes appear."><div id="viz-5"></div></div>
+            <div class="scene" id="scene-6" data-motion="scene" data-scene="6" role="img" data-copy-aria="stage.ch6.alt" aria-label="Three stacked charts of price, profit and loss, and inventory that fill in live during a 15-second market-maker simulation."><div id="viz-6"></div></div>
+          </div>
+        </figure>
+      </div>
+
+      <div class="text-col" id="text-col">
+        <section class="chapter" id="ch1" data-chapter="1" data-motion="chapter" aria-labelledby="ch1-title">
+          <header class="chapter__head">
+            <p class="chapter__eyebrow" data-motion="reveal" data-copy="ch1.eyebrow">Chapter 1 of 6</p>
+            <h2 id="ch1-title" data-motion="reveal" data-copy="ch1.title">The Illusion of "The Price"</h2>
+            <p class="chapter__dek" data-motion="reveal" data-copy="ch1.dek">There is no single price, only the last time two people happened to meet.</p>
+          </header>
+
+          <article class="step" id="s1-1" data-step="s1-1" data-chapter="1" data-scene="1" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s1-1.label">10:14:00</p>
+            <p class="step__body" data-copy="s1-1.body">The screen says KELP, a made-up stock, is worth <span class="num">$50.00</span>. That is only the price of the last trade, made at 10:13:52. Right now the order book, the list of everyone waiting to trade, is empty. Nobody is offering anything.</p>
+          </article>
+
+          <article class="step" id="s1-2" data-step="s1-2" data-chapter="1" data-scene="1" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s1-2.label">10:14:01</p>
+            <p class="step__body" data-copy="s1-2.body">A buyer arrives wanting 100 shares and willing to pay up to <span class="num">$50.05</span>. Nobody is selling. The buyer waits three seconds, gives up at 10:14:04, and the book is empty again.</p>
+          </article>
+
+          <article class="step" id="s1-3" data-step="s1-3" data-chapter="1" data-scene="1" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s1-3.label">10:14:07</p>
+            <p class="step__body" data-copy="s1-3.body">At 10:14:07 a seller arrives with 100 shares, willing to sell for $49.95 or more. The buyer left three seconds ago. They would have agreed on about <span class="num">$50.00</span> and still never trade: they missed each other in time, not in price. What this market needs is someone who is always there.</p>
+            <div class="step__note" data-motion="reveal"><span class="step__note-label" data-copy="ui.note_label">By the numbers</span><p data-copy="s1-3.note">From 10:13:52 to 10:14:10 the screen said $50.00 the whole time. Number of trades: zero.</p></div>
+            <div class="step__controls" data-motion="reveal">
+              <div class="field">
+                <label for="ch1-scrub" data-copy="ch1.scrub_label">Scrub the ten seconds</label>
+                <input type="range" id="ch1-scrub" name="ch1-scrub" min="0" max="10" step="0.1" value="10" data-motion="control">
+                <output id="ch1-scrub-out" for="ch1-scrub"></output>
+              </div>
+              <button type="button" class="btn" id="ch1-play" data-motion="control" data-copy="ch1.play">Replay the ten seconds</button>
+              <p class="readout" id="ch1-readout" aria-live="off"></p>
+            </div>
+          </article>
+        </section>
+
+        <section class="chapter" id="ch2" data-chapter="2" data-motion="chapter" aria-labelledby="ch2-title">
+          <header class="chapter__head">
+            <p class="chapter__eyebrow" data-motion="reveal" data-copy="ch2.eyebrow">Chapter 2 of 6</p>
+            <h2 id="ch2-title" data-motion="reveal" data-copy="ch2.title">The Limit Order Book</h2>
+            <p class="chapter__dek" data-motion="reveal" data-copy="ch2.dek">A waiting line sorted by price, and the gap in the middle of it.</p>
+          </header>
+
+          <article class="step" id="s2-1" data-step="s2-1" data-chapter="2" data-scene="2" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s2-1.label">Price levels</p>
+            <p class="step__body" data-copy="s2-1.body">Here is the waiting line, called the order book: every offer, sorted by price. Each bar is the number of shares waiting at one price. Teal bars are <span class="t-bid">bids</span>, standing offers to buy. Coral bars are <span class="t-ask">asks</span>, standing offers to sell.</p>
+          </article>
+
+          <article class="step" id="s2-2" data-step="s2-2" data-chapter="2" data-scene="2" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s2-2.label">The spread</p>
+            <p class="step__body" data-copy="s2-2.body">The best bid, the highest price anyone will pay, is <span class="num">$49.98</span>. The best ask, the lowest price anyone will accept, is <span class="num">$50.02</span>. The 4¢ between them is the spread. Nobody waits inside it, so to trade right now you must cross it.</p>
+          </article>
+
+          <article class="step" id="s2-3" data-step="s2-3" data-chapter="2" data-scene="2" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s2-3.label">The mid-price</p>
+            <p class="step__body" data-copy="s2-3.body">Halfway between the best bid and the best ask sits <span class="num">$50.00</span>, the <span class="t-signal">mid-price</span>. It is arithmetic, not an offer: no order rests there, and nobody can trade at it.</p>
+            <div class="step__note" data-motion="reveal"><span class="step__note-label" data-copy="ui.note_label">By the numbers</span><p data-copy="s2-3.note">Mid = ($49.98 + $50.02) ÷ 2 = $50.00. Spread = $50.02 − $49.98 = 4¢. Depth shown: 5,200 shares bid, 4,500 shares offered.</p></div>
+          </article>
+
+          <article class="step" id="s2-4" data-step="s2-4" data-chapter="2" data-scene="2" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s2-4.label">Try it</p>
+            <p class="step__body" data-copy="s2-4.body">Send a market order, one that takes whatever price is on offer. A 700-share buy eats all 300 shares at $50.02, then 400 at $50.03, for an average of <span class="num">$50.026</span>. Big orders walk up the book. The sell button walks it down.</p>
+            <div class="step__controls" data-motion="reveal">
+              <button type="button" class="btn" id="ch2-buy" data-motion="control" data-copy="ch2.buy">Buy 700 shares at market</button>
+              <button type="button" class="btn" id="ch2-sell" data-motion="control" data-copy="ch2.sell">Sell 700 shares at market</button>
+              <button type="button" class="btn" id="ch2-reset" data-motion="control" data-copy="ch2.reset">Reset book</button>
+              <p class="readout" id="ch2-readout" aria-live="polite" data-copy="ch2.readout.idle">Send a market order and watch it eat into the book.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="chapter" id="ch3" data-chapter="3" data-motion="chapter" aria-labelledby="ch3-title">
+          <header class="chapter__head">
+            <p class="chapter__eyebrow" data-motion="reveal" data-copy="ch3.eyebrow">Chapter 3 of 6</p>
+            <h2 id="ch3-title" data-motion="reveal" data-copy="ch3.title">Enter the Market Maker</h2>
+            <p class="chapter__dek" data-motion="reveal" data-copy="ch3.dek">Someone who stands on both sides of the line all day and charges for it.</p>
+          </header>
+
+          <article class="step" id="s3-1" data-step="s3-1" data-chapter="3" data-scene="3" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s3-1.label">Two quotes</p>
+            <p class="step__body" data-copy="s3-1.body">A market maker is a trader who posts a bid and an ask at the same time. Here she offers to buy 100 shares at <span class="num">$49.98</span> and sell 100 at <span class="num">$50.02</span>. Each posted price is a quote. The buyer and seller from chapter 1 would now find someone home.</p>
+          </article>
+
+          <article class="step" id="s3-2" data-step="s3-2" data-chapter="3" data-scene="3" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s3-2.label">Orders arrive</p>
+            <p class="step__body" data-copy="s3-2.body">Buyers and sellers arrive at random. A buyer takes her ask, a seller takes her bid. Each trade, called a fill, earns her 2¢ a share against the mid-price: <span class="num">$2.00</span> on 100 shares. She does not know who is next, and does not need to.</p>
+          </article>
+
+          <article class="step" id="s3-3" data-step="s3-3" data-chapter="3" data-scene="3" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s3-3.label">Earning the spread</p>
+            <p class="step__body" data-copy="s3-3.body">One buyer plus one seller is a round trip worth <span class="num">$4.00</span>, the whole spread, collected without forecasting anything. That is what she is paid for: being available. Send orders yourself or leave auto flow on. It works only while buys and sells roughly cancel out.</p>
+            <div class="step__note" data-motion="reveal"><span class="step__note-label" data-copy="ui.note_label">By the numbers</span><p data-copy="s3-3.note">Per fill: 100 shares × 2¢ = $2.00. Per round trip: $4.00. Ten round trips: $40.00.</p></div>
+            <div class="step__controls" data-motion="reveal">
+              <button type="button" class="btn" id="ch3-buyer" data-motion="control" data-copy="ch3.buyer">Send a buyer</button>
+              <button type="button" class="btn" id="ch3-seller" data-motion="control" data-copy="ch3.seller">Send a seller</button>
+              <button type="button" class="switch" id="ch3-auto" role="switch" aria-checked="true" data-motion="control"><span class="switch__label" data-copy="ch3.auto">Auto flow</span><span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span></button>
+              <p class="readout" id="ch3-readout" aria-live="off" data-copy="ch3.readout.idle">No orders yet. Send one, or switch on auto flow.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="chapter" id="ch4" data-chapter="4" data-motion="chapter" aria-labelledby="ch4-title">
+          <header class="chapter__head">
+            <p class="chapter__eyebrow" data-motion="reveal" data-copy="ch4.eyebrow">Chapter 4 of 6</p>
+            <h2 id="ch4-title" data-motion="reveal" data-copy="ch4.title">Inventory Risk</h2>
+            <p class="chapter__dek" data-motion="reveal" data-copy="ch4.dek">Every fill leaves shares in her hands. Too many is a bet nobody chose.</p>
+          </header>
+
+          <article class="step" id="s4-1" data-step="s4-1" data-chapter="4" data-scene="4" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s4-1.label">Flat</p>
+            <p class="step__body" data-copy="s4-1.body">Right now her inventory, the shares she holds, is zero: she is flat. Every fill pushes it one way. Sell to her and she holds more, which is called long. Buy from her and she holds less, and can end up short, owing shares. Balanced flow keeps her near flat.</p>
+          </article>
+
+          <article class="step" id="s4-2" data-step="s4-2" data-chapter="4" data-scene="4" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s4-2.label">A wave of sellers</p>
+            <p class="step__body" data-copy="s4-2.body">Now eight sellers arrive in a row, 100 shares each. She buys all <span class="num">800 shares</span> at $49.98, and her quotes have not moved. She is long. If KELP drops 10¢, she loses <span class="num">$80.00</span>. Send the wave yourself.</p>
+            <div class="step__controls" data-motion="reveal">
+              <button type="button" class="btn" id="ch4-wave" data-motion="control" data-copy="ch4.wave">Send 8 sellers</button>
+            </div>
+          </article>
+
+          <article class="step" id="s4-3" data-step="s4-3" data-chapter="4" data-scene="4" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s4-3.label">Skew</p>
+            <p class="step__body" data-copy="s4-3.body">She cannot refuse the risk, but she can price it. She slides both quotes lower, a move called skew: 0.5¢ per 100 shares held. At 800 shares that is 4¢, so she bids $49.94 and asks $49.98. Lower asks pull buyers in, lower bids push sellers away, and inventory drains toward zero. She accepts 4¢ less per share to get flat.</p>
+            <div class="step__note" data-motion="reveal"><span class="step__note-label" data-copy="ui.note_label">By the numbers</span><p data-copy="s4-3.note">Skew rule: shift = 0.5¢ × lots held (1 lot = 100 shares). Position limit: ±1,000 shares.</p></div>
+            <div class="step__controls" data-motion="reveal">
+              <button type="button" class="switch" id="ch4-skew" role="switch" aria-checked="false" data-motion="control"><span class="switch__label" data-copy="ch4.skew">Skew quotes</span><span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span></button>
+              <button type="button" class="btn" id="ch4-reset" data-motion="control" data-copy="ch4.reset">Reset</button>
+              <p class="readout" id="ch4-readout" aria-live="polite" data-copy="ch4.readout.flat">Flat: no shares held, so a price move costs her nothing.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="chapter" id="ch5" data-chapter="5" data-motion="chapter" aria-labelledby="ch5-title">
+          <header class="chapter__head">
+            <p class="chapter__eyebrow" data-motion="reveal" data-copy="ch5.eyebrow">Chapter 5 of 6</p>
+            <h2 id="ch5-title" data-motion="reveal" data-copy="ch5.title">Adverse Selection (Toxic Flow)</h2>
+            <p class="chapter__dek" data-motion="reveal" data-copy="ch5.dek">Some customers know something the quotes do not. They are why spreads widen.</p>
+          </header>
+
+          <article class="step" id="s5-1" data-step="s5-1" data-chapter="5" data-scene="5" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s5-1.label">10:31:40</p>
+            <p class="step__body" data-copy="s5-1.body">Calm again. KELP’s true value, what it is really worth right now, is <span class="num">$50.00</span>, and only some people ever learn it first. Her quotes of $49.98 and $50.02 sit around it, and every customer is guessing. The spread pays.</p>
+          </article>
+
+          <article class="step" id="s5-2" data-step="s5-2" data-chapter="5" data-scene="5" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s5-2.label">10:31:41 · News</p>
+            <p class="step__body" data-copy="s5-2.body">At 10:31:41 the news lands: KELP’s biggest customer signs a five-year contract. True value jumps to <span class="num">$50.30</span> in an instant. Her quotes have not caught up. Her ask is still $50.02, a stale quote, one that no longer matches the truth, 28¢ below true value.</p>
+            <div class="step__controls" data-motion="reveal">
+              <button type="button" class="btn" id="ch5-replay" data-motion="control" data-copy="ch5.replay">Replay the news</button>
+            </div>
+          </article>
+
+          <article class="step" id="s5-3" data-step="s5-3" data-chapter="5" data-scene="5" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s5-3.label">10:31:41 · Sweep</p>
+            <p class="step__body" data-copy="s5-3.body">An informed trader, someone who knows the news before the quotes do, buys 100 shares from her at $50.02. They are worth $50.30. She loses <span class="num">$28.00</span> the instant the trade prints, what 14 ordinary fills earn. Customers who trade because they know her quote is wrong are called toxic flow.</p>
+            <div class="step__note" data-motion="reveal"><span class="step__note-label" data-copy="ui.note_label">By the numbers</span><p data-copy="s5-3.note">Loss = ($50.30 − $50.02) × 100 shares = $28.00. Repaid by 14 normal fills at $2.00.</p></div>
+          </article>
+
+          <article class="step" id="s5-4" data-step="s5-4" data-chapter="5" data-scene="5" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s5-4.label">Why spreads widen</p>
+            <p class="step__body" data-copy="s5-4.body">She cannot tell informed customers from ordinary ones, so she charges everyone. Move the slider: the more of the flow is informed, the wider her spread must be to break even. At 20% informed and a 30¢ jump it is <span class="num">12¢</span>. This is why spreads widen around news.</p>
+            <div class="step__note" data-motion="reveal"><span class="step__note-label" data-copy="ui.note_label">By the numbers</span><p data-copy="s5-4.note">Break-even spread ≈ 2 × (share informed) × (size of the jump). At 20% and 30¢: 2 × 0.20 × 30¢ = 12¢. A normal-day 4¢ spread implies about 1 informed customer in 15.</p></div>
+            <div class="step__controls" data-motion="reveal">
+              <div class="field">
+                <label for="ch5-informed" data-copy="ch5.slider_label">Share of customers who know the news first</label>
+                <input type="range" id="ch5-informed" name="ch5-informed" min="0" max="40" step="10" value="20" data-motion="control">
+                <output id="ch5-informed-out" for="ch5-informed"></output>
+              </div>
+              <p class="readout" id="ch5-readout" aria-live="polite" data-copy="ch5.readout.quiet">Quiet. Her quotes of $49.98 / $50.02 surround a true value of $50.00.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="chapter" id="ch6" data-chapter="6" data-motion="chapter" aria-labelledby="ch6-title">
+          <header class="chapter__head">
+            <p class="chapter__eyebrow" data-motion="reveal" data-copy="ch6.eyebrow">Chapter 6 of 6</p>
+            <h2 id="ch6-title" data-motion="reveal" data-copy="ch6.title">Interactive Sandbox: Be the Market Maker</h2>
+            <p class="chapter__dek" data-motion="reveal" data-copy="ch6.dek">Two dials, fifteen seconds, two kinds of market.</p>
+          </header>
+
+          <article class="step" id="s6-1" data-step="s6-1" data-chapter="6" data-scene="6" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s6-1.label">Your turn</p>
+            <p class="step__body" data-copy="s6-1.body">The dials are yours. Set a spread width and an inventory skew, then watch fifteen seconds of orders in a calm market or a news-heavy one. The goal: finish with a positive P&L (profit and loss) without carrying a big position.</p>
+          </article>
+
+          <article class="step" id="s6-2" data-step="s6-2" data-chapter="6" data-scene="6" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s6-2.label">The sandbox</p>
+            <p class="step__body" data-copy="s6-2.body">Pick a spread, a skew and a market, then press the run button. Try the volatile market at the default 4¢ spread first, and see what chapter 5 predicts.</p>
+            <div class="step__controls">
+              <div class="sandbox" id="sandbox" role="group" aria-labelledby="sb-title" data-motion="reveal">
+                <h3 id="sb-title" data-copy="sb.title">Your quoting desk</h3>
+                <div class="field">
+                  <label for="sb-spread" data-copy="sb.spread_label">Spread width</label>
+                  <input type="range" id="sb-spread" name="sb-spread" min="2" max="20" step="2" value="4" aria-describedby="sb-spread-hint" data-motion="control">
+                  <output id="sb-spread-out" for="sb-spread"></output>
+                  <p class="field__hint" id="sb-spread-hint" data-copy="sb.spread_hint">Wider earns more per fill, but fewer orders will pay it.</p>
+                </div>
+                <div class="field">
+                  <label for="sb-skew" data-copy="sb.skew_label">Inventory skew</label>
+                  <input type="range" id="sb-skew" name="sb-skew" min="0" max="1" step="0.1" value="0.5" aria-describedby="sb-skew-hint" data-motion="control">
+                  <output id="sb-skew-out" for="sb-skew"></output>
+                  <p class="field__hint" id="sb-skew-hint" data-copy="sb.skew_hint">How hard to lean both quotes against the shares you hold.</p>
+                </div>
+                <fieldset class="field" id="sb-regime">
+                  <legend data-copy="sb.regime_label">Market</legend>
+                  <label class="radio">
+                    <input type="radio" id="sb-regime-normal" name="sb-regime" value="normal" checked data-motion="control">
+                    <span data-copy="sb.regime_normal">Normal</span>
+                    <small data-copy="sb.regime_normal_hint">About 3 orders a second; news is rare and small (about 6¢).</small>
+                  </label>
+                  <label class="radio">
+                    <input type="radio" id="sb-regime-volatile" name="sb-regime" value="volatile" data-motion="control">
+                    <span data-copy="sb.regime_volatile">Volatile</span>
+                    <small data-copy="sb.regime_volatile_hint">About 4 orders a second; news is frequent and big (about 20¢).</small>
+                  </label>
+                </fieldset>
+                <p class="readout" id="sb-preview"></p>
+                <div class="sandbox__actions">
+                  <button type="button" class="btn btn--primary" id="sb-run" data-motion="control" data-copy="sb.run">Run 15 seconds</button>
+                  <button type="button" class="btn" id="sb-rerun" data-motion="control" data-copy="sb.rerun" hidden>Same market, new dials</button>
+                </div>
+                <p class="readout" id="sb-status" aria-live="off" data-copy="sb.status.idle">Ready. Nothing happens until you press run.</p>
+                <div id="sb-result" data-motion="result" hidden>
+                  <p id="sb-result-head"></p>
+                  <p id="sb-result-body"></p>
+                  <p id="sb-result-tip"></p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="step" id="s6-3" data-step="s6-3" data-chapter="6" data-scene="6" data-motion="step" tabindex="-1">
+            <p class="step__label" data-copy="s6-3.label">What to remember</p>
+            <p class="step__body" data-copy="s6-3.body">The spread pays her for being there. Skew pays her to stay flat. A wide spread pays her for not knowing who is on the other side. Behind every price you see is a counterparty you never see, and she is the reason there is a price at all.</p>
+          </article>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <section class="outro" id="outro" aria-labelledby="outro-title">
+    <p class="chapter__eyebrow" data-copy="outro.eyebrow">Afterword</p>
+    <h2 id="outro-title" data-copy="outro.title">Real markets run on the same three forces</h2>
+    <p data-copy="outro.body">In real markets many firms quote both sides all day, with quotes that refresh far faster and spreads far narrower than anything here. The forces are the same: the spread pays for being there, inventory has to be managed, and informed customers have to be priced in. This essay is a toy: a fictional stock, one order size, one simple kind of news.</p>
+    <h3 data-copy="outro.method_title">How the sandbox works</h3>
+    <p data-copy="outro.method">A run is 150 steps of 0.1 seconds. True value takes a small random step each tick and sometimes jumps, and you see it 0.5 seconds late. Uninformed orders pick a random side and accept a quote 1¢ to 10¢ from true value. Informed traders trade only when your quote is stale. Each order is 100 shares, the limit is ±1,000 shares, and P&L counts your shares at true value.</p>
+    <h3 data-copy="outro.refs_title">Further reading</h3>
+    <ol class="refs">
+      <li data-copy="outro.ref1">Glosten &amp; Milgrom (1985), “Bid, ask and transaction prices in a specialist market with heterogeneously informed traders,” Journal of Financial Economics 14(1), 71–100. Informed traders alone can make spreads positive.</li>
+      <li data-copy="outro.ref2">Ho &amp; Stoll (1981), “Optimal dealer pricing under transactions and return uncertainty,” Journal of Financial Economics 9(1), 47–73. A dealer’s inventory risk shapes the quotes she sets.</li>
+      <li data-copy="outro.ref3">Avellaneda &amp; Stoikov (2008), “High-frequency trading in a limit order book,” Quantitative Finance 8(3), 217–224. How to shift quotes against inventory.</li>
+    </ol>
+    <button type="button" class="btn" id="outro-restart" data-copy="outro.restart">Back to the top</button>
+    <p class="disclaimer" data-copy="outro.disclaimer">An educational simulation with fictional prices. Not investment advice.</p>
+  </section>
+
+  <div class="sr-only" id="sr-live" aria-live="polite" aria-atomic="true"></div>
+</div>
+
+<script>window.__MM_COPY__ = {"meta.title": "The Invisible Counterparty: How Market Makers Keep Markets Liquid", "meta.description": "A scroll-driven essay on how market makers quote both sides of a market, earn the spread and get hurt by informed traders, ending in a playable simulation.", "ui.skip": "Skip to the essay", "ui.brand": "The Invisible Counterparty", "ui.nav_label": "Chapters", "ui.progress_label": "Reading progress", "ui.stage_label": "Interactive figure", "ui.note_label": "By the numbers", "ui.live_chapter": "Chapter {n}: {title}", "nav.ch1": "The price", "nav.ch2": "The book", "nav.ch3": "Market maker", "nav.ch4": "Inventory", "nav.ch5": "Toxic flow", "nav.ch6": "Sandbox", "intro.eyebrow": "A visual essay · 6 chapters", "intro.title": "The Invisible Counterparty", "intro.subtitle": "How Market Makers Keep Markets Liquid", "intro.dek": "Every trade needs someone on the other side, and most of the time that someone is a program you never see. Over six short chapters you will watch one earn a living, get hurt, and then run one yourself.", "intro.meta": "About 12 minutes · one simulation you can lose money in (it is not real money)", "intro.cta": "Start with the missing price", "intro.viz_alt": "A teal column of bids on the left and a coral column of asks on the right, with an empty gap between them.", "ch1.eyebrow": "Chapter 1 of 6", "ch1.title": "The Illusion of \"The Price\"", "ch1.dek": "There is no single price, only the last time two people happened to meet.", "ch2.eyebrow": "Chapter 2 of 6", "ch2.title": "The Limit Order Book", "ch2.dek": "A waiting line sorted by price, and the gap in the middle of it.", "ch3.eyebrow": "Chapter 3 of 6", "ch3.title": "Enter the Market Maker", "ch3.dek": "Someone who stands on both sides of the line all day and charges for it.", "ch4.eyebrow": "Chapter 4 of 6", "ch4.title": "Inventory Risk", "ch4.dek": "Every fill leaves shares in her hands. Too many is a bet nobody chose.", "ch5.eyebrow": "Chapter 5 of 6", "ch5.title": "Adverse Selection (Toxic Flow)", "ch5.dek": "Some customers know something the quotes do not. They are why spreads widen.", "ch6.eyebrow": "Chapter 6 of 6", "ch6.title": "Interactive Sandbox: Be the Market Maker", "ch6.dek": "Two dials, fifteen seconds, two kinds of market.", "s1-1.label": "10:14:00", "s1-1.body": "The screen says KELP, a made-up stock, is worth <span class=\"num\">$50.00<\/span>. That is only the price of the last trade, made at 10:13:52. Right now the order book, the list of everyone waiting to trade, is empty. Nobody is offering anything.", "s1-2.label": "10:14:01", "s1-2.body": "A buyer arrives wanting 100 shares and willing to pay up to <span class=\"num\">$50.05<\/span>. Nobody is selling. The buyer waits three seconds, gives up at 10:14:04, and the book is empty again.", "s1-3.label": "10:14:07", "s1-3.body": "At 10:14:07 a seller arrives with 100 shares, willing to sell for $49.95 or more. The buyer left three seconds ago. They would have agreed on about <span class=\"num\">$50.00<\/span> and still never trade: they missed each other in time, not in price. What this market needs is someone who is always there.", "s1-3.note": "From 10:13:52 to 10:14:10 the screen said $50.00 the whole time. Number of trades: zero.", "s2-1.label": "Price levels", "s2-1.body": "Here is the waiting line, called the order book: every offer, sorted by price. Each bar is the number of shares waiting at one price. Teal bars are <span class=\"t-bid\">bids<\/span>, standing offers to buy. Coral bars are <span class=\"t-ask\">asks<\/span>, standing offers to sell.", "s2-2.label": "The spread", "s2-2.body": "The best bid, the highest price anyone will pay, is <span class=\"num\">$49.98<\/span>. The best ask, the lowest price anyone will accept, is <span class=\"num\">$50.02<\/span>. The 4¢ between them is the spread. Nobody waits inside it, so to trade right now you must cross it.", "s2-3.label": "The mid-price", "s2-3.body": "Halfway between the best bid and the best ask sits <span class=\"num\">$50.00<\/span>, the <span class=\"t-signal\">mid-price<\/span>. It is arithmetic, not an offer: no order rests there, and nobody can trade at it.", "s2-3.note": "Mid = ($49.98 + $50.02) ÷ 2 = $50.00. Spread = $50.02 − $49.98 = 4¢. Depth shown: 5,200 shares bid, 4,500 shares offered.", "s2-4.label": "Try it", "s2-4.body": "Send a market order, one that takes whatever price is on offer. A 700-share buy eats all 300 shares at $50.02, then 400 at $50.03, for an average of <span class=\"num\">$50.026<\/span>. Big orders walk up the book. The sell button walks it down.", "s3-1.label": "Two quotes", "s3-1.body": "A market maker is a trader who posts a bid and an ask at the same time. Here she offers to buy 100 shares at <span class=\"num\">$49.98<\/span> and sell 100 at <span class=\"num\">$50.02<\/span>. Each posted price is a quote. The buyer and seller from chapter 1 would now find someone home.", "s3-2.label": "Orders arrive", "s3-2.body": "Buyers and sellers arrive at random. A buyer takes her ask, a seller takes her bid. Each trade, called a fill, earns her 2¢ a share against the mid-price: <span class=\"num\">$2.00<\/span> on 100 shares. She does not know who is next, and does not need to.", "s3-3.label": "Earning the spread", "s3-3.body": "One buyer plus one seller is a round trip worth <span class=\"num\">$4.00<\/span>, the whole spread, collected without forecasting anything. That is what she is paid for: being available. Send orders yourself or leave auto flow on. It works only while buys and sells roughly cancel out.", "s3-3.note": "Per fill: 100 shares × 2¢ = $2.00. Per round trip: $4.00. Ten round trips: $40.00.", "s4-1.label": "Flat", "s4-1.body": "Right now her inventory, the shares she holds, is zero: she is flat. Every fill pushes it one way. Sell to her and she holds more, which is called long. Buy from her and she holds less, and can end up short, owing shares. Balanced flow keeps her near flat.", "s4-2.label": "A wave of sellers", "s4-2.body": "Now eight sellers arrive in a row, 100 shares each. She buys all <span class=\"num\">800 shares<\/span> at $49.98, and her quotes have not moved. She is long. If KELP drops 10¢, she loses <span class=\"num\">$80.00<\/span>. Send the wave yourself.", "s4-3.label": "Skew", "s4-3.body": "She cannot refuse the risk, but she can price it. She slides both quotes lower, a move called skew: 0.5¢ per 100 shares held. At 800 shares that is 4¢, so she bids $49.94 and asks $49.98. Lower asks pull buyers in, lower bids push sellers away, and inventory drains toward zero. She accepts 4¢ less per share to get flat.", "s4-3.note": "Skew rule: shift = 0.5¢ × lots held (1 lot = 100 shares). Position limit: ±1,000 shares.", "s5-1.label": "10:31:40", "s5-1.body": "Calm again. KELP’s true value, what it is really worth right now, is <span class=\"num\">$50.00<\/span>, and only some people ever learn it first. Her quotes of $49.98 and $50.02 sit around it, and every customer is guessing. The spread pays.", "s5-2.label": "10:31:41 · News", "s5-2.body": "At 10:31:41 the news lands: KELP’s biggest customer signs a five-year contract. True value jumps to <span class=\"num\">$50.30<\/span> in an instant. Her quotes have not caught up. Her ask is still $50.02, a stale quote, one that no longer matches the truth, 28¢ below true value.", "s5-3.label": "10:31:41 · Sweep", "s5-3.body": "An informed trader, someone who knows the news before the quotes do, buys 100 shares from her at $50.02. They are worth $50.30. She loses <span class=\"num\">$28.00<\/span> the instant the trade prints, what 14 ordinary fills earn. Customers who trade because they know her quote is wrong are called toxic flow.", "s5-3.note": "Loss = ($50.30 − $50.02) × 100 shares = $28.00. Repaid by 14 normal fills at $2.00.", "s5-4.label": "Why spreads widen", "s5-4.body": "She cannot tell informed customers from ordinary ones, so she charges everyone. Move the slider: the more of the flow is informed, the wider her spread must be to break even. At 20% informed and a 30¢ jump it is <span class=\"num\">12¢<\/span>. This is why spreads widen around news.", "s5-4.note": "Break-even spread ≈ 2 × (share informed) × (size of the jump). At 20% and 30¢: 2 × 0.20 × 30¢ = 12¢. A normal-day 4¢ spread implies about 1 informed customer in 15.", "s6-1.label": "Your turn", "s6-1.body": "The dials are yours. Set a spread width and an inventory skew, then watch fifteen seconds of orders in a calm market or a news-heavy one. The goal: finish with a positive P&L (profit and loss) without carrying a big position.", "s6-2.label": "The sandbox", "s6-2.body": "Pick a spread, a skew and a market, then press the run button. Try the volatile market at the default 4¢ spread first, and see what chapter 5 predicts.", "s6-3.label": "What to remember", "s6-3.body": "The spread pays her for being there. Skew pays her to stay flat. A wide spread pays her for not knowing who is on the other side. Behind every price you see is a counterparty you never see, and she is the reason there is a price at all.", "ch1.scrub_label": "Scrub the ten seconds", "ch1.scrub_out": "{clock}", "ch1.play": "Replay the ten seconds", "ch1.readout.empty": "{clock} · Nobody here. The last trade was $50.00 at 10:13:52.", "ch1.readout.buyer": "{clock} · A buyer will pay up to $50.05. Nobody is selling.", "ch1.readout.gap": "{clock} · The buyer has gone and the seller has not arrived. Still no trade.", "ch1.readout.seller": "{clock} · A seller wants $49.95 or more, 3 seconds after the buyer left. No trade.", "ch2.buy": "Buy 700 shares at market", "ch2.sell": "Sell 700 shares at market", "ch2.reset": "Reset book", "ch2.readout.idle": "Send a market order and watch it eat into the book.", "ch2.readout.buy": "Bought 700 shares at an average of {avg}, {over} above the mid-price. The order walked up the book.", "ch2.readout.sell": "Sold 700 shares at an average of {avg}, {under} below the mid-price. The order walked down the book.", "ch3.buyer": "Send a buyer", "ch3.seller": "Send a seller", "ch3.auto": "Auto flow", "ch3.readout.idle": "No orders yet. Send one, or switch on auto flow.", "ch3.readout.live": "Fills: {fills} · Earned: {earned}", "ch4.wave": "Send 8 sellers", "ch4.skew": "Skew quotes", "ch4.reset": "Reset", "ch4.readout.flat": "Flat: no shares held, so a price move costs her nothing.", "ch4.readout.loaded": "Long {inv}. Quotes unchanged. A 10¢ drop would cost {risk}.", "ch4.readout.skewed": "Holding {inv}, quoting {bid} / {ask}. Lower quotes pull buyers in.", "ch4.readout.done": "Flat again. She got there by selling below her usual ask of $50.02.", "ch5.replay": "Replay the news", "ch5.slider_label": "Share of customers who know the news first", "ch5.slider_out": "{pct}% informed", "ch5.readout.quiet": "Quiet. Her quotes of $49.98 / $50.02 surround a true value of $50.00.", "ch5.readout.news": "True value jumped to $50.30. Her ask of $50.02 is stale by {gap}¢.", "ch5.readout.loss": "One informed fill: {loss}. It erases the earnings of {fills} ordinary fills.", "ch5.readout.requote": "At {pct}% informed she quotes a {spread}¢ spread, {bid} / {ask}, centered on the new true value.", "stage.ch1.title": "Fig. 1 · An empty market", "stage.ch1.alt": "A ten-second timeline starting at 10:14:00: a buyer is present from second 1 to 4 and a seller from second 7 to 10, with a three-second gap between them and no trade.", "stage.ch2.title": "Fig. 2 · The order book", "stage.ch2.alt": "An order book: teal bars for bids and coral bars for asks, stacked by price on either side of a 4¢ gap, with the $50.00 mid-price inside it.", "stage.ch3.title": "Fig. 3 · Quotes on both sides", "stage.ch3.alt": "A market maker in the center quotes a bid of $49.98 and an ask of $50.02 while buyers and sellers arrive at random and her spread earnings count up.", "stage.ch4.title": "Fig. 4 · Inventory piles up", "stage.ch4.alt": "A gauge of shares held, from short to long, beside the market maker's quotes. Inventory climbs to long 800 shares, then drains to flat as her quotes skew lower.", "stage.ch5.title": "Fig. 5 · News outruns the quotes", "stage.ch5.alt": "A price chart where the true value jumps from $50.00 to $50.30 while the bid and ask stay put, an informed buyer takes the ask, and wider new quotes appear.", "stage.ch6.title": "Fig. 6 · Your market, 15 seconds", "stage.ch6.alt": "Three stacked charts of price, profit and loss, and inventory that fill in live during a 15-second market-maker simulation.", "v1.axis": "Seconds after 10:14:00", "v1.buyer": "Buyer", "v1.buyer_want": "Pays up to $50.05 · 100 shares", "v1.seller": "Seller", "v1.seller_want": "Wants $49.95+ · 100 shares", "v1.waiting": "waiting", "v1.gave_up": "gave up", "v1.too_late": "too late", "v1.book_empty": "Order book: empty", "v1.book_one": "Order book: 1 order", "v1.last_trade": "Last trade $50.00 · 10:13:52", "v1.gap": "3 seconds apart", "v1.no_trade": "No trade", "v1.screen_price": "Price on your screen", "v2.bids": "Bids · want to buy", "v2.asks": "Asks · want to sell", "v2.price_axis": "Price", "v2.depth_axis": "Shares waiting", "v2.spread": "Spread 4¢", "v2.mid": "Mid $50.00", "v2.no_one": "Nobody waits here", "v2.best_bid": "Best bid", "v2.best_ask": "Best ask", "v2.tip_bid": "{q} shares want to buy at {p}", "v2.tip_ask": "{q} shares want to sell at {p}", "v2.filled": "Filled {q} @ {p}", "v3.buyers": "Buyers", "v3.sellers": "Sellers", "v3.mm": "Market maker", "v3.sells_at": "Sells at", "v3.buys_at": "Buys at", "v3.size": "100 shares", "v3.mid": "Mid $50.00", "v3.count_sold": "Sold", "v3.count_bought": "Bought", "v3.pnl": "Spread earned", "v3.per_fill": "+$2.00 per fill", "v3.inv": "Holding", "v4.gauge_title": "Shares held", "v4.long": "Long", "v4.short": "Short", "v4.flat": "Flat", "v4.limit": "Limit 1,000", "v4.bid": "Bid", "v4.ask": "Ask", "v4.mid": "Mid $50.00", "v4.risk": "A 10¢ drop costs {loss}", "v4.skew_off": "Quotes centered on mid", "v4.skew_on": "Quotes {shift}¢ lower", "v4.sellers": "Sellers", "v4.buyers": "Buyers", "v5.axis": "Price", "v5.true": "True value", "v5.bid": "Bid", "v5.ask": "Ask", "v5.news": "BREAKING", "v5.headline": "KELP’s biggest customer signs five-year deal", "v5.stale": "Stale by {gap}¢", "v5.informed": "Informed buyer", "v5.takes": "Takes 100 @ $50.02", "v5.loss": "Instant loss {loss}", "v5.requote": "New quotes", "v5.breakeven": "Break-even spread {spread}¢", "v6.price": "Price", "v6.pnl": "P&L", "v6.inv": "Inventory", "v6.value": "True value", "v6.quotes": "Your quotes", "v6.fill": "Fill", "v6.pickoff": "Picked off", "v6.idle": "Set your dials, then run", "v6.pulled": "Quote pulled · at limit", "v6.time": "Seconds", "hud.pnl": "P&L", "hud.fills": "Fills", "hud.inv": "Inventory", "hud.clock": "Time left", "hud.picked": "Picked off", "sb.title": "Your quoting desk", "sb.spread_label": "Spread width", "sb.spread_hint": "Wider earns more per fill, but fewer orders will pay it.", "sb.spread_value": "{v}¢", "sb.skew_label": "Inventory skew", "sb.skew_hint": "How hard to lean both quotes against the shares you hold.", "sb.skew_value": "{v}¢ per 100 shares", "sb.regime_label": "Market", "sb.regime_normal": "Normal", "sb.regime_normal_hint": "About 3 orders a second; news is rare and small (about 6¢).", "sb.regime_volatile": "Volatile", "sb.regime_volatile_hint": "About 4 orders a second; news is frequent and big (about 20¢).", "sb.preview": "Flat at $50.00, you quote {bid} / {ask}", "sb.run": "Run 15 seconds", "sb.again": "Run a new market", "sb.running": "Running…", "sb.rerun": "Same market, new dials", "sb.status.idle": "Ready. Nothing happens until you press run.", "sb.status.running": "Seconds left: {s}", "sb.status.done": "Run complete. Results below.", "sb.result.profit": "You finished in profit: P&L {pnl}. Fills: {fills}. Picked off by informed traders: {informed}.", "sb.result.loss": "You finished at a loss: P&L {pnl}. Fills: {fills}. Picked off by informed traders: {informed}.", "sb.result.flat": "You finished roughly flat: P&L {pnl}. Fills: {fills}. Picked off by informed traders: {informed}.", "sb.result.body": "Peak inventory: {maxinv} shares. Spread: {spread}¢. Skew: {skew}¢ per 100 shares. Market: {regime}.", "sb.tip.volatile_tight": "In a volatile market a spread under 8¢ is too thin: one piece of news can cost more than many fills earn, as in chapter 5. Widen it, to around 12¢, and run again.", "sb.tip.normal_wide": "A spread over 14¢ is wide enough that few orders will pay it. In a market this calm you are charging for danger that is not there.", "sb.tip.no_skew": "With skew at 0 nothing pushes your inventory back toward zero, as in chapter 4. Raise the skew and you will usually finish closer to flat.", "sb.tip.good": "Run the same dials in the other market and compare. A spread that pays in a calm market may not survive the news.", "sb.live.start": "Simulation started. Fifteen seconds of orders.", "sb.live.end": "Run finished: {pnl} after {fills} fills.", "outro.eyebrow": "Afterword", "outro.title": "Real markets run on the same three forces", "outro.body": "In real markets many firms quote both sides all day, with quotes that refresh far faster and spreads far narrower than anything here. The forces are the same: the spread pays for being there, inventory has to be managed, and informed customers have to be priced in. This essay is a toy: a fictional stock, one order size, one simple kind of news.", "outro.method_title": "How the sandbox works", "outro.method": "A run is 150 steps of 0.1 seconds. True value takes a small random step each tick and sometimes jumps, and you see it 0.5 seconds late. Uninformed orders pick a random side and accept a quote 1¢ to 10¢ from true value. Informed traders trade only when your quote is stale. Each order is 100 shares, the limit is ±1,000 shares, and P&L counts your shares at true value.", "outro.refs_title": "Further reading", "outro.ref1": "Glosten & Milgrom (1985), “Bid, ask and transaction prices in a specialist market with heterogeneously informed traders,” Journal of Financial Economics 14(1), 71–100. Informed traders alone can make spreads positive.", "outro.ref2": "Ho & Stoll (1981), “Optimal dealer pricing under transactions and return uncertainty,” Journal of Financial Economics 9(1), 47–73. A dealer’s inventory risk shapes the quotes she sets.", "outro.ref3": "Avellaneda & Stoikov (2008), “High-frequency trading in a limit order book,” Quantitative Finance 8(3), 217–224. How to shift quotes against inventory.", "outro.restart": "Back to the top", "outro.disclaimer": "An educational simulation with fictional prices. Not investment advice."};</script>
+<script>(function(){
+  var copy = window.__MM_COPY__ || {};  /* injected by spec/assemble.py; empty object in dev harnesses (MM.t then returns the key) */
+  var MINUS = '\u2212';
+  function t(key, vars){
+    var s = copy[key];
+    if (s == null) { return key; }
+    return s.replace(/\{(\w+)\}/g, function(_, k){ return vars && vars[k] != null ? vars[k] : '{' + k + '}'; });
+  }
+  function group(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  var fmt = {
+    /* dollars: usd(28) -> "$28.00"; usd(-28) -> "\u2212$28.00"; usd(68.4,{sign:true}) -> "+$68.40" */
+    usd: function(n, o){ var neg = n < 0, a = Math.abs(n), s = group(a.toFixed(2).split('.')[0]) + '.' + a.toFixed(2).split('.')[1];
+      return (neg ? MINUS : (o && o.sign && n > 0 ? '+' : '')) + '$' + s; },
+    /* integer cents -> "$50.02" */
+    px: function(c){ return '$' + (c / 100).toFixed(2); },
+    /* float dollars, three decimals -> "$50.026" */
+    px3: function(d){ return '$' + d.toFixed(3); },
+    /* shares: sh(800) -> "800 shares"; sh(1000) -> "1,000 shares"; sh(1) -> "1 share"; no sign */
+    sh: function(n){ var a = Math.abs(n); return group(a) + (a === 1 ? ' share' : ' shares'); },
+    num: function(n){ return group(n); },
+    /* clock: clock(5.3) -> "10:14:05" (base 10:14:00). clock(0, '10:31:40') -> "10:31:40" */
+    clock: function(sec, base){ var b = (base || '10:14:00').split(':').map(Number), s = b[0]*3600 + b[1]*60 + b[2] + Math.floor(sec);
+      function p(x){ return (x < 10 ? '0' : '') + x; } return p(Math.floor(s/3600)) + ':' + p(Math.floor(s%3600/60)) + ':' + p(s%60); }
+  };
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false, addEventListener: function(){} };
+  window.MM = { copy: copy, t: t, fmt: fmt, mq: mq, get reduced(){ return !!mq.matches; } };
+})();
+</script>
+<script>
+/* ===== lib/visuals.js ===== */
+/* =====================================================================
+   lib/visuals.js — six inline-SVG scenes + hero graphic + scene-6 HUD.
+   Exposes window.MMViz per contract §6.4. Render functions are pure of time:
+   no timers, no rAF, no randomness; idempotent (same args -> same DOM).
+   Moving / resizing elements carry class `mv` (or `vbar`) and are positioned with
+   style.transform; fades set inline opacity (class `fade`).
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var VB_W = 600, VB_H = 560;
+  var DATA = {
+    book: {
+      bids: [[4998, 400], [4997, 900], [4996, 600], [4995, 1500], [4994, 700], [4993, 1100]],
+      asks: [[5002, 300], [5003, 800], [5004, 1200], [5005, 500], [5006, 1000], [5007, 700]]
+    },
+    ch1: { buyer: [1, 4], seller: [7, 10] }
+  };
+
+  var built = false;
+  var S = {};            // per-scene refs
+  var H = null;          // hero ref
+
+  /* ---------- tiny helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function T(key, vars) { return window.MM ? window.MM.t(key, vars) : key; }
+  function F() { return window.MM.fmt; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, p) { return a + (b - a) * p; }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (var k in attrs) {
+        if (!Object.prototype.hasOwnProperty.call(attrs, k)) continue;
+        if (k === 'cls') n.setAttribute('class', attrs[k]);
+        else if (k === 'text') n.textContent = attrs[k];
+        else n.setAttribute(k, attrs[k]);
+      }
+    }
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function txt(parent, cls, x, y, str, anchor) {
+    var n = el('text', { cls: cls, x: x, y: y }, parent);
+    if (anchor && anchor !== 'start') n.setAttribute('text-anchor', anchor);
+    n.textContent = str == null ? '' : str;
+    n.__t = n.textContent;
+    return n;
+  }
+  function setText(n, s) { if (n.__t !== s) { n.textContent = s; n.__t = s; } }
+  function setAttr(n, k, v) { var key = '__a_' + k; if (n[key] !== v) { n.setAttribute(k, v); n[key] = v; } }
+  function setCls(n, c) { setAttr(n, 'class', c); }
+  function op(n, v) {
+    var s = v <= 0.001 ? '0' : (v >= 0.999 ? '1' : String(Math.round(v * 1000) / 1000));
+    if (n.__o !== s) { n.style.opacity = s; n.__o = s; }
+  }
+  function mv(n, x, y, extra) {
+    var s = 'translate(' + r2(x) + 'px,' + r2(y) + 'px)' + (extra ? ' ' + extra : '');
+    if (n.__m !== s) { n.style.transform = s; n.__m = s; }
+  }
+  function mkSvg(host, w, h, keep) {
+    if (!keep) host.textContent = '';
+    var s = el('svg', {
+      viewBox: '0 0 ' + (w || VB_W) + ' ' + (h || VB_H),
+      preserveAspectRatio: 'xMidYMid meet', width: '100%', height: '100%',
+      role: 'presentation', focusable: 'false'
+    });
+    host.appendChild(s);
+    return s;
+  }
+  function g(parent, viz, cls) {
+    var a = {};
+    if (viz) a['data-viz'] = viz;
+    if (cls) a.cls = cls;
+    return el('g', a, parent);
+  }
+  function estW(str, perChar) { return (str ? str.length : 0) * perChar; }
+  function usd(n, sign) { return F().usd(n, sign ? { sign: true } : undefined); }
+
+  /* person glyph (head + shoulders), stroke only */
+  function person(parent, x, y, s) {
+    var k = s || 1;
+    var gg = el('g', { transform: 'translate(' + x + ',' + y + ') scale(' + k + ')' }, parent);
+    el('circle', { cx: 0, cy: -9, r: 7, cls: 'vbar-person' }, gg);
+    el('path', { d: 'M-12,13 C-12,0 12,0 12,13', cls: 'vbar-person' }, gg);
+    return gg;
+  }
+
+  /* quote tag: rounded rect with "Ask  $50.02" */
+  function mkTag(parent, kind, w, h, labelKey, viz) {
+    var gg = el('g', { cls: 'mv fade' }, parent);
+    if (viz) gg.setAttribute('data-viz', viz);
+    el('rect', { x: 0, y: 0, width: w, height: h, rx: 4, cls: kind === 'ask' ? 'vtag-ask' : 'vtag-bid' }, gg);
+    var lab = txt(gg, 'vt vt-b fs20 ' + (kind === 'ask' ? 'vt-ask' : 'vt-bid'), 12, h / 2 + 7, T(labelKey), 'start');
+    var pr = txt(gg, 'vt vt-mono fs24 ' + (kind === 'ask' ? 'vt-ask' : 'vt-bid'), w - 12, h / 2 + 8, '', 'end');
+    return { g: gg, label: lab, price: pr, w: w, h: h };
+  }
+
+  /* order particles pool (scenes 3, 4) */
+  function syncOrders(layer, pool, orders, place) {
+    var used = {}, i, o, n;
+    orders = orders || [];
+    for (i = 0; i < orders.length; i++) {
+      o = orders[i];
+      n = pool[o.id];
+      if (!n) {
+        n = el('circle', { r: 11, cls: 'mv ' + (o.side === 'buy' ? 'vorder-buy' : 'vorder-sell') }, layer);
+        pool[o.id] = n;
+      }
+      used[o.id] = true;
+      place(n, o);
+    }
+    for (var id in pool) {
+      if (Object.prototype.hasOwnProperty.call(pool, id) && !used[id]) {
+        if (pool[id].parentNode) pool[id].parentNode.removeChild(pool[id]);
+        delete pool[id];
+      }
+    }
+  }
+  function orderOpacity(p) { return p < 0.82 ? 1 : clamp((1 - p) / 0.18, 0, 1); }
+
+  /* =================================================================
+     SCENE 1 — An empty market (timeline)
+     ================================================================= */
+  function X1(t) { return 60 + 50 * t; }
+
+  function build1() {
+    var host = $('viz-1'); if (!host) return;
+    var svg = mkSvg(host), R = {}; S[1] = R;
+
+    /* the "screen" with the frozen price */
+    var scr = g(svg, 'screen');
+    el('rect', { x: 20, y: 8, width: 560, height: 160, rx: 6, cls: 'vf-paper2 vs-rule' }, scr);
+    txt(scr, 'vt fs18', 40, 42, T('v1.screen_price'));
+    R.price = txt(scr, 'vt vt-serif vt-ink fs84', 38, 118, F().px(5000));
+    R.bookMark = el('rect', { x: 544, y: 28, width: 16, height: 16, rx: 3, cls: 'vf-none vs-axis vs-dash-s' }, scr);
+    R.bookTxt = txt(scr, 'vt vt-b vt-ink fs18', 534, 42, T('v1.book_empty'), 'end');
+    var lp = g(scr, 'last-print');
+    txt(lp, 'vt vt-mono fs18', 560, 152, T('v1.last_trade'), 'end');
+
+    /* gap band (behind everything on the timeline) */
+    R.band = el('rect', { x: 0, y: 0, width: 150, height: 268, cls: 'mv vscale vf-sig-soft' }, svg);
+    mv(R.band, X1(4), 210, 'scale(0.0001,1)');
+
+    /* timeline: gridlines, axis, labels */
+    var tl = g(svg, 'timeline');
+    var s;
+    for (s = 0; s <= 10; s++) {
+      el('line', { x1: X1(s), y1: 210, x2: X1(s), y2: 478, cls: 'vs-rule' }, tl);
+    }
+    el('line', { x1: 60, y1: 478, x2: 560, y2: 478, cls: 'vs-axis' }, tl);
+    for (s = 0; s <= 10; s += 2) {
+      el('line', { x1: X1(s), y1: 478, x2: X1(s), y2: 486, cls: 'vs-axis' }, tl);
+      txt(tl, 'vt vt-mono vt-2 fs18', X1(s), 508, String(s), 'middle');
+    }
+    txt(tl, 'vt vt-3 fs18', 310, 542, T('v1.axis'), 'middle');
+    /* lane labels */
+    txt(svg, 'vt vt-3 fs18', 54, 286, T('v1.buyer'), 'end');
+    txt(svg, 'vt vt-3 fs18', 54, 424, T('v1.seller'), 'end');
+    el('line', { x1: 60, y1: 280, x2: 560, y2: 280, cls: 'vs-rule vs-dash-s' }, svg);
+    el('line', { x1: 60, y1: 418, x2: 560, y2: 418, cls: 'vs-rule vs-dash-s' }, svg);
+
+    /* buyer */
+    R.buyerWant = txt(svg, 'vt vt-b vt-bid fs18 fade', 110, 246, T('v1.buyer_want'));
+    R.buyerBar = el('rect', { x: 0, y: 0, width: 150, height: 48, rx: 4, cls: 'mv vscale vbar-bid', 'data-viz': 'buyer-bar' }, svg);
+    mv(R.buyerBar, X1(1), 256, 'scale(0.0001,1)');
+    R.buyerTag = txt(svg, 'vt vt-2 vt-b fs18 halo mv fade', 0, 0, T('v1.waiting'));
+    /* seller */
+    R.sellerWant = txt(svg, 'vt vt-b vt-ask fs18 fade', 560, 384, T('v1.seller_want'), 'end');
+    R.sellerBar = el('rect', { x: 0, y: 0, width: 150, height: 48, rx: 4, cls: 'mv vscale vbar-ask', 'data-viz': 'seller-bar' }, svg);
+    mv(R.sellerBar, X1(7), 394, 'scale(0.0001,1)');
+    R.sellerTag = txt(svg, 'vt vt-2 vt-b fs18 fade', 400, 424, T('v1.too_late'), 'end');
+
+    /* gap bracket + label */
+    R.gap = g(svg, 'gap', 'fade');
+    el('path', { d: 'M' + X1(4) + ',334 V350 M' + X1(4) + ',342 H' + X1(7) + ' M' + X1(7) + ',334 V350', cls: 'vs-sig vs-round' }, R.gap);
+    txt(R.gap, 'vt vt-b vt-sig fs18', (X1(4) + X1(7)) / 2, 326, T('v1.gap'), 'middle');
+
+    /* No trade stamp */
+    R.noTrade = g(svg, 'no-trade', 'mv fade');
+    el('rect', { x: -68, y: -22, width: 136, height: 44, rx: 4, cls: 'vstamp' }, R.noTrade);
+    txt(R.noTrade, 'vt vt-b vt-ink fs22', 0, 8, T('v1.no_trade'), 'middle');
+    mv(R.noTrade, 478, 300, 'rotate(-4deg)');
+
+    /* cursor */
+    R.cursor = g(svg, 'clock-cursor', 'mv');
+    el('line', { x1: 0, y1: 206, x2: 0, y2: 478, cls: 'vs-ink' }, R.cursor);
+    el('circle', { cx: 0, cy: 478, r: 6, cls: 'vf-ink' }, R.cursor);
+    R.chip = g(svg, null, 'mv');
+    el('rect', { x: -52, y: 178, width: 104, height: 28, rx: 3, cls: 'vchip' }, R.chip);
+    R.clock = txt(R.chip, 'vt vt-mono vt-paper fs18', 0, 198, F().clock(0), 'middle');
+  }
+
+  function render1(p) {
+    var R = S[1]; if (!R) return;
+    var t = clamp(+((p && p.t) != null ? p.t : 0), 0, 10);
+    var b = DATA.ch1.buyer, sl = DATA.ch1.seller;
+    var bStarted = t >= b[0], bPresent = t >= b[0] && t < b[1];
+    var sStarted = t >= sl[0], sPresent = t >= sl[0] && t <= sl[1];
+
+    /* band: the three seconds nobody was there */
+    mv(R.band, X1(b[1]), 210, 'scale(' + Math.max(0.0001, r2(clamp((t - b[1]) / (sl[0] - b[1]), 0, 1))) + ',1)');
+
+    /* buyer */
+    var bs = clamp((t - b[0]) / (b[1] - b[0]), 0, 1);
+    mv(R.buyerBar, X1(b[0]), 256, 'scale(' + Math.max(0.0001, r2(bs)) + ',1)');
+    setCls(R.buyerBar, 'mv vscale ' + (t >= b[1] ? 'vbar-gone' : 'vbar-bid'));
+    op(R.buyerWant, bStarted ? 1 : 0);
+    setText(R.buyerTag, T(bPresent ? 'v1.waiting' : 'v1.gave_up'));
+    mv(R.buyerTag, X1(Math.min(t, b[1])) + 10, 286);
+    op(R.buyerTag, bStarted ? 1 : 0);
+
+    /* seller */
+    var ss = clamp((t - sl[0]) / (sl[1] - sl[0]), 0, 1);
+    mv(R.sellerBar, X1(sl[0]), 394, 'scale(' + Math.max(0.0001, r2(ss)) + ',1)');
+    op(R.sellerWant, sStarted ? 1 : 0);
+    op(R.sellerTag, sStarted ? 1 : 0);
+
+    /* verdict */
+    op(R.gap, sStarted ? 1 : 0);
+    op(R.noTrade, sStarted ? 1 : 0);
+
+    /* screen */
+    if (bPresent) {
+      setText(R.bookTxt, T('v1.book_one'));
+      setCls(R.bookMark, 'vf-bid vs-bid');
+    } else if (sPresent) {
+      setText(R.bookTxt, T('v1.book_one'));
+      setCls(R.bookMark, 'vf-ask vs-ask');
+    } else {
+      setText(R.bookTxt, T('v1.book_empty'));
+      setCls(R.bookMark, 'vf-none vs-axis vs-dash-s');
+    }
+
+    /* cursor */
+    mv(R.cursor, X1(t), 0);
+    mv(R.chip, clamp(X1(t), 60, 544), 0);
+    setText(R.clock, F().clock(t));
+  }
+
+  /* =================================================================
+     SCENE 2 — The order book (vertical price ladder)
+     ================================================================= */
+  var L2 = { x0: 130, k: 0.24, rowH: 28, top: 58, hi: 5007 };
+  function Y2(c) { return L2.top + (L2.hi - c) * L2.rowH; }
+
+  function build2() {
+    var host = $('viz-2'); if (!host) return;
+    var svg = mkSvg(host), R = {}; S[2] = R;
+    R.rows = {}; R.hits = [];
+    var c, i, v;
+
+    /* spread band (behind ladders) */
+    R.band = el('rect', { x: 124, y: Y2(5002), width: 456, height: Y2(4998) - Y2(5002), cls: 'vf-sig-soft fade' }, svg);
+
+    /* depth gridlines + axis labels */
+    var gx = g(svg, 'depth-axis');
+    for (v = 0; v <= 1500; v += 500) {
+      var xx = L2.x0 + v * L2.k;
+      el('line', { x1: xx, y1: 44, x2: xx, y2: 470, cls: 'vs-rule' }, gx);
+      txt(gx, 'vt vt-mono vt-2 fs18', xx, 522, F().num(v), 'middle');
+    }
+    txt(gx, 'vt vt-3 fs18', L2.x0, 550, T('v2.depth_axis'), 'start');
+
+    /* price axis + headers */
+    el('line', { x1: 124, y1: 44, x2: 124, y2: 464, cls: 'vs-axis' }, svg);
+    txt(svg, 'vt vt-3 fs18', 112, 28, T('v2.price_axis'), 'end');
+    R.hAsks = txt(svg, 'vt vt-b vt-ask fs20', L2.x0, 28, T('v2.asks'));
+    R.hBids = txt(svg, 'vt vt-b vt-bid fs20', L2.x0, 494, T('v2.bids'));
+
+    /* empty price ticks (4999..5001) */
+    for (c = 5001; c >= 4999; c--) {
+      el('line', { x1: 124, y1: Y2(c), x2: 580, y2: Y2(c), cls: 'vs-rule vs-dash-s' }, svg);
+      txt(svg, 'vt vt-mono vt-3 fs18', 112, Y2(c) + 6, F().px(c), 'end');
+    }
+
+    /* ladders */
+    var la = g(svg, 'ladder-asks'), lb = g(svg, 'ladder-bids');
+    function mkRow(parent, side, c, q, idx) {
+      var cls = side === 'ask' ? 'vbar-ask' : 'vbar-bid';
+      var row = el('g', { 'data-viz': 'row-' + side + '-' + c, cls: 'fade' }, parent);
+      var y = Y2(c);
+      var pr = txt(row, 'vt vt-mono fs18 ' + (side === 'ask' ? 'vt-ask' : 'vt-bid'), 112, y + 6, F().px(c), 'end');
+      var bar = el('rect', { x: L2.x0, y: y - 11, width: q * L2.k, height: 22, rx: 3, cls: 'vbar ' + cls }, row);
+      var num = txt(row, 'vt vt-mono vt-ink fs18 mv', 0, 0, F().num(q), 'start');
+      var hit = el('rect', { x: 124, y: y - 14, width: 456, height: 28, cls: 'vhit' }, row);
+      var rec = { side: side, c: c, q0: q, idx: idx, g: row, bar: bar, num: num, price: pr, hit: hit, y: y, q: q, vis: 0 };
+      R.rows[side + c] = rec;
+      R.hits.push(rec);
+      return rec;
+    }
+    for (i = 0; i < DATA.book.asks.length; i++) mkRow(la, 'ask', DATA.book.asks[i][0], DATA.book.asks[i][1], i);
+    for (i = 0; i < DATA.book.bids.length; i++) mkRow(lb, 'bid', DATA.book.bids[i][0], DATA.book.bids[i][1], i);
+
+    /* "Nobody waits here" */
+    R.nobody = txt(svg, 'vt vt-3 vt-it fs18 halo fade', 142, 234, T('v2.no_one'));
+
+    /* mid line + label */
+    R.mid = g(svg, 'mid-line', 'fade');
+    el('line', { x1: 124, y1: Y2(5000), x2: 516, y2: Y2(5000), cls: 'vs-sig vs-dash' }, R.mid);
+    txt(R.mid, 'vt vt-b vt-sig fs18 halo', 516, Y2(5000) - 8, T('v2.mid'), 'end');
+
+    /* spread bracket */
+    R.spread = g(svg, 'spread-bracket', 'fade');
+    var yA = Y2(5002), yB = Y2(4998);
+    el('path', { d: 'M532,' + yA + ' H548 M540,' + yA + ' V' + yB + ' M532,' + yB + ' H548', cls: 'vs-sig vs-round' }, R.spread);
+    txt(R.spread, 'vt vt-b vt-sig fs18 halo', 526, Y2(5000) + 28, T('v2.spread'), 'end');
+
+    /* best bid / best ask tags */
+    R.bestAsk = txt(svg, 'vt vt-3 fs18 fade', 580, Y2(5002) - 16, T('v2.best_ask'), 'end');
+    R.bestBid = txt(svg, 'vt vt-3 fs18 fade', 580, Y2(4998) + 34, T('v2.best_bid'), 'end');
+
+    /* flash label */
+    R.flash = g(svg, null, 'mv fade');
+    R.flashBg = el('rect', { x: 0, y: -14, width: 200, height: 26, rx: 3, cls: 'vf-sig-soft vs-sig' }, R.flash);
+    R.flashBg.setAttribute('style', 'stroke-width:1.5');
+    R.flashTxt = txt(R.flash, 'vt vt-b vt-ink fs18', 10, 4, '', 'start');
+
+    /* tooltip */
+    R.tip = g(svg, null, 'mv fade');
+    R.tipBg = el('rect', { x: 0, y: 0, width: 300, height: 34, rx: 4, cls: 'vtip-bg' }, R.tip);
+    R.tipTxt = txt(R.tip, 'vt vt-paper fs18 vt-b', 12, 23, '', 'start');
+    op(R.tip, 0); R.tip.style.pointerEvents = 'none';
+    R.tipFor = null;
+
+    function showTip(rec) {
+      if (rec.vis <= 0.3 || rec.q <= 0) { hideTip(); return; }
+      var s = T(rec.side === 'bid' ? 'v2.tip_bid' : 'v2.tip_ask', { q: F().num(rec.q), p: F().px(rec.c) });
+      var w = Math.min(584, estW(s, 9.6) + 26);
+      setText(R.tipTxt, s);
+      R.tipBg.setAttribute('width', w);
+      var x = clamp(L2.x0 + rec.q * L2.k - w / 2, 8, VB_W - 8 - w);
+      var y = rec.y - 50; if (y < 36) y = rec.y + 22;
+      mv(R.tip, x, y);
+      op(R.tip, 1);
+      R.tipFor = rec;
+    }
+    function hideTip() { op(R.tip, 0); R.tipFor = null; }
+    R.showTip = showTip; R.hideTip = hideTip;
+    R.hits.forEach(function (rec) {
+      rec.hit.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') showTip(rec); });
+      rec.hit.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTip(); });
+      rec.hit.addEventListener('click', function () { if (R.tipFor === rec) hideTip(); else showTip(rec); });
+    });
+    svg.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.getAttribute && e.target.getAttribute('class') === 'vhit') return;
+      hideTip();
+    });
+  }
+
+  function render2(p) {
+    var R = S[2]; if (!R) return;
+    p = p || {};
+    var rows = p.rows == null ? 6 : clamp(+p.rows, 0, 6);
+    var focus = p.focus || 'none';
+    var book = p.book || null;
+    var qty = {}, i, k, rec;
+    if (book) {
+      for (i = 0; i < book.bids.length; i++) qty[book.bids[i][0]] = book.bids[i][1];
+      for (i = 0; i < book.asks.length; i++) qty[book.asks[i][0]] = book.asks[i][1];
+    }
+    for (k in R.rows) {
+      if (!Object.prototype.hasOwnProperty.call(R.rows, k)) continue;
+      rec = R.rows[k];
+      var q = book ? (qty[rec.c] || 0) : rec.q0;
+      var reveal = clamp(rows - rec.idx, 0, 1);
+      rec.q = q; rec.vis = q > 0 ? reveal : 0;
+      var sx = Math.max(0.0001, q / rec.q0) * (0.15 + 0.85 * reveal);
+      mv(rec.bar, 0, 0, 'scale(' + r2(Math.min(sx, 1.0001)) + ',1)');
+      var w = rec.q0 * L2.k * Math.min(sx, 1);
+      mv(rec.num, L2.x0 + w + 8, rec.y + 6);
+      setText(rec.num, F().num(q));
+      op(rec.g, rec.vis);
+      rec.hit.style.pointerEvents = rec.vis > 0.3 ? 'all' : 'none';
+    }
+    if (R.tipFor) { if (R.tipFor.vis <= 0.3 || R.tipFor.q <= 0) R.hideTip(); }
+
+    /* spread / mid only while the best quotes are the originals */
+    var intact = !book || ((qty[4998] || 0) > 0 && (qty[5002] || 0) > 0);
+    var spreadOn = focus === 'spread' && intact;
+    var midOn = focus === 'mid' && intact;
+    op(R.band, spreadOn ? 1 : (midOn ? 0.55 : 0));
+    op(R.spread, spreadOn ? 1 : (midOn ? 0.45 : 0));
+    op(R.mid, midOn ? 1 : 0);
+    op(R.nobody, (spreadOn || midOn) ? 1 : 0);
+    op(R.bestAsk, (spreadOn && rows >= 1) ? 1 : 0);
+    op(R.bestBid, (spreadOn && rows >= 1) ? 1 : 0);
+
+    /* flash */
+    if (p.flash) {
+      var fr = R.rows[p.flash.side + p.flash.cents];
+      var s = T('v2.filled', { q: F().num(p.flash.shares), p: F().px(p.flash.cents) });
+      var fw = estW(s, 10.2) + 20;
+      setText(R.flashTxt, s);
+      R.flashBg.setAttribute('width', fw);
+      mv(R.flash, 588 - fw, fr ? fr.y : Y2(p.flash.cents));
+      op(R.flash, 1);
+    } else {
+      op(R.flash, 0);
+    }
+  }
+
+  /* =================================================================
+     SCENE 3 — Market maker with quotes on both sides
+     ================================================================= */
+  function build3() {
+    var host = $('viz-3'); if (!host) return;
+    var svg = mkSvg(host), R = {}; S[3] = R;
+    R.pool = {};
+
+    txt(svg, 'vt vt-b vt-ink fs20', 30, 44, T('v3.buyers'));
+    txt(svg, 'vt vt-b vt-ink fs20', 570, 44, T('v3.sellers'), 'end');
+    el('line', { x1: 30, y1: 220, x2: 150, y2: 220, cls: 'vs-rule vs-dash' }, svg);
+    el('line', { x1: 450, y1: 220, x2: 570, y2: 220, cls: 'vs-rule vs-dash' }, svg);
+    person(svg, 44, 214, 1.1); person(svg, 556, 214, 1.1);
+
+    /* mid line (behind the desk) */
+    R.midG = g(svg, 'mid-line');
+    el('line', { x1: 300, y1: 96, x2: 300, y2: 304, cls: 'vs-sig vs-dash' }, R.midG);
+    txt(R.midG, 'vt vt-b vt-sig fs18', 300, 86, T('v3.mid'), 'middle');
+
+    /* desk */
+    var mm = g(svg, 'mm');
+    el('rect', { x: 150, y: 110, width: 300, height: 50, cls: 'vf-ink' }, mm);
+    txt(mm, 'vt vt-b vt-paper fs22', 300, 143, T('v3.mm'), 'middle');
+    var qa = g(mm, 'quote-ask'), qb = g(mm, 'quote-bid');
+    el('rect', { x: 150, y: 160, width: 150, height: 120, cls: 'vtag-ask' }, qa);
+    el('rect', { x: 300, y: 160, width: 150, height: 120, cls: 'vtag-bid' }, qb);
+    txt(qa, 'vt vt-2 fs18', 225, 190, T('v3.sells_at'), 'middle');
+    R.askPx = txt(qa, 'vt vt-mono vt-ask fs34', 225, 236, '', 'middle');
+    txt(qa, 'vt vt-2 fs18', 225, 264, T('v3.size'), 'middle');
+    txt(qb, 'vt vt-2 fs18', 375, 190, T('v3.buys_at'), 'middle');
+    R.bidPx = txt(qb, 'vt vt-mono vt-bid fs34', 375, 236, '', 'middle');
+    txt(qb, 'vt vt-2 fs18', 375, 264, T('v3.size'), 'middle');
+
+    R.layer = g(svg, 'order-layer');
+
+    /* counters */
+    el('rect', { x: 20, y: 330, width: 170, height: 110, rx: 4, cls: 'vcard' }, svg);
+    el('rect', { x: 410, y: 330, width: 170, height: 110, rx: 4, cls: 'vcard' }, svg);
+    el('rect', { x: 34, y: 347, width: 14, height: 14, rx: 2, cls: 'vf-ask' }, svg);
+    el('rect', { x: 424, y: 347, width: 14, height: 14, rx: 2, cls: 'vf-bid' }, svg);
+    txt(svg, 'vt vt-b vt-ink fs18', 56, 361, T('v3.count_sold'));
+    txt(svg, 'vt vt-b vt-ink fs18', 446, 361, T('v3.count_bought'));
+    R.sold = txt(svg, 'vt vt-serif vt-ink fs44', 34, 420, '0');
+    R.sold.setAttribute('data-viz', 'count-sold');
+    R.bought = txt(svg, 'vt vt-serif vt-ink fs44', 424, 420, '0');
+    R.bought.setAttribute('data-viz', 'count-bought');
+    R.pnlG = g(svg, 'pnl-readout');
+    el('rect', { x: 205, y: 330, width: 190, height: 110, rx: 4, cls: 'pnl-bg' }, R.pnlG);
+    txt(R.pnlG, 'vt vt-b vt-ink fs18', 300, 361, T('v3.pnl'), 'middle');
+    R.pnl = txt(R.pnlG, 'vt vt-serif vt-bid fs36', 300, 416, '', 'middle');
+    txt(svg, 'vt vt-b vt-bid fs20', 300, 472, T('v3.per_fill'), 'middle');
+    R.inv = txt(svg, 'vt vt-mono vt-2 fs20', 300, 520, '', 'middle');
+  }
+
+  function render3(p) {
+    var R = S[3]; if (!R) return;
+    p = p || {};
+    var bid = p.bid == null ? 4998 : p.bid, ask = p.ask == null ? 5002 : p.ask;
+    setText(R.askPx, F().px(ask));
+    setText(R.bidPx, F().px(bid));
+    setText(R.sold, F().num(p.sold || 0));
+    setText(R.bought, F().num(p.bought || 0));
+    var pnl = p.pnl || 0;
+    setText(R.pnl, usd(pnl, true));
+    setText(R.inv, T('v3.inv') + ' ' + F().sh(p.inv || 0));
+    syncOrders(R.layer, R.pool, p.orders, function (n, o) {
+      var pp = clamp(o.p, 0, 1);
+      var x = o.side === 'buy' ? lerp(72, 136, pp) : lerp(528, 464, pp);
+      mv(n, x, 220);
+      op(n, orderOpacity(pp));
+      setCls(n, 'mv ' + (o.side === 'buy' ? 'vorder-buy' : 'vorder-sell'));
+    });
+  }
+
+  /* =================================================================
+     SCENE 4 — Inventory gauge + skewed quotes (vertical price axis)
+     ================================================================= */
+  var L4 = { top: 214, bot: 540, hi: 5008, lo: 4992 };
+  function Y4(c) { return L4.top + (L4.hi - c) * (L4.bot - L4.top) / (L4.hi - L4.lo); }
+
+  function build4() {
+    var host = $('viz-4'); if (!host) return;
+    var svg = mkSvg(host), R = {}; S[4] = R;
+    R.pool = {};
+
+    /* gauge */
+    var gg = g(svg, 'gauge');
+    txt(gg, 'vt vt-b vt-ink fs20', 60, 30, T('v4.gauge_title'));
+    R.invBig = txt(gg, 'vt vt-serif vt-ink fs34', 540, 34, '', 'end');
+    txt(gg, 'vt vt-3 fs18', 60, 62, T('v4.short'));
+    txt(gg, 'vt vt-3 fs18', 300, 62, T('v4.flat'), 'middle');
+    txt(gg, 'vt vt-3 fs18', 540, 62, T('v4.long'), 'end');
+    el('rect', { x: 60, y: 70, width: 480, height: 34, rx: 3, cls: 'vf-paper2 vs-rule' }, gg);
+    [180, 420].forEach(function (x) { el('line', { x1: x, y1: 70, x2: x, y2: 104, cls: 'vs-rule' }, gg); });
+    R.fill = el('rect', { x: 0, y: 0, width: 240, height: 34, cls: 'mv vf-ink', 'data-viz': 'gauge-fill' }, gg);
+    mv(R.fill, 300, 70, 'scale(0.0001,1)');
+    el('line', { x1: 300, y1: 64, x2: 300, y2: 110, cls: 'vs-ink' }, gg);
+    el('line', { x1: 60, y1: 64, x2: 60, y2: 110, cls: 'vs-ask vs-dash' }, gg);
+    el('line', { x1: 540, y1: 64, x2: 540, y2: 110, cls: 'vs-ask vs-dash' }, gg);
+    txt(gg, 'vt vt-3 fs18', 60, 132, T('v4.limit'));
+    txt(gg, 'vt vt-3 fs18', 540, 132, T('v4.limit'), 'end');
+    R.risk = txt(svg, 'vt vt-b vt-ask fs20', 300, 166, '', 'middle');
+    R.risk.setAttribute('data-viz', 'risk-readout');
+
+    /* price axis */
+    var ax = g(svg, 'price-axis'), c;
+    el('line', { x1: 80, y1: L4.top, x2: 80, y2: L4.bot, cls: 'vs-axis' }, ax);
+    for (c = L4.hi; c >= L4.lo; c -= 2) {
+      el('line', { x1: 80, y1: Y4(c), x2: 580, y2: Y4(c), cls: 'vs-rule' }, ax);
+      if ((c - L4.lo) % 4 === 0) txt(ax, 'vt vt-mono vt-3 fs18', 72, Y4(c) + 6, F().px(c), 'end');
+    }
+    txt(svg, 'vt vt-b vt-ink fs18', 96, 240, T('v4.buyers'));
+    txt(svg, 'vt vt-b vt-ink fs18', 570, 240, T('v4.sellers'), 'end');
+    R.skewTxt = txt(svg, 'vt vt-2 vt-it fs18 halo', 330, 268, '', 'middle');
+
+    /* mid line */
+    R.midG = g(svg, 'mid-line');
+    el('line', { x1: 80, y1: Y4(5000), x2: 580, y2: Y4(5000), cls: 'vs-sig vs-dash' }, R.midG);
+    txt(R.midG, 'vt vt-b vt-sig fs18 halo', 580, Y4(5000) - 8, T('v4.mid'), 'end');
+
+    /* ghosts (where unskewed quotes sit) */
+    R.ghostAsk = el('rect', { x: 0, y: 0, width: 156, height: 40, rx: 4, cls: 'mv fade vtag-ghost' }, svg);
+    R.ghostBid = el('rect', { x: 0, y: 0, width: 156, height: 40, rx: 4, cls: 'mv fade vtag-ghost' }, svg);
+    mv(R.ghostAsk, 222, Y4(5002) - 20); mv(R.ghostBid, 222, Y4(4998) - 20);
+
+    /* quote tags */
+    R.askTag = mkTag(svg, 'ask', 156, 40, 'v4.ask', 'quote-ask');
+    R.bidTag = mkTag(svg, 'bid', 156, 40, 'v4.bid', 'quote-bid');
+    R.layer = g(svg, 'order-layer');
+  }
+
+  function render4(p) {
+    var R = S[4]; if (!R) return;
+    p = p || {};
+    var inv = +p.inv || 0;
+    var bid = p.bid === undefined ? 4998 : p.bid, ask = p.ask === undefined ? 5002 : p.ask;
+    var f = clamp(inv / 1000, -1, 1);
+    mv(R.fill, 300, 70, 'scale(' + (f === 0 ? 0.0001 : r2(f * 1)) + ',1)');
+    setText(R.invBig, (inv > 0 ? '+' : (inv < 0 ? '\u2212' : '')) + F().sh(inv));
+    var risk = Math.abs(inv) * 0.10;
+    setText(R.risk, T('v4.risk', { loss: F().usd(risk) }));
+    setCls(R.risk, 'vt vt-b fs20 ' + (inv === 0 ? 'vt-3' : 'vt-ask'));
+
+    /* tags */
+    if (ask == null) { op(R.askTag.g, 0); } else {
+      mv(R.askTag.g, 222, Y4(ask) - 20); op(R.askTag.g, 1); setText(R.askTag.price, F().px(ask));
+    }
+    if (bid == null) { op(R.bidTag.g, 0); } else {
+      mv(R.bidTag.g, 222, Y4(bid) - 20); op(R.bidTag.g, 1); setText(R.bidTag.price, F().px(bid));
+    }
+    var shift = (ask == null ? 5002 : ask) - 5002;
+    shift = shift === 0 && bid != null ? bid - 4998 : shift;
+    var moved = (ask != null && ask !== 5002) || (bid != null && bid !== 4998);
+    op(R.ghostAsk, moved ? 1 : 0);
+    op(R.ghostBid, (moved && !(ask != null && Math.abs(Y4(ask) - Y4(4998)) < 42)) ? 1 : 0);
+    var lower = -shift;
+    if (p.skewOn && lower !== 0) {
+      setText(R.skewTxt, T('v4.skew_on', { shift: String(Math.abs(lower)) }));
+    } else if (p.skewOn) {
+      setText(R.skewTxt, T('v4.skew_off'));
+    } else {
+      setText(R.skewTxt, moved && lower !== 0 ? T('v4.skew_on', { shift: String(Math.abs(lower)) }) : T('v4.skew_off'));
+    }
+
+    syncOrders(R.layer, R.pool, p.orders, function (n, o) {
+      var pp = clamp(o.p, 0, 1);
+      var yq = o.side === 'buy' ? (ask == null ? 5002 : ask) : (bid == null ? 4998 : bid);
+      var x = o.side === 'buy' ? lerp(110, 210, pp) : lerp(550, 390, pp);
+      mv(n, x, Y4(yq));
+      op(n, orderOpacity(pp));
+      setCls(n, 'mv ' + (o.side === 'buy' ? 'vorder-buy' : 'vorder-sell'));
+    });
+  }
+
+  /* =================================================================
+     SCENE 5 — News outruns the quotes
+     ================================================================= */
+  var L5 = { top: 108, hi: 5050, k: 6 };
+  function Y5(c) { return L5.top + (L5.hi - c) * L5.k; }
+
+  function build5() {
+    var host = $('viz-5'); if (!host) return;
+    var svg = mkSvg(host), R = {}; S[5] = R;
+
+    /* axis */
+    var ax = g(svg, 'price-axis'), c;
+    txt(svg, 'vt vt-3 fs18', 76, 92, T('v5.axis'), 'end');
+    el('line', { x1: 84, y1: Y5(5050), x2: 84, y2: Y5(4980), cls: 'vs-axis' }, ax);
+    for (c = 4980; c <= 5050; c += 10) {
+      el('line', { x1: 84, y1: Y5(c), x2: 580, y2: Y5(c), cls: 'vs-rule' }, ax);
+      txt(ax, 'vt vt-mono vt-3 fs18', 76, Y5(c) + 6, F().px(c), 'end');
+    }
+
+    /* news banner */
+    R.news = g(svg, 'news-banner', 'fade');
+    el('rect', { x: 20, y: 4, width: 560, height: 68, rx: 4, cls: 'vf-sig-soft vs-sig' }, R.news);
+    el('rect', { x: 32, y: 12, width: 112, height: 26, rx: 3, cls: 'vf-ink' }, R.news);
+    txt(R.news, 'vt vt-mono vt-paper fs18', 88, 31, T('v5.news'), 'middle');
+    txt(R.news, 'vt vt-b vt-ink fs20', 34, 62, T('v5.headline'));
+
+    /* stale gap bracket (between true line and stale ask) */
+    R.stale = g(svg, 'stale-gap', 'fade');
+    R.staleLine = el('line', { x1: 385, y1: 0, x2: 385, y2: 100, cls: 'vs-ask mv vscale' }, R.stale);
+    R.staleTop = el('line', { x1: 377, y1: 0, x2: 393, y2: 0, cls: 'vs-ask mv' }, R.stale);
+    R.staleBot = el('line', { x1: 377, y1: 0, x2: 393, y2: 0, cls: 'vs-ask mv' }, R.stale);
+    R.staleTxt = txt(R.stale, 'vt vt-b vt-ask fs18 halo mv', 0, 0, '', 'end');
+
+    /* true value line */
+    R.trueG = g(svg, 'true-line', 'mv');
+    el('line', { x1: 84, y1: 0, x2: 580, y2: 0, cls: 'vl-val' }, R.trueG);
+    R.trueTxt = txt(R.trueG, 'vt vt-b vt-sig fs18 halo', 580, -9, '', 'end');
+
+    /* quotes */
+    R.askTag = mkTag(svg, 'ask', 150, 38, 'v5.ask', 'quote-ask');
+    R.bidTag = mkTag(svg, 'bid', 150, 38, 'v5.bid', 'quote-bid');
+    R.newQ = txt(svg, 'vt vt-b vt-ink fs18 fade', 495, 0, T('v5.requote'), 'middle');
+
+    /* informed order */
+    R.inf = g(svg, 'informed-order', 'fade');
+    R.infDot = el('circle', { r: 12, cls: 'mv vorder-inf' }, R.inf);
+    R.infL1 = txt(R.inf, 'vt vt-b vt-ink fs18 mv', 0, 0, T('v5.informed'));
+    R.infL2 = txt(R.inf, 'vt vt-2 fs18 mv', 0, 0, T('v5.takes'));
+
+    /* readouts */
+    R.loss = txt(svg, 'vt vt-serif vt-ask fs28 halo fade', 104, 456, '', 'start');
+    R.loss.setAttribute('data-viz', 'loss-readout');
+    R.be = txt(svg, 'vt vt-b vt-sig fs20 halo fade', 104, 518, '', 'start');
+    R.be.setAttribute('data-viz', 'breakeven-readout');
+  }
+
+  function render5(p) {
+    var R = S[5]; if (!R) return;
+    p = p || {};
+    var phase = p.phase || 'quiet';
+    var tv = p.trueValue == null ? 5000 : +p.trueValue;
+    var bid = p.bid === undefined ? 4998 : p.bid, ask = p.ask === undefined ? 5002 : p.ask;
+
+    /* banner */
+    op(R.news, phase === 'quiet' ? 0 : 1);
+
+    /* true value */
+    mv(R.trueG, 0, Y5(tv));
+    setText(R.trueTxt, T('v5.true') + ' ' + F().px(Math.round(tv)));
+
+    /* quotes: tags rest on their price level (ask above, bid below) */
+    if (ask == null) { op(R.askTag.g, 0); } else {
+      mv(R.askTag.g, 200, Y5(ask) - R.askTag.h); op(R.askTag.g, 1); setText(R.askTag.price, F().px(Math.round(ask)));
+    }
+    if (bid == null) { op(R.bidTag.g, 0); } else {
+      mv(R.bidTag.g, 420, Y5(bid)); op(R.bidTag.g, 1); setText(R.bidTag.price, F().px(Math.round(bid)));
+    }
+    var showNew = phase === 'requote' && bid != null;
+    if (showNew) mv(R.newQ, 495, Y5(bid) + R.bidTag.h + 24);
+    op(R.newQ, showNew ? 1 : 0);
+
+    /* stale bracket */
+    var gap = ask == null ? 0 : tv - ask;
+    var staleOn = phase === 'news' && ask != null && gap > 2;
+    if (ask != null) {
+      var y0 = Y5(tv), y1 = Y5(ask), h = Math.max(1, y1 - y0);
+      mv(R.staleLine, 0, y0, 'scale(1,' + r2(h / 100) + ')');
+      mv(R.staleTop, 0, y0); mv(R.staleBot, 0, y1);
+      mv(R.staleTxt, 377, (y0 + y1) / 2 + 6);
+      setText(R.staleTxt, T('v5.stale', { gap: String(Math.round(gap)) }));
+    }
+    op(R.stale, staleOn ? 1 : 0);
+
+    /* informed order */
+    var inf = p.informed;
+    if (inf) {
+      var pp = clamp(inf.p, 0, 1);
+      var ay = Y5(ask == null ? 5002 : ask);
+      var cy = ay - R.askTag.h / 2;
+      mv(R.infDot, lerp(98, 188, pp), cy);
+      mv(R.infL1, 96, ay - R.askTag.h - 30);
+      mv(R.infL2, 96, ay - R.askTag.h - 8);
+      op(R.inf, 1);
+      op(R.infDot, pp < 0.97 ? 1 : 0);
+    } else {
+      op(R.inf, 0);
+    }
+
+    /* loss + break-even */
+    var loss = +p.loss || 0;
+    setText(R.loss, T('v5.loss', { loss: usd(-loss) }));
+    op(R.loss, loss > 0 ? 1 : 0);
+    var sc = p.spreadC;
+    if (phase === 'requote' && sc != null) {
+      setText(R.be, T('v5.breakeven', { spread: String(Math.round(sc)) }));
+      op(R.be, 1);
+    } else {
+      op(R.be, 0);
+    }
+  }
+
+  /* =================================================================
+     SCENE 6 — Three-panel chart + HUD
+     ================================================================= */
+  var C6 = { x0: 84, x1: 584, P: { y0: 56, y1: 254 }, Q: { y0: 294, y1: 404 }, I: { y0: 442, y1: 522 }, ticks: 150, H: 560, compact: false };
+  function setLayout6(compact) {
+    C6.compact = !!compact;
+    if (compact) {
+      C6.P = { y0: 30, y1: 190 }; C6.Q = { y0: 222, y1: 306 }; C6.I = { y0: 338, y1: 402 }; C6.H = 436;
+    } else {
+      C6.P = { y0: 56, y1: 254 }; C6.Q = { y0: 294, y1: 404 }; C6.I = { y0: 442, y1: 522 }; C6.H = 560;
+    }
+  }
+  var mq6 = null;
+  function X6(tick) { return C6.x0 + (C6.x1 - C6.x0) * (tick / C6.ticks); }
+
+  function build6() {
+    var host = $('viz-6'); if (!host) return;
+    host.textContent = '';
+    if (!mq6 && window.matchMedia) {
+      mq6 = window.matchMedia('(max-width: 700px)');
+      var onMq = function () { if (!built) return; var last = S[6] && S[6].last; build6(); if (last) render6(last); };
+      if (mq6.addEventListener) mq6.addEventListener('change', onMq); else if (mq6.addListener) mq6.addListener(onMq);
+    }
+    setLayout6(mq6 && mq6.matches);
+    var R = {}; S[6] = R;
+    R.markers = [];
+
+    /* HUD (HTML) */
+    var hud = document.createElement('div');
+    hud.className = 'hud';
+    function cell(key, id, withSub) {
+      var c = document.createElement('div'); c.className = 'hud__cell';
+      var l = document.createElement('span'); l.className = 'hud__label'; l.textContent = T(key);
+      var v = document.createElement('span'); v.className = 'hud__value'; v.id = id; v.setAttribute('data-viz', id);
+      var sub = document.createElement('span'); sub.className = 'hud__sub';
+      c.appendChild(l); c.appendChild(v); c.appendChild(sub);
+      hud.appendChild(c);
+      return { cell: c, value: v, sub: sub };
+    }
+    R.hPnl = cell('hud.pnl', 'hud-pnl');
+    R.hFills = cell('hud.fills', 'hud-fills');
+    R.hInv = cell('hud.inv', 'hud-inv');
+    R.hClock = cell('hud.clock', 'hud-clock');
+    host.appendChild(hud);
+
+    var svg = mkSvg(host, VB_W, C6.H, true); R.svg = svg;
+    var defs = el('defs', null, svg);
+    var zy = (C6.Q.y0 + C6.Q.y1) / 2;
+    var cp = el('clipPath', { id: 'mmviz-clip-pos' }, defs);
+    el('rect', { x: C6.x0, y: C6.Q.y0, width: C6.x1 - C6.x0, height: zy - C6.Q.y0 }, cp);
+    var cn = el('clipPath', { id: 'mmviz-clip-neg' }, defs);
+    el('rect', { x: C6.x0, y: zy, width: C6.x1 - C6.x0, height: C6.Q.y1 - zy }, cn);
+
+    /* legend */
+    var lg = g(svg, 'legend'); if (C6.compact) lg.style.display = 'none';
+    el('line', { x1: 6, y1: 17, x2: 30, y2: 17, cls: 'vl-val' }, lg);
+    txt(lg, 'vt vt-2 fs18', 36, 23, T('v6.value'));
+    el('rect', { x: 150, y: 10, width: 24, height: 14, cls: 'vband' }, lg);
+    el('line', { x1: 150, y1: 10, x2: 174, y2: 10, cls: 'vl-ask' }, lg);
+    el('line', { x1: 150, y1: 24, x2: 174, y2: 24, cls: 'vl-bid' }, lg);
+    txt(lg, 'vt vt-2 fs18', 180, 23, T('v6.quotes'));
+    el('circle', { cx: 312, cy: 17, r: 6, cls: 'vdot-bid' }, lg);
+    el('circle', { cx: 330, cy: 17, r: 6, cls: 'vdot-ask' }, lg);
+    txt(lg, 'vt vt-2 fs18', 342, 23, T('v6.fill'));
+    el('circle', { cx: 410, cy: 17, r: 6, cls: 'vdot-ask' }, lg);
+    el('circle', { cx: 410, cy: 17, r: 10, cls: 'vring' }, lg);
+    txt(lg, 'vt vt-2 fs18', 428, 23, T('v6.pickoff'));
+
+    /* panels: titles, frames, gridlines */
+    function frame(P, title, titleY) {
+      txt(svg, 'vt vt-b vt-ink fs18', C6.x0, titleY, T(title));
+      el('rect', { x: C6.x0, y: P.y0, width: C6.x1 - C6.x0, height: P.y1 - P.y0, cls: 'vf-surface vs-axis' }, svg);
+    }
+    frame(C6.P, 'v6.price', C6.P.y0 - 10);
+    frame(C6.Q, 'v6.pnl', C6.Q.y0 - 10);
+    frame(C6.I, 'v6.inv', C6.I.y0 - 8);
+    var s;
+    for (s = 0; s <= 15; s += 5) {
+      var xx = X6(s * 10);
+      [C6.P, C6.Q, C6.I].forEach(function (P) {
+        el('line', { x1: xx, y1: P.y0, x2: xx, y2: P.y1, cls: 'vs-rule' }, svg);
+      });
+      txt(svg, 'vt vt-mono vt-2 fs18', xx, C6.I.y1 + 26, String(s), 'middle');
+    }
+    txt(svg, 'vt vt-3 fs18', 334, C6.I.y1 + 26, T('v6.time'), 'middle');
+
+    /* y labels */
+    R.pHi = txt(svg, 'vt vt-mono vt-3 fs18', 78, C6.P.y0 + 6, '', 'end');
+    R.pMid = txt(svg, 'vt vt-mono vt-3 fs18', 78, (C6.P.y0 + C6.P.y1) / 2 + 6, '', 'end');
+    R.pLo = txt(svg, 'vt vt-mono vt-3 fs18', 78, C6.P.y1 + 6, '', 'end');
+    R.qHi = txt(svg, 'vt vt-mono vt-3 fs18', 78, C6.Q.y0 + 6, '', 'end');
+    txt(svg, 'vt vt-mono vt-3 fs18', 78, zy + 6, '$0', 'end');
+    R.qLo = txt(svg, 'vt vt-mono vt-3 fs18', 78, C6.Q.y1 + 6, '', 'end');
+    txt(svg, 'vt vt-mono vt-3 fs18', 78, C6.I.y0 + 6, '+' + F().num(1000), 'end');
+    txt(svg, 'vt vt-mono vt-3 fs18', 78, (C6.I.y0 + C6.I.y1) / 2 + 6, '0', 'end');
+    txt(svg, 'vt vt-mono vt-3 fs18', 78, C6.I.y1 + 6, '\u2212' + F().num(1000), 'end');
+    /* limit lines */
+    el('line', { x1: C6.x0, y1: C6.I.y0, x2: C6.x1, y2: C6.I.y0, cls: 'vs-ask vs-dash' }, svg);
+    el('line', { x1: C6.x0, y1: C6.I.y1, x2: C6.x1, y2: C6.I.y1, cls: 'vs-ask vs-dash' }, svg);
+    el('line', { x1: C6.x0, y1: (C6.I.y0 + C6.I.y1) / 2, x2: C6.x1, y2: (C6.I.y0 + C6.I.y1) / 2, cls: 'vs-ink-thin' }, svg);
+    el('line', { x1: C6.x0, y1: zy, x2: C6.x1, y2: zy, cls: 'vs-ink-thin' }, svg);
+
+    /* price panel dynamic */
+    R.preview = el('rect', { x: C6.x0, y: 0, width: C6.x1 - C6.x0, height: 10, cls: 'vband' }, svg);
+    R.pvAskL = el('line', { x1: C6.x0, x2: C6.x1, y1: 0, y2: 0, cls: 'vl-ask vs-dash' }, svg);
+    R.pvBidL = el('line', { x1: C6.x0, x2: C6.x1, y1: 0, y2: 0, cls: 'vl-bid vs-dash' }, svg);
+    R.pvAskT = txt(svg, 'vt vt-mono vt-ask fs18 halo', 580, 0, '', 'end');
+    R.pvBidT = txt(svg, 'vt vt-mono vt-bid fs18 halo', 580, 0, '', 'end');
+    R.pvV = el('line', { x1: C6.x0, x2: C6.x1, y1: 0, y2: 0, cls: 'vl-val vs-dash-s' }, svg);
+
+    var chartP = g(svg, 'chart-price');
+    R.band = el('path', { d: '', cls: 'vband' }, chartP);
+    R.askP = el('path', { d: '', cls: 'vl-ask' }, chartP);
+    R.bidP = el('path', { d: '', cls: 'vl-bid' }, chartP);
+    R.vP = el('path', { d: '', cls: 'vl-val' }, chartP);
+    R.vEnd = el('circle', { r: 5, cls: 'vf-sig mv fade' }, chartP);
+    R.fillG = g(svg, 'fill-markers');
+    R.idle = txt(svg, 'vt vt-2 vt-it fs20 fade', 334, C6.P.y0 + 38, T('v6.idle'), 'middle');
+    R.pulled = txt(svg, 'vt vt-b vt-ask fs18 halo fade', 334, C6.P.y0 + 22, T('v6.pulled'), 'middle');
+
+    /* pnl panel */
+    var chartQ = g(svg, 'chart-pnl');
+    R.qPos = el('path', { d: '', cls: 'varea-pos', 'clip-path': 'url(#mmviz-clip-pos)' }, chartQ);
+    R.qNeg = el('path', { d: '', cls: 'varea-neg', 'clip-path': 'url(#mmviz-clip-neg)' }, chartQ);
+    R.qLine = el('path', { d: '', cls: 'vl-ink' }, chartQ);
+
+    /* inventory panel */
+    var chartI = g(svg, 'chart-inv');
+    R.iArea = el('path', { d: '', cls: 'varea-inv' }, chartI);
+    R.iLine = el('path', { d: '', cls: 'vl-ink' }, chartI);
+
+    /* now cursor */
+    R.now = el('line', { x1: 0, x2: 0, y1: C6.P.y0, y2: C6.I.y1, cls: 'vs-ink-thin vs-dash-s mv fade' }, svg);
+  }
+
+  function pxy(v, lo, hi, P) { return P.y0 + (hi - v) / (hi - lo) * (P.y1 - P.y0); }
+  function pathLine(arr, n, xf, yf) {
+    var d = '', run = false, i, v;
+    for (i = 0; i <= n; i++) {
+      v = arr[i];
+      if (v == null) { run = false; continue; }
+      d += (run ? 'L' : 'M') + r1(xf(i)) + ',' + r1(yf(v));
+      run = true;
+    }
+    return d;
+  }
+
+  function render6(p) {
+    var R = S[6]; if (!R) return;
+    p = p || {};
+    R.last = p;
+    var status = p.status || 'idle';
+    var spreadC = p.spreadC == null ? 4 : +p.spreadC;
+    var ser = p.series || null;
+    var tick = clamp(Math.round(+p.tick || 0), 0, C6.ticks);
+    var has = !!(ser && ser.V && ser.V.length > 1 && tick > 0);
+    var n = has ? Math.min(tick, ser.V.length - 1) : 0;
+    var fills = p.fills || [];
+    var i, f;
+
+    /* ---- price scale ---- */
+    var lo = 5000 - 3, hi = 5000 + 3;
+    if (has) {
+      lo = Infinity; hi = -Infinity;
+      for (i = 0; i <= n; i++) {
+        var vv = ser.V[i], bb = ser.bid ? ser.bid[i] : null, aa = ser.ask ? ser.ask[i] : null;
+        if (vv < lo) lo = vv; if (vv > hi) hi = vv;
+        if (bb != null && bb < lo) lo = bb; if (bb != null && bb > hi) hi = bb;
+        if (aa != null && aa < lo) lo = aa; if (aa != null && aa > hi) hi = aa;
+      }
+      lo -= 3; hi += 3;
+    } else {
+      lo = 5000 - 20; hi = 5000 + 20;
+    }
+    if (hi - lo < 40) { var cc = (hi + lo) / 2; lo = cc - 20; hi = cc + 20; }
+    lo = Math.floor(lo); hi = Math.ceil(hi);
+    var P = C6.P, Q = C6.Q, I = C6.I;
+    var xf = function (k) { return X6(k); };
+    var yP = function (v) { return pxy(v, lo, hi, P); };
+    setText(R.pHi, F().px(hi)); setText(R.pMid, F().px(Math.round((hi + lo) / 2))); setText(R.pLo, F().px(lo));
+
+    /* ---- idle preview ---- */
+    var showPreview = !has;
+    var yAsk = yP(5000 + spreadC / 2), yBid = yP(5000 - spreadC / 2);
+    R.preview.setAttribute('y', r1(yAsk)); R.preview.setAttribute('height', r1(Math.max(1, yBid - yAsk)));
+    R.pvAskL.setAttribute('y1', r1(yAsk)); R.pvAskL.setAttribute('y2', r1(yAsk));
+    R.pvBidL.setAttribute('y1', r1(yBid)); R.pvBidL.setAttribute('y2', r1(yBid));
+    R.pvV.setAttribute('y1', r1(yP(5000))); R.pvV.setAttribute('y2', r1(yP(5000)));
+    R.pvAskT.setAttribute('y', r1(yAsk - 6)); R.pvBidT.setAttribute('y', r1(yBid + 19));
+    setText(R.pvAskT, F().px(5000 + spreadC / 2)); setText(R.pvBidT, F().px(5000 - spreadC / 2));
+    [R.preview, R.pvAskL, R.pvBidL, R.pvAskT, R.pvBidT, R.pvV].forEach(function (e) { op(e, showPreview ? 1 : 0); });
+    op(R.idle, (status === 'idle' && !has) ? 1 : 0);
+
+    /* ---- series paths ---- */
+    var dBand = '', dAsk = '', dBid = '', dV = '';
+    if (has) {
+      dV = pathLine(ser.V, n, xf, yP);
+      dAsk = pathLine(ser.ask || [], n, xf, yP);
+      dBid = pathLine(ser.bid || [], n, xf, yP);
+      var runStart = -1, j;
+      for (i = 0; i <= n + 1; i++) {
+        var ok = i <= n && ser.bid && ser.ask && ser.bid[i] != null && ser.ask[i] != null;
+        if (ok && runStart < 0) runStart = i;
+        if (!ok && runStart >= 0) {
+          var end = i - 1;
+          dBand += 'M' + r1(xf(runStart)) + ',' + r1(yP(ser.ask[runStart]));
+          for (j = runStart + 1; j <= end; j++) dBand += 'L' + r1(xf(j)) + ',' + r1(yP(ser.ask[j]));
+          for (j = end; j >= runStart; j--) dBand += 'L' + r1(xf(j)) + ',' + r1(yP(ser.bid[j]));
+          dBand += 'Z';
+          runStart = -1;
+        }
+      }
+    }
+    setAttr(R.band, 'd', dBand); setAttr(R.askP, 'd', dAsk); setAttr(R.bidP, 'd', dBid); setAttr(R.vP, 'd', dV);
+    if (has) {
+      mv(R.vEnd, xf(n), yP(ser.V[n])); op(R.vEnd, status === 'running' ? 1 : 0);
+      mv(R.now, xf(n), 0); op(R.now, status === 'running' ? 1 : 0);
+    } else { op(R.vEnd, 0); op(R.now, 0); }
+
+    /* pulled-quote note */
+    var pulled = has && (ser.bid[n] == null || ser.ask[n] == null);
+    op(R.pulled, pulled ? 1 : 0);
+
+    /* ---- fills ---- */
+    var informed = 0, m, shown = 0;
+    for (i = 0; i < fills.length; i++) {
+      f = fills[i];
+      if (f.informed) informed++;
+      if (f.tick > n) continue;
+      m = R.markers[shown];
+      if (!m) {
+        m = { g: el('g', null, R.fillG), ring: null, dot: null, key: '' };
+        m.ring = el('circle', { r: 11, cls: 'vring' }, m.g);
+        m.dot = el('circle', { r: 5.5, cls: 'vdot-bid' }, m.g);
+        R.markers[shown] = m;
+      }
+      var cx = r1(xf(f.tick)), cy = r1(yP(f.price));
+      var key = cx + '|' + cy + '|' + f.side + '|' + (f.informed ? 1 : 0);
+      if (m.key !== key) {
+        m.key = key;
+        m.dot.setAttribute('cx', cx); m.dot.setAttribute('cy', cy);
+        m.dot.setAttribute('r', f.informed ? 7 : 5.5);
+        m.dot.setAttribute('class', f.side === 'sell' ? 'vdot-bid' : 'vdot-ask');
+        m.ring.setAttribute('cx', cx); m.ring.setAttribute('cy', cy);
+        m.ring.style.display = f.informed ? '' : 'none';
+        m.g.style.display = '';
+      }
+      shown++;
+    }
+    for (i = shown; i < R.markers.length; i++) {
+      if (R.markers[i].key !== 'hidden') { R.markers[i].g.style.display = 'none'; R.markers[i].key = 'hidden'; }
+    }
+    var pickedCount = 0;
+    for (i = 0; i < fills.length; i++) if (fills[i].informed && fills[i].tick <= n) pickedCount++;
+
+    /* ---- P&L ---- */
+    var pnlArr = has ? ser.pnl : null, maxAbs = 0;
+    if (pnlArr) for (i = 0; i <= n; i++) { var a = Math.abs(pnlArr[i] || 0); if (a > maxAbs) maxAbs = a; }
+    var M = Math.max(60, Math.ceil(maxAbs / 10) * 10);
+    var zy = (Q.y0 + Q.y1) / 2;
+    var yQ = function (v) { return zy - (clamp(v, -M, M) / M) * (zy - Q.y0); };
+    setText(R.qHi, '+$' + F().num(M)); setText(R.qLo, '\u2212$' + F().num(M));
+    var dQ = '', dQA = '';
+    if (pnlArr) {
+      dQ = pathLine(pnlArr, n, xf, yQ);
+      dQA = 'M' + r1(xf(0)) + ',' + r1(zy);
+      for (i = 0; i <= n; i++) dQA += 'L' + r1(xf(i)) + ',' + r1(yQ(pnlArr[i] || 0));
+      dQA += 'L' + r1(xf(n)) + ',' + r1(zy) + 'Z';
+    }
+    setAttr(R.qLine, 'd', dQ); setAttr(R.qPos, 'd', dQA); setAttr(R.qNeg, 'd', dQA);
+
+    /* ---- inventory (shares; accepts lots from the engine) ---- */
+    var invArr = has ? ser.inv : null, dI = '', dIA = '';
+    if (invArr) {
+      var mx = 0; for (i = 0; i <= n; i++) { var ai = Math.abs(invArr[i] || 0); if (ai > mx) mx = ai; }
+      var scale = mx <= 10 ? 100 : 1;
+      var iz = (I.y0 + I.y1) / 2;
+      var yI = function (v) { return iz - (clamp(v * scale, -1000, 1000) / 1000) * (iz - I.y0); };
+      dI = 'M' + r1(xf(0)) + ',' + r1(yI(invArr[0] || 0));
+      for (i = 1; i <= n; i++) dI += 'H' + r1(xf(i)) + 'V' + r1(yI(invArr[i] || 0));
+      dIA = 'M' + r1(xf(0)) + ',' + r1(iz) + 'V' + r1(yI(invArr[0] || 0)) + dI.slice(dI.indexOf('H')) + 'V' + r1(iz) + 'Z';
+      R.invNow = (invArr[n] || 0) * scale;
+    } else { R.invNow = 0; }
+    setAttr(R.iLine, 'd', dI); setAttr(R.iArea, 'd', dIA);
+
+    /* ---- HUD ---- */
+    var pnlNow = pnlArr ? (pnlArr[n] || 0) : 0;
+    var pnlTxt = pnlNow > 0.004 || pnlNow < -0.004 ? usd(pnlNow, true) : F().usd(0);
+    setText(R.hPnl.value, pnlTxt);
+    setCls(R.hPnl.value, 'hud__value' + (pnlNow > 0.004 ? ' is-pos' : (pnlNow < -0.004 ? ' is-neg' : '')));
+    setText(R.hFills.value, String(has ? (function () { var c = 0; for (var q = 0; q < fills.length; q++) if (fills[q].tick <= n) c++; return c; })() : 0));
+    if (R.hFills.sub.__t !== pickedCount) {
+      R.hFills.sub.textContent = '';
+      var bEl = document.createElement('b'); bEl.textContent = String(pickedCount);
+      R.hFills.sub.appendChild(bEl);
+      R.hFills.sub.appendChild(document.createTextNode(' ' + T('hud.picked')));
+      R.hFills.sub.__t = pickedCount;
+    }
+    var iv = Math.round(R.invNow);
+    setText(R.hInv.value, (iv > 0 ? '+' : (iv < 0 ? '\u2212' : '')) + F().num(Math.abs(iv)));
+    var left = Math.max(0, C6.ticks - tick) / 10;
+    setText(R.hClock.value, left.toFixed(1) + 's');
+  }
+
+  /* =================================================================
+     HERO — a bid column and an ask column with a gap between them
+     ================================================================= */
+  function renderIntro() {
+    var host = $('intro-viz'); if (!host) return;
+    if (H && H.svg && H.svg.parentNode === host) return;   // static: draw once
+    var svg = mkSvg(host, 520, 460); H = { svg: svg };
+    var pitch = 26, y0 = 44, k = 0.15, cx = 260;
+    var asks = DATA.book.asks, bids = DATA.book.bids, i;
+    var rowY = function (r) { return y0 + r * pitch; };
+    /* rule lines */
+    for (i = 0; i < 15; i++) {
+      el('line', { x1: 20, y1: rowY(i), x2: 500, y2: rowY(i), cls: 'vs-rule' }, svg);
+    }
+    el('line', { x1: cx, y1: rowY(0) - 14, x2: cx, y2: rowY(14) + 14, cls: 'vs-axis' }, svg);
+    /* asks: rows 5..0 (best ask next to the gap), growing right */
+    for (i = 0; i < asks.length; i++) {
+      var ra = 5 - i;
+      el('rect', { x: cx + 6, y: rowY(ra) - 9, width: asks[i][1] * k, height: 18, rx: 3, cls: 'vbar-ask' }, svg);
+    }
+    /* bids: rows 9..14, growing left */
+    for (i = 0; i < bids.length; i++) {
+      var rb = 9 + i, w = bids[i][1] * k;
+      el('rect', { x: cx - 6 - w, y: rowY(rb) - 9, width: w, height: 18, rx: 3, cls: 'vbar-bid' }, svg);
+    }
+    /* the middle: mid-price, a number nobody can trade at */
+    el('line', { x1: 20, y1: rowY(7), x2: 500, y2: rowY(7), cls: 'vs-sig vs-dash' }, svg);
+    el('circle', { cx: cx, cy: rowY(7), r: 8, cls: 'vf-sig' }, svg);
+    el('circle', { cx: cx, cy: rowY(7), r: 13, cls: 'vf-none vs-sig' }, svg);
+    txt(svg, 'vt vt-b vt-sig fs18 halo', 500, rowY(7) - 12, T('v2.mid'), 'end');
+    txt(svg, 'vt vt-b vt-ask fs18', 500, 24, T('v2.asks'), 'end');
+    txt(svg, 'vt vt-b vt-bid fs18', 20, rowY(14) + 36, T('v2.bids'));
+  }
+
+  /* =================================================================
+     Public API
+     ================================================================= */
+  var ERRORS = [];
+  function safe(fn) { try { fn(); } catch (e) { ERRORS.push(String(e && e.stack || e)); } }
+
+  function init() {
+    if (built) return;
+    built = true;
+    safe(build1); safe(build2); safe(build3); safe(build4); safe(build5); safe(build6);
+    safe(renderIntro);
+    safe(function () { render1({ t: 0.5 }); });
+    safe(function () { render2({ rows: 6, focus: 'none', book: null, flash: null }); });
+    safe(function () { render3({ bid: 4998, ask: 5002, orders: [], sold: 0, bought: 0, pnl: 0, inv: 0 }); });
+    safe(function () { render4({ inv: 0, bid: 4998, ask: 5002, skewOn: false, orders: [] }); });
+    safe(function () { render5({ phase: 'quiet', trueValue: 5000, bid: 4998, ask: 5002, informed: null, loss: 0, pct: 20, spreadC: 12 }); });
+    safe(function () { render6({ status: 'idle', regime: 'normal', spreadC: 4, skew: 0.5, tick: 0, series: null, fills: [] }); });
+  }
+
+  function guard(fn) { return function (p) { if (!built) init(); try { fn(p); } catch (e) { ERRORS.push(String(e && e.stack || e)); } }; }
+
+  window.MMViz = {
+    DATA: DATA,
+    errors: ERRORS,
+    init: init,
+    renderIntro: function () { safe(renderIntro); },
+    render1: guard(render1),
+    render2: guard(render2),
+    render3: guard(render3),
+    render4: guard(render4),
+    render5: guard(render5),
+    render6: guard(render6)
+  };
+
+  function boot() { init(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+<script>
+/* ===== lib/motion.js ===== */
+/* lib/motion.js — scroll engine, scene choreography, chapter-6 sandbox, window.MMApp.
+ * Loaded after spec/prelude.js (window.MM) and lib/visuals.js (window.MMViz).
+ * Contract: spec/contract.md §7, §8. No console output, no network, no eval. */
+(function () {
+  'use strict';
+
+  /* MMSIM:BEGIN */
+  (function (root) {
+    'use strict';
+
+    var REGIMES = {
+      normal:   { sigma: 0.15, pJump: 0.003, jump: 6,  pArrive: 0.30, pInformedStale: 0.60 },
+      volatile: { sigma: 0.30, pJump: 0.012, jump: 20, pArrive: 0.40, pInformedStale: 0.60 }
+    };
+    var TICKS = 150;       // 15 s * 10 ticks/s
+    var LAG = 5;           // market maker sees the true value 5 ticks (0.5 s) late
+    var CAP = 10;          // inventory cap in lots; beyond it that side's quote is pulled
+    var TOL_MIN = 1, TOL_MAX = 10; // uninformed order price tolerance, uniform in cents
+
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function gauss(rnd) { // Box-Muller
+      var u = 1 - rnd(), v = rnd();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    /** opts: {spread (even int 2..20, cents), skew (cents per lot, 0..1, step .1), regime:'normal'|'volatile', seed:int} */
+    function create(opts) {
+      var R = REGIMES[opts.regime] || REGIMES.normal;
+      var rnd = mulberry32(opts.seed == null ? (Math.random() * 2 ** 31) | 0 : opts.seed);
+      var half = Math.round(opts.spread / 2);
+      var s = {
+        tick: 0, done: false,
+        V: 5000,            // true value, cents (float)
+        hist: [5000],       // V history, index = tick
+        cash: 0,            // dollars
+        inv: 0,             // lots (+long)
+        fills: [],          // {tick, side:'buy'|'sell' (customer side), price (cents), informed, edge}
+        nInformed: 0, nUninformed: 0, informedLoss: 0, spreadEarned: 0,
+        bid: 5000 - half, ask: 5000 + half, // current quotes in cents (null = pulled)
+        series: { V: [5000], bid: [5000 - half], ask: [5000 + half], pnl: [0], inv: [0] }
+      };
+
+      function quotes() {
+        var Mc = Math.round(s.hist[Math.max(0, s.tick - LAG)]);   // MM's lagged reference mid
+        var shift = Math.round(opts.skew * s.inv);                // long inventory => quotes shift DOWN
+        var bid = Mc - half - shift, ask = Mc + half - shift;
+        if (s.inv >= CAP) bid = null;   // full: stop buying
+        if (s.inv <= -CAP) ask = null;  // full short: stop selling
+        return { bid: bid, ask: ask };
+      }
+      // A trade of 100 shares at P cents moves P dollars of cash (100 * P / 100).
+      function fill(side, price, informed) {
+        if (side === 'buy') { s.cash += price; s.inv -= 1; }   // customer buys, MM sells 1 lot
+        else                { s.cash -= price; s.inv += 1; }   // customer sells, MM buys 1 lot
+        var edge = side === 'buy' ? (price - s.V) : (s.V - price); // cents per share == dollars per lot, at fill time
+        s.fills.push({ tick: s.tick, side: side, price: price, informed: informed, edge: edge });
+        if (informed) { s.nInformed++; s.informedLoss += edge < 0 ? -edge : 0; } else { s.nUninformed++; s.spreadEarned += edge; }
+      }
+      // Mark-to-market P&L in dollars: cash + inventory valued at TRUE value (lots * V cents = dollars).
+      function value() { return s.cash + s.inv * s.V; }
+
+      function step() {
+        if (s.done) return s;
+        s.tick++;
+        // 1. true value moves (random walk + occasional news jump)
+        s.V += gauss(rnd) * R.sigma;
+        if (rnd() < R.pJump) s.V += (rnd() < 0.5 ? -1 : 1) * R.jump;
+        s.hist.push(s.V);
+        var q = quotes();
+        // 2. informed trader: only trades if the MM quote is stale vs. true value
+        if (rnd() < R.pInformedStale) {
+          if (q.ask != null && s.V > q.ask) fill('buy', q.ask, true);
+          else if (q.bid != null && s.V < q.bid) fill('sell', q.bid, true);
+          q = quotes();
+        }
+        // 3. uninformed order: random side, random price tolerance
+        if (rnd() < R.pArrive) {
+          var side = rnd() < 0.5 ? 'buy' : 'sell';
+          var tol = TOL_MIN + rnd() * (TOL_MAX - TOL_MIN);
+          if (side === 'buy'  && q.ask != null && q.ask - s.V <= tol) fill('buy', q.ask, false);
+          if (side === 'sell' && q.bid != null && s.V - q.bid <= tol) fill('sell', q.bid, false);
+          q = quotes();
+        }
+        s.bid = q.bid; s.ask = q.ask;
+        s.series.V.push(s.V); s.series.bid.push(q.bid); s.series.ask.push(q.ask);
+        s.series.pnl.push(value()); s.series.inv.push(s.inv);
+        if (s.tick >= TICKS) s.done = true;
+        return s;
+      }
+      function runAll() { while (!s.done) step(); return s; }
+
+      return { state: s, step: step, runAll: runAll, pnl: value, TICKS: TICKS };
+    }
+
+    var api = { create: create, REGIMES: REGIMES, TICKS: TICKS, LAG: LAG, CAP: CAP,
+                /** headless batch stats for calibration */
+                batch: function (opts, n) {
+                  var sum = 0, pos = 0, f = 0, inf = 0, i, r;
+                  for (i = 0; i < n; i++) {
+                    r = create({ spread: opts.spread, skew: opts.skew, regime: opts.regime, seed: 1000 + i }).runAll();
+                    var p = r.cash + r.inv * r.V; sum += p; if (p > 0) pos++; f += r.fills.length; inf += r.nInformed;
+                  }
+                  return { meanPnl: sum / n, pctProfitable: pos / n, meanFills: f / n, meanInformed: inf / n };
+                } };
+    if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MMSimRef = api;
+  })(typeof window !== 'undefined' ? window : globalThis);
+  /* MMSIM:END */
+
+  var MMSim = window.MMSim = window.MMSimRef;
+
+  /* ------------------------------------------------------------------ basics */
+  var doc = document, root = doc.documentElement;
+  var FORCE_REDUCED = /[?&]reduced=1(?:&|$|#)/.test(location.search);
+  var seedMatch = /[?&]seed=(-?\d+)/.exec(location.search);
+  var URL_SEED = seedMatch ? parseInt(seedMatch[1], 10) : null;
+  var errs = [];
+
+  function $(s, r) { return (r || doc).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); }
+  function byId(i) { return doc.getElementById(i); }
+  function setText(el, s) { if (el && el.textContent !== s) el.textContent = s; }
+  function on(el, ev, fn, opt) { if (el) el.addEventListener(ev, fn, opt); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function reduced() { return FORCE_REDUCED || !!(window.MM && window.MM.reduced); }
+  function setSwitch(el, v) { if (el) el.setAttribute('aria-checked', v ? 'true' : 'false'); }
+  function cp(r) { return [r[0], r[1]]; }
+  function fixed(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+
+  if (FORCE_REDUCED && window.MM) {
+    try { Object.defineProperty(window.MM, 'reduced', { configurable: true, get: function () { return true; } }); } catch (e) { errs.push(e); }
+  }
+
+  /* easing */
+  function bezier(x1, y1, x2, y2) {
+    var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    var cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    function X(t) { return ((ax * t + bx) * t + cx) * t; }
+    function Y(t) { return ((ay * t + by) * t + cy) * t; }
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var lo = 0, hi = 1, t = x, i;
+      for (i = 0; i < 22; i++) { t = (lo + hi) / 2; if (X(t) < x) lo = t; else hi = t; }
+      return Y(t);
+    };
+  }
+  var easeOut = bezier(0.22, 1, 0.36, 1);
+  var easeInOut = bezier(0.65, 0, 0.35, 1);
+  var easeSoft = bezier(0.4, 0, 0.2, 1);
+  function linear(p) { return p; }
+
+  function mulberry(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* viz bridge: guarded so a drawing error can never kill a motion loop (errors are kept in MMApp.errors) */
+  function V(fn, arg) {
+    var v = window.MMViz;
+    if (!v || typeof v[fn] !== 'function') return;
+    try { v[fn](arg); } catch (e) { errs.push(e); }
+  }
+
+  /* ------------------------------------------------------------------ scheduler (one rAF loop for everything) */
+  var tasks = [], rafId = 0, lastTs = 0;
+  function schedule() {
+    if (!rafId && tasks.length && !doc.hidden) rafId = window.requestAnimationFrame(frame);
+  }
+  function frame(ts) {
+    rafId = 0;
+    var dt = lastTs ? clamp(ts - lastTs, 0, 100) : 16;
+    lastTs = ts;
+    var list = tasks.slice(), i, t;
+    for (i = 0; i < list.length; i++) {
+      t = list[i];
+      if (t.dead) continue;
+      try { if (t.step(dt)) t.dead = true; } catch (e) { errs.push(e); t.dead = true; }
+    }
+    tasks = tasks.filter(function (x) { return !x.dead; });
+    if (tasks.length) rafId = window.requestAnimationFrame(frame); else lastTs = 0;
+  }
+  on(doc, 'visibilitychange', function () {
+    if (doc.hidden) { if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; } lastTs = 0; } else { lastTs = 0; schedule(); }
+  });
+  function addTask(scene, key, stepFn, finFn) {
+    if (key) killKey(scene, key, false);
+    var t = { scene: scene, key: key, dead: false, step: stepFn, fin: finFn || null };
+    tasks.push(t);
+    schedule();
+    return t;
+  }
+  function killTask(t, finish) {
+    if (t.dead) return;
+    t.dead = true;
+    if (finish && t.fin) { try { t.fin(); } catch (e) { errs.push(e); } }
+  }
+  function killKey(scene, key, finish) {
+    var list = tasks.slice(), i;
+    for (i = 0; i < list.length; i++) if (list[i].scene === scene && list[i].key === key) killTask(list[i], finish);
+  }
+  function finishScene(n) {
+    var list = tasks.slice(), i;
+    for (i = 0; i < list.length; i++) if (list[i].scene === n) killTask(list[i], true);
+  }
+  function mix(a, b, p) {
+    if (typeof a === 'number') return a + (b - a) * p;
+    var o = {}, k;
+    for (k in b) o[k] = a[k] + (b[k] - a[k]) * p;
+    return o;
+  }
+  /* tween(scene, key, from, to, ms, ease, update(v), done) — scalar or flat-object values; a new tween with the same key replaces the old one */
+  function tween(scene, key, from, to, dur, ease, upd, done) {
+    if (reduced() || dur <= 0) { killKey(scene, key, false); upd(to); if (done) done(); return null; }
+    var el = 0;
+    ease = ease || easeOut;
+    function fin() { upd(to); if (done) done(); }
+    return addTask(scene, key, function (dt) {
+      el += dt;
+      if (el >= dur) { fin(); return true; }
+      upd(mix(from, to, ease(el / dur)));
+      return false;
+    }, fin);
+  }
+  function after(scene, key, ms, fn) {
+    var el = 0;
+    return addTask(scene, key, function (dt) { el += dt; if (el >= ms) { fn(); return true; } return false; }, null);
+  }
+  function flash(el) {
+    if (!el) return;
+    el.classList.remove('is-flash');
+    el.getBoundingClientRect();
+    el.classList.add('is-flash');
+    clearTimeout(el._ft);
+    el._ft = setTimeout(function () { el.classList.remove('is-flash'); }, 640);
+  }
+
+  /* ------------------------------------------------------------------ copy-key tables (literal keys only) */
+  var STAGE_TITLE = { 1: 'stage.ch1.title', 2: 'stage.ch2.title', 3: 'stage.ch3.title', 4: 'stage.ch4.title', 5: 'stage.ch5.title', 6: 'stage.ch6.title' };
+  var CH_TITLE = { 1: 'ch1.title', 2: 'ch2.title', 3: 'ch3.title', 4: 'ch4.title', 5: 'ch5.title', 6: 'ch6.title' };
+  var R1 = { empty: 'ch1.readout.empty', buyer: 'ch1.readout.buyer', gap: 'ch1.readout.gap', seller: 'ch1.readout.seller' };
+
+  /* ------------------------------------------------------------------ DOM handles */
+  var E = {};
+  var curScene = 0, curStep = null, curCh = 0;
+  function sceneOn(n) { return curScene === n; }
+
+  /* ================================================================== SCENE 1 · empty market */
+  var C1 = { t: 0.5 };
+  function c1Phase(t) { return t < 1 ? 'empty' : t < 4 ? 'buyer' : t < 7 ? 'gap' : 'seller'; }
+  function c1Draw() { if (sceneOn(1)) V('render1', { t: C1.t }); }
+  function c1Sync() {
+    var t = C1.t, clock = MM.fmt.clock(t);
+    if (E.scrub && Math.abs(parseFloat(E.scrub.value) - t) > 0.049) E.scrub.value = String(Math.round(t * 100) / 100);
+    setText(E.scrubOut, MM.t('ch1.scrub_out', { clock: clock }));
+    if (E.scrub) E.scrub.setAttribute('aria-valuetext', clock);
+    setText(E.r1, MM.t(R1[c1Phase(t)], { clock: clock }));
+  }
+  function c1Set(t) { C1.t = t; c1Draw(); c1Sync(); }
+  function c1Go(target) {
+    if (Math.abs(C1.t - target) < 0.001) { killKey(1, 't', false); return; }
+    tween(1, 't', C1.t, target, 1400, easeInOut, c1Set);
+  }
+  function c1Play() {
+    c1Set(0);
+    tween(1, 't', 0, 10, 7000, linear, c1Set);   /* a clock: linear is correct here */
+  }
+
+  /* ================================================================== SCENE 2 · order book */
+  var BOOK0 = {
+    bids: [[4998, 400], [4997, 900], [4996, 600], [4995, 1500], [4994, 700], [4993, 1100]],
+    asks: [[5002, 300], [5003, 800], [5004, 1200], [5005, 500], [5006, 1000], [5007, 700]]
+  };
+  function canonBook() {
+    var d = window.MMViz && window.MMViz.DATA && window.MMViz.DATA.book;
+    var s = d && d.bids && d.asks && d.bids.length === 6 && d.asks.length === 6 ? d : BOOK0;
+    return { bids: s.bids.map(cp), asks: s.asks.map(cp) };
+  }
+  var C2 = { rows: 6, focus: 'none', book: null, flash: null };
+  function c2Draw() {
+    if (!sceneOn(2)) return;
+    V('render2', { rows: C2.rows, focus: C2.focus, book: { bids: C2.book.bids.map(cp), asks: C2.book.asks.map(cp) }, flash: C2.flash });
+  }
+  function c2Depth(side) {
+    var lv = side === 'buy' ? C2.book.asks : C2.book.bids, n = 0, i;
+    for (i = 0; i < lv.length; i++) n += lv[i][1];
+    return n;
+  }
+  function c2Buttons() {
+    if (E.buy) E.buy.setAttribute('aria-disabled', c2Depth('buy') <= 0 ? 'true' : 'false');
+    if (E.sell) E.sell.setAttribute('aria-disabled', c2Depth('sell') <= 0 ? 'true' : 'false');
+  }
+  function c2Quiet() {   /* restore the full book silently */
+    killKey(2, 'order', false); killKey(2, 'reset', false); killKey(2, 'flash', false);
+    C2.book = canonBook(); C2.flash = null;
+    setText(E.r2, MM.t('ch2.readout.idle'));
+    c2Buttons();
+  }
+  function c2Rows(from, to, ms) {
+    tween(2, 'rows', from, to, ms, easeSoft, function (v) { C2.rows = v; c2Draw(); });
+  }
+  function c2Plan(side) {
+    var lv = side === 'buy' ? C2.book.asks : C2.book.bids, need = 700, steps = [], cost = 0, got = 0, i, take;
+    for (i = 0; i < lv.length && need > 0; i++) {
+      if (lv[i][1] <= 0) continue;
+      take = Math.min(need, lv[i][1]);
+      steps.push({ i: i, c: lv[i][0], q0: lv[i][1], take: take });
+      cost += take * lv[i][0]; got += take; need -= take;
+    }
+    return { steps: steps, cost: cost, got: got };
+  }
+  function c2Order(side) {
+    var btn = side === 'buy' ? E.buy : E.sell;
+    if (!btn || btn.getAttribute('aria-disabled') === 'true') return;
+    killKey(2, 'order', true); killKey(2, 'reset', true);
+    var pl = c2Plan(side);
+    if (!pl.got) { c2Buttons(); return; }
+    var lv = side === 'buy' ? C2.book.asks : C2.book.bids;
+    var sideName = side === 'buy' ? 'ask' : 'bid';
+    function apply(p) {
+      var consumed = p * pl.got, acc = 0, cur = null, j, st, a, b, taken;
+      for (j = 0; j < pl.steps.length; j++) {
+        st = pl.steps[j]; a = acc; b = acc + st.take;
+        taken = clamp(consumed - a, 0, st.take);
+        lv[st.i][1] = Math.round(st.q0 - taken);
+        if (consumed > a) cur = st;
+        acc = b;
+      }
+      if (cur && !reduced()) C2.flash = { side: sideName, cents: cur.c, shares: cur.take };
+      c2Draw();
+    }
+    function done() {
+      var avgC = pl.cost / pl.got;
+      if (side === 'buy') setText(E.r2, MM.t('ch2.readout.buy', { avg: MM.fmt.px3(avgC / 100), over: fixed(avgC - 5000) + '\u00A2' }));
+      else setText(E.r2, MM.t('ch2.readout.sell', { avg: MM.fmt.px3(avgC / 100), under: fixed(5000 - avgC) + '\u00A2' }));
+      c2Buttons();
+      if (C2.flash) after(2, 'flash', 900, function () { C2.flash = null; c2Draw(); });
+    }
+    tween(2, 'order', 0, 1, 600, easeSoft, apply, done);
+  }
+  function c2Reset() {
+    killKey(2, 'order', true); killKey(2, 'reset', false); killKey(2, 'flash', false);
+    C2.flash = null;
+    var target = canonBook(), from = { b: C2.book.bids.map(function (r) { return r[1]; }), a: C2.book.asks.map(function (r) { return r[1]; }) };
+    function fin() {
+      C2.book = canonBook();
+      setText(E.r2, MM.t('ch2.readout.idle'));
+      c2Buttons(); c2Draw();
+    }
+    if (reduced()) { fin(); return; }
+    tween(2, 'reset', 0, 1, 250, easeOut, function (p) {
+      var i;
+      for (i = 0; i < 6; i++) {
+        C2.book.bids[i][1] = Math.round(from.b[i] + (target.bids[i][1] - from.b[i]) * p);
+        C2.book.asks[i][1] = Math.round(from.a[i] + (target.asks[i][1] - from.a[i]) * p);
+      }
+      c2Draw();
+    }, fin);
+  }
+
+  /* ================================================================== SCENE 3 · quotes & flow */
+  var SEQ3 = ['buy', 'sell', 'buy', 'sell', 'sell', 'buy'];
+  var C3 = { sold: 0, bought: 0, pnl: 0, inv: 0, orders: [], seq: 0, rng: null, acc: 700, auto: true, allowed: false, id: 0 };
+  function c3Draw() {
+    if (!sceneOn(3)) return;
+    V('render3', {
+      bid: 4998, ask: 5002,
+      orders: C3.orders.map(function (o) { return { id: o.id, side: o.side, p: o.p }; }),
+      sold: C3.sold, bought: C3.bought, pnl: C3.pnl, inv: C3.inv
+    });
+  }
+  function c3Readout() {
+    var n = C3.sold + C3.bought;
+    if (!n) setText(E.r3, MM.t('ch3.readout.idle'));
+    else setText(E.r3, MM.t('ch3.readout.live', { fills: n, earned: MM.fmt.usd(C3.pnl) }));
+  }
+  function c3Reset() {
+    killKey(3, 'flow', false);
+    C3.sold = 0; C3.bought = 0; C3.pnl = 0; C3.inv = 0; C3.orders = []; C3.seq = 0; C3.rng = mulberry(7); C3.acc = 700;
+    C3.auto = !reduced();
+    setSwitch(E.auto, C3.auto);
+    c3Readout(); c3Draw();
+  }
+  function c3Next() {
+    var s;
+    if (C3.seq < SEQ3.length) s = SEQ3[C3.seq]; else s = C3.rng() < 0.5 ? 'buy' : 'sell';
+    C3.seq++;
+    return s;
+  }
+  function c3Fill(side) {
+    if (side === 'buy') { C3.sold++; C3.inv -= 100; } else { C3.bought++; C3.inv += 100; }
+    C3.pnl += 2;
+    flash($('[data-viz="pnl-readout"]'));
+    c3Readout();
+  }
+  function c3Ensure() {
+    if (reduced()) return;
+    var running = tasks.some(function (t) { return !t.dead && t.scene === 3 && t.key === 'flow'; });
+    if (running) return;
+    addTask(3, 'flow', function (dt) {
+      var i, o;
+      if (C3.allowed && C3.auto && !reduced()) {
+        C3.acc += dt;
+        while (C3.acc >= 900) { C3.acc -= 900; c3Spawn(c3Next()); }
+      }
+      for (i = C3.orders.length - 1; i >= 0; i--) {
+        o = C3.orders[i]; o.raw += dt / 700;
+        if (o.raw >= 1) { C3.orders.splice(i, 1); c3Fill(o.side); } else o.p = easeInOut(o.raw);
+      }
+      c3Draw();
+      return !(C3.allowed && C3.auto && !reduced()) && C3.orders.length === 0;
+    }, null);
+  }
+  function c3Spawn(side) { C3.orders.push({ id: ++C3.id, side: side, raw: 0, p: 0 }); }
+  function c3Manual(side) {
+    if (!sceneOn(3) || reduced()) { c3Fill(side); c3Draw(); return; }
+    c3Spawn(side); c3Ensure(); c3Draw();
+  }
+  function c3Toggle() {
+    if (reduced()) return;
+    C3.auto = !C3.auto; setSwitch(E.auto, C3.auto);
+    if (C3.auto && C3.allowed && sceneOn(3)) c3Ensure();
+  }
+
+  /* ================================================================== SCENE 4 · inventory */
+  var C4 = { inv: 0, bid: 4998, ask: 5002, skewOn: false, orders: [], phase: 'flat', autoUsed: false, id: 0, tq: { bid: 4998, ask: 5002 } };
+  function q4(inv, skew) { var sh = skew ? Math.round(0.5 * inv / 100) : 0; return { bid: 4998 - sh, ask: 5002 - sh }; }
+  function c4Draw() {
+    if (!sceneOn(4)) return;
+    V('render4', {
+      inv: C4.inv, bid: C4.bid, ask: C4.ask, skewOn: C4.skewOn,
+      orders: C4.orders.map(function (o) { return { id: o.id, side: o.side, p: o.p }; })
+    });
+  }
+  function c4Readout() {
+    if (C4.phase === 'loaded' || C4.phase === 'waving') setText(E.r4, MM.t('ch4.readout.loaded', { inv: MM.fmt.sh(C4.inv), risk: MM.fmt.usd(Math.abs(C4.inv) * 0.10) }));
+    else if (C4.phase === 'skewed') setText(E.r4, MM.t('ch4.readout.skewed', { inv: MM.fmt.sh(C4.inv), bid: MM.fmt.px(C4.tq.bid), ask: MM.fmt.px(C4.tq.ask) }));
+    else if (C4.phase === 'done') setText(E.r4, MM.t('ch4.readout.done'));
+    else setText(E.r4, MM.t('ch4.readout.flat'));
+  }
+  function c4Glide(tb, ta, ms) {
+    C4.tq = { bid: tb, ask: ta };
+    tween(4, 'quotes', { b: C4.bid, a: C4.ask }, { b: tb, a: ta }, ms, easeOut, function (v) {
+      C4.bid = Math.round(v.b); C4.ask = Math.round(v.a); c4Draw();
+    }, function () { C4.bid = tb; C4.ask = ta; c4Draw(); });
+  }
+  function c4Kill(finish) { killKey(4, 'script', finish); killKey(4, 'quotes', false); }
+  function c4Flat() {
+    c4Kill(false);
+    C4.inv = 0; C4.bid = 4998; C4.ask = 5002; C4.tq = { bid: 4998, ask: 5002 }; C4.skewOn = false; C4.orders = [];
+    C4.phase = 'flat'; C4.autoUsed = false; setSwitch(E.skew, false);
+    c4Readout(); c4Draw();
+  }
+  function c4SnapLoaded() {
+    c4Kill(false);
+    C4.inv = 800; C4.bid = 4998; C4.ask = 5002; C4.tq = { bid: 4998, ask: 5002 }; C4.skewOn = false; C4.orders = [];
+    C4.phase = 'loaded'; setSwitch(E.skew, false);
+    c4Readout(); c4Draw();
+  }
+  function c4SnapDone() {
+    c4Kill(false);
+    C4.inv = 0; C4.bid = 4998; C4.ask = 5002; C4.tq = { bid: 4998, ask: 5002 }; C4.skewOn = true; C4.orders = [];
+    C4.phase = 'done'; setSwitch(E.skew, true);
+    c4Readout(); c4Draw();
+  }
+  function c4Wave() {
+    if (reduced()) { c4SnapLoaded(); return; }
+    var clock = 0, spawned = 0, arrived = 0;
+    C4.phase = 'waving'; c4Readout();
+    addTask(4, 'script', function (dt) {
+      var i, o;
+      clock += dt;
+      while (spawned < 8 && clock >= spawned * 280) { C4.orders.push({ id: ++C4.id, side: 'sell', raw: 0, p: 0 }); spawned++; }
+      for (i = C4.orders.length - 1; i >= 0; i--) {
+        o = C4.orders[i]; o.raw += dt / 520;
+        if (o.raw >= 1) { C4.orders.splice(i, 1); C4.inv += 100; arrived++; } else o.p = easeInOut(o.raw);
+      }
+      if (arrived >= 8) { C4.phase = 'loaded'; c4Readout(); c4Draw(); return true; }
+      c4Draw();
+      return false;
+    }, c4SnapLoaded);
+  }
+  function c4Drain() {
+    C4.skewOn = true; setSwitch(E.skew, true);
+    if (C4.inv <= 0) { C4.phase = C4.inv === 0 && C4.phase !== 'flat' ? 'done' : 'flat'; c4Readout(); c4Draw(); return; }
+    if (reduced()) { c4SnapDone(); return; }
+    C4.phase = 'skewed';
+    var q = q4(C4.inv, true);
+    c4Glide(q.bid, q.ask, 500);
+    c4Readout(); c4Draw();
+    var clock = 0, spawned = 0, arrived = 0;
+    addTask(4, 'script', function (dt) {
+      var i, o, qq;
+      clock += dt;
+      while (spawned < 8 && clock >= 600 + spawned * 700) { C4.orders.push({ id: ++C4.id, side: 'buy', raw: 0, p: 0 }); spawned++; }
+      for (i = C4.orders.length - 1; i >= 0; i--) {
+        o = C4.orders[i]; o.raw += dt / 500;
+        if (o.raw >= 1) {
+          C4.orders.splice(i, 1); C4.inv -= 100; arrived++;
+          qq = q4(C4.inv, true);
+          if (arrived >= 8) { C4.phase = 'done'; c4Glide(qq.bid, qq.ask, 280); c4Readout(); }
+          else { c4Glide(qq.bid, qq.ask, 280); c4Readout(); }
+        } else o.p = easeInOut(o.raw);
+      }
+      c4Draw();
+      return arrived >= 8;
+    }, c4SnapDone);
+  }
+  function c4ToggleSkew() {
+    var turnOn = !C4.skewOn;
+    if (C4.phase === 'waving') killKey(4, 'script', true);
+    if (turnOn) { c4Drain(); return; }
+    killKey(4, 'script', false);
+    C4.orders = []; C4.skewOn = false; setSwitch(E.skew, false);
+    C4.phase = C4.inv > 0 ? 'loaded' : 'flat';
+    var q = q4(C4.inv, false);
+    c4Glide(q.bid, q.ask, 350);
+    c4Readout(); c4Draw();
+  }
+
+  /* ================================================================== SCENE 5 · news & toxic flow */
+  var JUMP = 30, STALE = 28, LOSS = 28, LOSS_FILLS = 14;
+  var C5 = { phase: 'quiet', tv: 5000, bid: 4998, ask: 5002, informed: null, loss: 0, pct: 20, spreadC: 12 };
+  function c5Spread(p) { return Math.max(2, Math.round(2 * (p / 100) * JUMP)); }
+  function c5Draw() {
+    if (!sceneOn(5)) return;
+    V('render5', {
+      phase: C5.phase, trueValue: C5.tv,
+      bid: C5.bid == null ? null : Math.round(C5.bid), ask: C5.ask == null ? null : Math.round(C5.ask),
+      informed: C5.informed ? { p: C5.informed.p } : null, loss: C5.loss, pct: C5.pct, spreadC: C5.spreadC
+    });
+  }
+  function c5Readout() {
+    var ph = C5.phase;
+    if (ph === 'quiet') setText(E.r5, MM.t('ch5.readout.quiet'));
+    else if (ph === 'news') setText(E.r5, MM.t('ch5.readout.news', { gap: STALE }));
+    else if (ph === 'sweep') setText(E.r5, MM.t('ch5.readout.loss', { loss: MM.fmt.usd(-LOSS), fills: LOSS_FILLS }));
+    else setText(E.r5, MM.t('ch5.readout.requote', {
+      pct: C5.pct, spread: C5.spreadC, bid: MM.fmt.px(5030 - C5.spreadC / 2), ask: MM.fmt.px(5030 + C5.spreadC / 2)
+    }));
+  }
+  function c5KillAll(finish) { ['tv', 'informed', 'loss', 'quotes', 'seq'].forEach(function (k) { killKey(5, k, finish); }); }
+  function c5Base(stage) {
+    C5.informed = null; C5.bid = 4998;
+    if (stage === 'quiet') { C5.phase = 'quiet'; C5.tv = 5000; C5.ask = 5002; C5.loss = 0; }
+    else if (stage === 'news') { C5.phase = 'news'; C5.tv = 5030; C5.ask = 5002; C5.loss = 0; }
+    else { C5.phase = 'sweep'; C5.tv = 5030; C5.ask = null; C5.loss = LOSS; }
+    c5Readout(); c5Draw();
+  }
+  function c5PlayNews() {
+    C5.phase = 'news'; C5.informed = null; C5.loss = 0; C5.bid = 4998; C5.ask = 5002;
+    c5Readout(); c5Draw();
+    tween(5, 'tv', 5000, 5030, 400, easeOut, function (v) { C5.tv = v; c5Draw(); }, function () { C5.tv = 5030; c5Draw(); });
+  }
+  function c5PlaySweep() {
+    C5.phase = 'sweep'; C5.tv = 5030; C5.loss = 0; C5.informed = { p: 0 };
+    c5Draw();
+    tween(5, 'informed', 0, 1, 600, easeInOut, function (v) { C5.informed = { p: v }; c5Draw(); }, function () {
+      C5.informed = null; C5.ask = null; c5Draw();
+      tween(5, 'loss', 0, LOSS, 600, easeOut, function (v) { C5.loss = v; c5Draw(); }, function () { C5.loss = LOSS; c5Readout(); c5Draw(); });
+    });
+  }
+  function c5Requote(fast) {
+    C5.phase = 'requote'; C5.tv = 5030; C5.informed = null; C5.loss = LOSS;
+    C5.spreadC = c5Spread(C5.pct);
+    var tb = 5030 - C5.spreadC / 2, ta = 5030 + C5.spreadC / 2;
+    var from = { b: C5.bid == null ? 4998 : C5.bid, a: C5.ask == null ? 5002 : C5.ask };
+    C5.bid = from.b; C5.ask = from.a;
+    c5Readout(); c5Draw();
+    tween(5, 'quotes', from, { b: tb, a: ta }, fast ? 400 : 500, easeOut, function (v) { C5.bid = Math.round(v.b); C5.ask = Math.round(v.a); c5Draw(); },
+      function () { C5.bid = tb; C5.ask = ta; c5Draw(); });
+  }
+  function c5Replay() {
+    c5KillAll(false); c5Base('quiet');
+    if (reduced()) { c5Base('sweep'); return; }
+    var clock = 0, stage = 0;
+    addTask(5, 'seq', function (dt) {
+      clock += dt;
+      if (stage === 0 && clock >= 500) { stage = 1; c5PlayNews(); }
+      if (stage === 1 && clock >= 1800) { c5PlaySweep(); return true; }
+      return false;
+    }, function () { c5Base('sweep'); });
+  }
+  function c5SetPct(v) {
+    C5.pct = v;
+    setText(E.out5, MM.t('ch5.slider_out', { pct: v }));
+    C5.spreadC = c5Spread(v);
+    if (!sceneOn(5)) { if (C5.phase === 'requote') c5Readout(); return; }
+    ['tv', 'informed', 'loss', 'seq'].forEach(function (k) { killKey(5, k, true); });
+    killKey(5, 'quotes', false);
+    if (C5.phase !== 'requote') { if (C5.phase === 'sweep') { /* keep */ } else c5Base('sweep'); }
+    c5Requote(true);
+  }
+
+  /* ================================================================== SCENE 6 · sandbox */
+  var SB = { status: 'idle', tick: 0, sim: null, seed: null, lastSeed: null, view: null, dials: null, last: null, dirty: false, acc: 0, ran: false };
+  function emptyView() { return { V: [], bid: [], ask: [], pnl: [], inv: [] }; }
+  function sbDials() {
+    var rad = $('input[name="sb-regime"]:checked');
+    return {
+      spread: E.spread ? parseFloat(E.spread.value) : 4,
+      skew: E.skewIn ? parseFloat(E.skewIn.value) : 0.5,
+      regime: rad ? rad.value : 'normal'
+    };
+  }
+  function newView(sim) {
+    var s = sim.state.series;
+    return { V: [s.V[0]], bid: [s.bid[0]], ask: [s.ask[0]], pnl: [s.pnl[0]], inv: [0] };
+  }
+  function pushView(sim, v) {
+    var s = sim.state.series, k = s.V.length - 1;
+    v.V.push(s.V[k]); v.bid.push(s.bid[k]); v.ask.push(s.ask[k]); v.pnl.push(s.pnl[k]); v.inv.push(s.inv[k] * 100);
+  }
+  function maxInvShares(fills) {
+    var inv = 0, m = 0, i;
+    for (i = 0; i < fills.length; i++) { inv += fills[i].side === 'buy' ? -1 : 1; if (Math.abs(inv) > m) m = Math.abs(inv); }
+    return m * 100;
+  }
+  function c6Draw() {
+    if (!sceneOn(6)) return;
+    var showLast = SB.last && (curStep === 's6-3' || (curStep === 's6-2' && !SB.dirty));
+    if (SB.status === 'running') {
+      V('render6', { status: 'running', regime: SB.dials.regime, spreadC: SB.dials.spread, skew: SB.dials.skew, tick: SB.tick, series: SB.view, fills: SB.sim.state.fills });
+    } else if (showLast) {
+      V('render6', { status: 'done', regime: SB.last.dials.regime, spreadC: SB.last.dials.spread, skew: SB.last.dials.skew, tick: SB.last.tick, series: SB.last.view, fills: SB.last.fills });
+    } else {
+      var d = sbDials();
+      V('render6', { status: 'idle', regime: d.regime, spreadC: d.spread, skew: d.skew, tick: 0, series: emptyView(), fills: [] });
+    }
+  }
+  function sbOutputs() {
+    var d = sbDials();
+    setText(E.spreadOut, MM.t('sb.spread_value', { v: d.spread }));
+    setText(E.skewOut, MM.t('sb.skew_value', { v: fixed(d.skew) }));
+    setText(E.preview, MM.t('sb.preview', { bid: MM.fmt.px(5000 - d.spread / 2), ask: MM.fmt.px(5000 + d.spread / 2) }));
+  }
+  function sbLock(lock) {
+    [E.spread, E.skewIn, E.regN, E.regV, E.run, E.rerun].forEach(function (el) { if (el) el.disabled = lock; });
+    if (E.box) { if (lock) E.box.setAttribute('aria-busy', 'true'); else E.box.removeAttribute('aria-busy'); }
+  }
+  function sbStatusRun() { setText(E.status, MM.t('sb.status.running', { s: Math.max(0, Math.ceil((150 - SB.tick) / 10)) })); }
+  function sbStart(seed) {
+    if (SB.status === 'running') return;
+    var d = sbDials();
+    SB.dials = d;
+    SB.seed = seed == null ? (URL_SEED != null ? URL_SEED : (Math.random() * 2147483647) | 0) : seed;
+    SB.lastSeed = SB.seed;
+    SB.sim = MMSim.create({ spread: d.spread, skew: d.skew, regime: d.regime, seed: SB.seed });
+    SB.view = newView(SB.sim);
+    SB.status = 'running'; SB.tick = 0; SB.acc = 0; SB.ran = true;
+    sbLock(true);
+    if (E.result) E.result.hidden = true;
+    setText(E.run, MM.t('sb.running'));
+    sbStatusRun();
+    setText(E.live, MM.t('sb.live.start'));
+    c6Draw();
+    addTask(null, 'sb', function (dt) {
+      var unit = reduced() ? 1000 : 100, per = reduced() ? 10 : 1, n, st = SB.sim.state;
+      SB.acc += dt;
+      while (SB.acc >= unit && !st.done) {
+        SB.acc -= unit;
+        for (n = 0; n < per && !st.done; n++) { SB.sim.step(); pushView(SB.sim, SB.view); }
+        SB.tick = st.tick;
+      }
+      if (st.done) { sbFinish(); return true; }
+      sbStatusRun(); c6Draw();
+      return false;
+    }, null);
+  }
+  function sbFinish() {
+    var st = SB.sim.state, pnl = SB.sim.pnl();
+    SB.status = 'done'; SB.tick = st.tick; SB.dirty = false;
+    SB.last = { view: SB.view, fills: st.fills, tick: st.tick, dials: SB.dials, pnl: pnl };
+    sbLock(false);
+    setText(E.run, MM.t('sb.again'));
+    if (E.rerun) E.rerun.hidden = false;
+    setText(E.status, MM.t('sb.status.done'));
+    var maxInv = maxInvShares(st.fills), informed = st.nInformed, fills = st.fills.length, d = SB.dials;
+    var pnlTxt = MM.fmt.usd(pnl, { sign: true });
+    var args = { pnl: pnlTxt, fills: fills, informed: informed };
+    if (E.head) setText(E.head, pnl > 5 ? MM.t('sb.result.profit', args) : pnl < -5 ? MM.t('sb.result.loss', args) : MM.t('sb.result.flat', args));
+    var regimeLabel = (d.regime === 'volatile' ? MM.t('sb.regime_volatile') : MM.t('sb.regime_normal')).toLowerCase();
+    setText(E.body, MM.t('sb.result.body', { maxinv: MM.fmt.num(maxInv), spread: d.spread, skew: fixed(d.skew), regime: regimeLabel }));
+    var tip;
+    if (d.regime === 'volatile' && d.spread < 8) tip = MM.t('sb.tip.volatile_tight');
+    else if (d.regime === 'normal' && d.spread > 14) tip = MM.t('sb.tip.normal_wide');
+    else if (d.skew === 0 && maxInv >= 600) tip = MM.t('sb.tip.no_skew');
+    else tip = MM.t('sb.tip.good');
+    setText(E.tip, tip);
+    if (E.result) E.result.hidden = false;
+    setText(E.live, MM.t('sb.live.end', { pnl: pnlTxt, fills: fills }));
+    c6Draw();
+  }
+  function sbInput() {
+    sbOutputs();
+    if (SB.status !== 'running') { if (SB.last) SB.dirty = true; c6Draw(); }
+  }
+  function runHeadless(o) {
+    o = o || {};
+    var sim = MMSim.create({ spread: o.spread == null ? 4 : o.spread, skew: o.skew == null ? 0.5 : o.skew, regime: o.regime || 'normal', seed: o.seed == null ? 1 : o.seed });
+    var s = sim.runAll(), mi = maxInvShares(s.fills);
+    return { pnl: sim.pnl(), fills: s.fills.length, informed: s.nInformed, maxInv: mi, inv: s.inv * 100, lots: s.inv, maxLots: mi / 100, uninformed: s.nUninformed };
+  }
+
+  /* ================================================================== step table (§4.7) */
+  var STEP_FN = {
+    's1-1': function () { c1Go(0.5); },
+    's1-2': function () { c1Go(4.5); },
+    's1-3': function () { c1Go(10); },
+    's2-1': function (ctx) {
+      c2Quiet(); C2.focus = 'none';
+      if (ctx.enteredChapter) { killKey(2, 'rows', false); C2.rows = 0; c2Draw(); c2Rows(0, 6, 900); }
+      else { c2Draw(); if (C2.rows < 6) c2Rows(C2.rows, 6, 900); }
+    },
+    's2-2': function () { c2Quiet(); C2.focus = 'spread'; if (C2.rows < 6) c2Rows(C2.rows, 6, 900); c2Draw(); },
+    's2-3': function () { c2Quiet(); C2.focus = 'mid'; if (C2.rows < 6) c2Rows(C2.rows, 6, 900); c2Draw(); },
+    's2-4': function () { C2.focus = 'none'; if (C2.rows < 6) c2Rows(C2.rows, 6, 900); c2Draw(); },
+    's3-1': function () { C3.allowed = false; c3Reset(); },
+    's3-2': function () { C3.allowed = true; if (!reduced() && C3.auto) c3Ensure(); c3Draw(); },
+    's3-3': function () { C3.allowed = true; if (!reduced() && C3.auto) c3Ensure(); c3Draw(); },
+    's4-1': function () { c4Flat(); },
+    's4-2': function () {
+      if (C4.phase === 'flat') c4Wave();
+      else if (C4.phase !== 'loaded' && C4.phase !== 'waving') { c4SnapLoaded(); C4.autoUsed = false; }
+    },
+    's4-3': function () {
+      if (C4.phase === 'flat') c4SnapLoaded();
+      else if (C4.phase === 'waving') killKey(4, 'script', true);
+      if (C4.phase === 'loaded' && !C4.autoUsed) { C4.autoUsed = true; c4Drain(); }
+    },
+    's5-1': function () { c5KillAll(true); c5Base('quiet'); },
+    's5-2': function () {
+      c5KillAll(true);
+      if (C5.phase === 'quiet') c5PlayNews(); else c5Base('news');
+    },
+    's5-3': function () {
+      c5KillAll(true);
+      if (C5.phase === 'quiet' || C5.phase === 'news') { if (C5.phase === 'quiet') c5Base('news'); c5PlaySweep(); }
+      else c5Base('sweep');
+    },
+    's5-4': function () {
+      c5KillAll(true);
+      if (C5.phase === 'quiet' || C5.phase === 'news') c5Base('sweep');
+      c5Requote(false);
+    },
+    's6-1': function () { c6Draw(); },
+    's6-2': function () { c6Draw(); },
+    's6-3': function () { c6Draw(); }
+  };
+  var SCENE_LEAVE = {
+    1: function () { finishScene(1); },
+    2: function () { finishScene(2); C2.flash = null; },
+    3: function () { finishScene(3); },
+    4: function () { finishScene(4); },
+    5: function () { finishScene(5); },
+    6: function () { finishScene(6); }
+  };
+  var SCENE_DRAW = { 1: c1Draw, 2: c2Draw, 3: c3Draw, 4: c4Draw, 5: c5Draw, 6: c6Draw };
+
+  /* ================================================================== scroll engine (§7.2) */
+  var steps = [], chapters = [], scenes = {}, navBtns = [];
+  var mqMobile = window.matchMedia ? window.matchMedia('(max-width: 899px)') : { matches: false };
+  var pending = [], traveling = false, navTarget = 0, travelTimer = 0, travelMax = 0, lastP = -1, ticking = false;
+  var navHost = null, ind = null, indPlaced = false, navShown = 0;
+
+  function stageBottom(H) { var r = E.stageCol ? E.stageCol.getBoundingClientRect() : { bottom: 0 }; return Math.min(r.bottom, H * 0.6); }
+  function lineY(H) {
+    if (mqMobile.matches) { var sb = stageBottom(H); return sb + (H - sb) * 0.35; }
+    return H * 0.5;
+  }
+  function setNav(ch) {
+    if (ch === navShown) return;
+    navShown = ch;
+    navBtns.forEach(function (b, i) {
+      if (i + 1 === ch) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    placeInd();
+  }
+  function placeInd() {
+    if (!ind || !navHost) return;
+    var b = navShown ? navBtns[navShown - 1] : null;
+    if (!b) { ind.classList.remove('is-on'); return; }
+    var h = navHost.getBoundingClientRect(), r = b.getBoundingClientRect();
+    ind.style.transform = 'translate(' + (r.left - h.left + navHost.scrollLeft) + 'px,' + (r.bottom - h.top - 2) + 'px) scaleX(' + (r.width / 100) + ')';
+    if (!indPlaced) { indPlaced = true; ind.getBoundingClientRect(); ind.classList.add('is-placed'); }
+    ind.classList.add('is-on');
+  }
+  function swapTitle(ch) {
+    if (!E.stageTitle) return;
+    E.stageTitle.textContent = MM.t(STAGE_TITLE[ch]);
+    if (!reduced()) { E.stageTitle.classList.remove('is-swap'); E.stageTitle.getBoundingClientRect(); E.stageTitle.classList.add('is-swap'); }
+  }
+  function activateScene(n) {
+    var prev = curScene;
+    if (prev && prev !== n && SCENE_LEAVE[prev]) SCENE_LEAVE[prev]();
+    curScene = n;
+    Object.keys(scenes).forEach(function (k) { scenes[k].classList.toggle('is-active', +k === n); });
+    if (E.stage) E.stage.setAttribute('data-scene', String(n));
+    if (SCENE_DRAW[n]) SCENE_DRAW[n]();
+  }
+  function applyStep(i) {
+    var st = steps[i], prevStep = curStep, prevCh = curCh, prevScene = curScene;
+    curStep = st.id; curCh = st.ch;
+    if (E.scrolly) { E.scrolly.setAttribute('data-active-step', st.id); E.scrolly.setAttribute('data-active-chapter', String(st.ch)); }
+    steps.forEach(function (s) { s.el.classList.toggle('is-active', s === st); });
+    chapters.forEach(function (c, k) { c.classList.toggle('is-active-chapter', k + 1 === st.ch); });
+    if (st.scene !== prevScene) activateScene(st.scene);
+    if (st.ch !== prevCh) {
+      swapTitle(st.ch);
+      if (prevCh) setText(E.live, MM.t('ui.live_chapter', { n: st.ch, title: MM.t(CH_TITLE[st.ch]) }));
+    }
+    var fn = STEP_FN[st.id];
+    if (fn) { try { fn({ prev: prevStep, enteredChapter: st.ch !== prevCh || st.scene !== prevScene }); } catch (e) { errs.push(e); } }
+  }
+  function firstStepOf(ch) {
+    for (var k = 0; k < steps.length; k++) if (steps[k].ch === ch) return k;
+    return 0;
+  }
+  function update(force) {
+    if (!steps.length) return;
+    var H = window.innerHeight || root.clientHeight, y = lineY(H), idx = 0, i;
+    for (i = steps.length - 1; i >= 0; i--) { if (steps[i].el.getBoundingClientRect().top <= y) { idx = i; break; } }
+    /* a chapter heading that has crossed the reading line already belongs to its first step (so a chapter-button jump lands in that chapter) */
+    for (i = chapters.length - 1; i >= 0; i--) {
+      if (chapters[i].getBoundingClientRect().top <= y) {
+        var first = firstStepOf(i + 1);
+        if (first > idx) idx = first;
+        break;
+      }
+    }
+    if (!traveling && (force || steps[idx].id !== curStep)) applyStep(idx);
+    var navCh = traveling && navTarget ? navTarget : (chapters[0].getBoundingClientRect().top <= y ? steps[idx].ch : 0);
+    setNav(navCh);
+    var max = root.scrollHeight - H, sy = window.pageYOffset || root.scrollTop || 0;
+    var p = max > 0 ? clamp(sy / max, 0, 1) : 0;
+    if (Math.abs(p - lastP) > 0.0004) {
+      lastP = p;
+      if (E.bar) E.bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      if (E.progress) E.progress.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    }
+    checkReveal(H);
+  }
+  function onScrollish() {
+    if (traveling) {
+      clearTimeout(travelTimer);
+      travelTimer = setTimeout(endTravel, 170);
+    }
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () { ticking = false; update(false); });
+  }
+  function endTravel() {
+    if (!traveling) return;
+    traveling = false; navTarget = 0;
+    clearTimeout(travelTimer); clearTimeout(travelMax);
+    update(true);
+  }
+  function startTravel(ch) {
+    traveling = true; navTarget = ch || 0;
+    clearTimeout(travelTimer); clearTimeout(travelMax);
+    travelTimer = setTimeout(endTravel, 400);
+    travelMax = setTimeout(endTravel, 3200);
+    setNav(navTarget || navShown);
+  }
+
+  /* reveal (§7.1): hidden only via html.motion-ready + :not(.is-in); everything is forced in by failsafes */
+  function checkReveal(H) {
+    if (!pending.length) return;
+    var rest = [], batch = 0, i, el, r;
+    for (i = 0; i < pending.length; i++) {
+      el = pending[i]; r = el.getBoundingClientRect();
+      if (r.top < H * 0.92) { el.style.setProperty('--reveal-delay', Math.min(batch * 70, 350) + 'ms'); batch++; el.classList.add('is-in'); }
+      else rest.push(el);
+    }
+    pending = rest;
+  }
+  function revealAll() {
+    pending.forEach(function (el) { el.style.setProperty('--reveal-delay', '0ms'); el.classList.add('is-in'); });
+    pending = [];
+    $$('[data-motion="reveal"]').forEach(function (el) { el.classList.add('is-in'); });
+  }
+
+  function toId(id, opts) {
+    var el = byId(id);
+    if (!el) return;
+    var ch = /^ch(\d)$/.test(id) ? +RegExp.$1 : 0;
+    revealAll();
+    var smooth = !reduced() && !(opts && opts.instant);
+    if (smooth) startTravel(ch); else { traveling = false; navTarget = 0; }
+    el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    var h2 = byId(id + '-title');
+    if (h2) { if (!h2.hasAttribute('tabindex')) h2.setAttribute('tabindex', '-1'); try { h2.focus({ preventScroll: true }); } catch (e) { errs.push(e); } }
+    try { history.replaceState(null, '', '#' + id); } catch (e2) { errs.push(e2); }
+    if (!smooth) update(true);
+  }
+  function goToStep(id) {
+    var i = -1, k;
+    for (k = 0; k < steps.length; k++) if (steps[k].id === id) i = k;
+    if (i < 0) return false;
+    revealAll();
+    traveling = false; navTarget = 0; clearTimeout(travelTimer); clearTimeout(travelMax);
+    var H = window.innerHeight || root.clientHeight;
+    var topbarH = $('#topbar') ? $('#topbar').getBoundingClientRect().height : 64;
+    var targetTop = mqMobile.matches ? Math.min(topbarH + (E.stageCol ? E.stageCol.offsetHeight : 0), H * 0.6) + 8 : topbarH + 24;
+    var r = steps[i].el.getBoundingClientRect();
+    window.scrollTo(0, Math.max(0, (window.pageYOffset || 0) + r.top - targetTop));
+    update(true);
+    if (curStep !== id) { applyStep(i); }   /* clamped at the document end: still land on the requested step */
+    try { history.replaceState(null, '', '#' + id); } catch (e) { errs.push(e); }
+    return true;
+  }
+  function getState() { return { step: curStep, chapter: curCh, scene: curScene }; }
+
+  /* ------------------------------------------------------------------ reduced-motion live sync */
+  function syncReduced() {
+    var r = reduced();
+    root.classList.toggle('is-reduced', r);
+    if (E.auto) { if (r) E.auto.setAttribute('aria-disabled', 'true'); else E.auto.removeAttribute('aria-disabled'); }
+    if (r) {
+      tasks.slice().forEach(function (t) { if (t.scene !== null) killTask(t, true); });
+      C3.auto = false; setSwitch(E.auto, false);
+    }
+  }
+
+  /* ------------------------------------------------------------------ init */
+  function init() {
+    E.stage = byId('stage'); E.stageCol = byId('stage-col'); E.stageTitle = byId('stage-title'); E.scrolly = byId('scrolly');
+    E.bar = byId('progress-bar'); E.progress = byId('progress'); E.live = byId('sr-live');
+    E.scrub = byId('ch1-scrub'); E.scrubOut = byId('ch1-scrub-out'); E.play = byId('ch1-play'); E.r1 = byId('ch1-readout');
+    E.buy = byId('ch2-buy'); E.sell = byId('ch2-sell'); E.reset2 = byId('ch2-reset'); E.r2 = byId('ch2-readout');
+    E.buyer = byId('ch3-buyer'); E.seller = byId('ch3-seller'); E.auto = byId('ch3-auto'); E.r3 = byId('ch3-readout');
+    E.wave = byId('ch4-wave'); E.skew = byId('ch4-skew'); E.reset4 = byId('ch4-reset'); E.r4 = byId('ch4-readout');
+    E.replay = byId('ch5-replay'); E.slider5 = byId('ch5-informed'); E.out5 = byId('ch5-informed-out'); E.r5 = byId('ch5-readout');
+    E.box = byId('sandbox'); E.spread = byId('sb-spread'); E.spreadOut = byId('sb-spread-out'); E.skewIn = byId('sb-skew'); E.skewOut = byId('sb-skew-out');
+    E.regN = byId('sb-regime-normal'); E.regV = byId('sb-regime-volatile'); E.preview = byId('sb-preview');
+    E.run = byId('sb-run'); E.rerun = byId('sb-rerun'); E.status = byId('sb-status');
+    E.result = byId('sb-result'); E.head = byId('sb-result-head'); E.body = byId('sb-result-body'); E.tip = byId('sb-result-tip');
+
+    steps = $$('.step').map(function (el) {
+      return { el: el, id: el.id, ch: parseInt(el.getAttribute('data-chapter'), 10) || 1, scene: parseInt(el.getAttribute('data-scene'), 10) || 1 };
+    });
+    chapters = [1, 2, 3, 4, 5, 6].map(function (n) { return byId('ch' + n); });
+    [1, 2, 3, 4, 5, 6].forEach(function (n) { scenes[n] = byId('scene-' + n); });
+    scenes = Object.keys(scenes).reduce(function (o, k) { if (scenes[k]) o[k] = scenes[k]; return o; }, {});
+    navBtns = [1, 2, 3, 4, 5, 6].map(function (n) { return byId('navbtn-' + n); });
+    navHost = byId('chapter-nav');
+    chapters = chapters.filter(Boolean);
+
+    /* any control that structure forgot to tag still gets press feedback */
+    $$('.step__controls button, .step__controls input, .sandbox button, .sandbox input, .switch').forEach(function (el) {
+      if (!el.hasAttribute('data-motion')) el.setAttribute('data-motion', 'control');
+    });
+    $$('.chapter__head h2, #outro h2').forEach(function (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); });
+
+    /* sliding underline under the active chapter button */
+    if (navHost) {
+      if (window.getComputedStyle(navHost).position === 'static') navHost.style.position = 'relative';
+      ind = doc.createElement('span'); ind.className = 'nav-ind'; ind.setAttribute('aria-hidden', 'true');
+      navHost.appendChild(ind);
+    }
+
+    /* visuals */
+    var vz = window.MMViz;
+    if (vz && typeof vz.init === 'function' && !(byId('viz-1') && byId('viz-1').firstElementChild)) { try { vz.init(); } catch (e) { errs.push(e); } }
+    if (vz && typeof vz.renderIntro === 'function') { try { vz.renderIntro(); } catch (e2) { errs.push(e2); } }
+
+    /* initial control + scene state (every scene is drawn once so none is ever an empty frame) */
+    C2.book = canonBook();
+    if (E.slider5) C5.pct = parseFloat(E.slider5.value) || 20;
+    C5.spreadC = c5Spread(C5.pct);
+    setText(E.out5, MM.t('ch5.slider_out', { pct: C5.pct }));
+    c1Sync(); c2Buttons(); c3Readout(); c4Readout(); c5Readout(); sbOutputs();
+    setSwitch(E.skew, false);
+    syncReduced();
+    if (reduced()) { C3.auto = false; }
+    setSwitch(E.auto, C3.auto);
+    [1, 2, 3, 4, 5, 6].forEach(function (n) { curScene = n; SCENE_DRAW[n](); });
+    curScene = 0;
+
+    /* reveal: whatever is already in/above the viewport is visible before the hidden state is switched on */
+    pending = $$('[data-motion="reveal"]');
+    var H0 = window.innerHeight || root.clientHeight;
+    pending = pending.filter(function (el) { if (el.getBoundingClientRect().top < H0 * 0.95) { el.classList.add('is-in'); return false; } return true; });
+    root.classList.add('motion-ready');
+    update(true);
+
+    bind();
+
+    on(window, 'scroll', onScrollish, { passive: true });
+    on(window, 'resize', function () { onScrollish(); placeInd(); });
+    on(window, 'load', function () {
+      update(true);
+      var hash = decodeURIComponent((location.hash || '').slice(1));
+      if (hash && /^s\d-\d$/.test(hash) && curStep !== hash) goToStep(hash);
+      setTimeout(revealAll, 2500);
+    });
+    on(window, 'pageshow', function () { update(true); });
+    on(window, 'hashchange', function () { revealAll(); onScrollish(); });
+    on(window, 'beforeprint', revealAll);
+    on(window, 'scrollend', function () { if (traveling) endTravel(); });
+    on(doc, 'focusin', function (e) { var r = e.target && e.target.closest ? e.target.closest('[data-motion="reveal"]') : null; if (r) r.classList.add('is-in'); });
+    if (MM.mq) { if (MM.mq.addEventListener) MM.mq.addEventListener('change', syncReduced); else if (MM.mq.addListener) MM.mq.addListener(syncReduced); }
+    setTimeout(revealAll, 2500);
+  }
+
+  function bind() {
+    /* navigation */
+    navBtns.forEach(function (b) { on(b, 'click', function () { toId(b.getAttribute('data-goto') || ('ch' + b.id.replace('navbtn-', ''))); }); });
+    on(byId('intro-start'), 'click', function (e) { e.preventDefault(); toId('ch1'); });
+    on(byId('outro-restart'), 'click', function () {
+      revealAll();
+      var smooth = !reduced();
+      if (smooth) startTravel(0);
+      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+      var brand = $('.brand'); if (brand) { try { brand.focus({ preventScroll: true }); } catch (e) { errs.push(e); } }
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e2) { errs.push(e2); }
+      if (!smooth) update(true);
+    });
+    on($('.brand'), 'click', function () { revealAll(); });
+
+    /* chapter 1 */
+    on(E.scrub, 'input', function () { killKey(1, 't', false); c1Set(parseFloat(E.scrub.value)); });
+    on(E.play, 'click', c1Play);
+    /* chapter 2 */
+    on(E.buy, 'click', function () { c2Order('buy'); });
+    on(E.sell, 'click', function () { c2Order('sell'); });
+    on(E.reset2, 'click', c2Reset);
+    /* chapter 3 */
+    on(E.buyer, 'click', function () { c3Manual('buy'); });
+    on(E.seller, 'click', function () { c3Manual('sell'); });
+    on(E.auto, 'click', c3Toggle);
+    /* chapter 4 */
+    on(E.wave, 'click', function () { c4Flat(); if (reduced()) c4SnapLoaded(); else c4Wave(); });
+    on(E.skew, 'click', c4ToggleSkew);
+    on(E.reset4, 'click', c4Flat);
+    /* chapter 5 */
+    on(E.replay, 'click', c5Replay);
+    on(E.slider5, 'input', function () { c5SetPct(parseFloat(E.slider5.value)); });
+    /* sandbox */
+    on(E.spread, 'input', sbInput);
+    on(E.skewIn, 'input', sbInput);
+    on(E.regN, 'change', sbInput);
+    on(E.regV, 'change', sbInput);
+    on(E.run, 'click', function () { sbStart(null); });
+    on(E.rerun, 'click', function () { sbStart(SB.lastSeed); });
+  }
+
+  window.MMApp = {
+    version: '1.0',
+    goToStep: goToStep,
+    getState: getState,
+    sandbox: {
+      runHeadless: runHeadless,
+      state: function () { return { status: SB.status, tick: SB.tick }; },
+      start: function (seed) { sbStart(seed == null ? null : seed); }
+    },
+    sim: MMSim,
+    errors: errs,
+    reduced: reduced
+  };
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+</body>
+</html>

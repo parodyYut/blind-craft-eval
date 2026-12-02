@@ -1,0 +1,2062 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Blind Craft Review — Agent Architecture Eval</title>
+<meta name="description" content="Five creative tasks, each built four ways on the same model. Explore full-screen and rank Options A–D blind." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --bg-soft: #F7F7F7;
+    --bg-pill: rgba(255, 255, 255, 0.94);
+    --ink: #222222;
+    --ink-2: #484848;
+    --muted: #717171;
+    --line: #EBEBEB;
+    --line-strong: #DDDDDD;
+    --brand: #FF385C;
+    --brand-hover: #E00B41;
+    --teal: #008A05;
+    --teal-soft: #ECFDF3;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.05);
+    --shadow-md: 0 6px 20px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-lg: 0 16px 48px rgba(0,0,0,0.16), 0 2px 8px rgba(0,0,0,0.06);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ==================== HOME GALLERY ==================== */
+  .home-view { min-height: 100vh; display: flex; flex-direction: column; }
+  .home-view.hidden { display: none; }
+
+  .home-nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand-lockup { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--brand); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 16px; letter-spacing: -0.03em;
+  }
+  .brand-name { font-weight: 700; font-size: 15.5px; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 12.5px; color: var(--muted); }
+
+  .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .progress-chip {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 14px; font-size: 13px; font-weight: 600; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .progress-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+  .progress-dot.done { background: var(--teal); }
+
+  .btn {
+    border: 1px solid var(--line-strong); background: #fff; color: var(--ink);
+    border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    transition: transform 140ms var(--ease), box-shadow 160ms var(--ease), background 140ms, border-color 140ms;
+    font-family: inherit;
+  }
+  .btn:hover { border-color: var(--ink); box-shadow: var(--shadow-sm); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-brand { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .btn-brand:hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+  .btn-dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn-dark:hover:not(:disabled) { background: #000; border-color: #000; }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+  .btn-ghost:hover { background: var(--bg-soft); border-color: transparent; box-shadow: none; }
+
+  .home-main { max-width: 1180px; width: 100%; margin: 0 auto; padding: 32px 32px 64px; flex: 1; }
+  .hero-block { max-width: 740px; margin-bottom: 26px; }
+  .hero-greeting {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #FFF5F7; color: var(--brand); border: 1px solid #FFD6DF;
+    border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    font-size: clamp(28px, 3.4vw, 36px); font-weight: 800; line-height: 1.15;
+    letter-spacing: -0.03em; margin: 0 0 12px; color: var(--ink);
+  }
+  .hero-lines { display: flex; flex-direction: column; gap: 5px; margin: 0 0 16px; font-size: 15.5px; line-height: 1.5; color: var(--ink-2); }
+  .hero-steps {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 10px 14px; background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 12px; font-size: 13px; color: var(--ink-2); margin-bottom: 14px;
+  }
+  .hero-identity {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: #fff; border: 1.5px solid var(--line-strong); border-radius: 999px;
+    padding: 6px 8px 6px 16px; box-shadow: var(--shadow-sm);
+    max-width: 680px; transition: border-color 150ms, box-shadow 150ms;
+  }
+  .hero-identity:focus-within { border-color: var(--ink); box-shadow: var(--shadow-md); }
+  .hero-identity label { font-size: 12.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .hero-identity input {
+    border: 0; outline: none; background: transparent; font-family: inherit;
+    font-size: 14px; color: var(--ink); flex: 1; min-width: 150px; padding: 4px 2px;
+  }
+  .hero-identity .id-roles { display: flex; gap: 4px; flex-wrap: wrap; }
+  .hero-identity .id-status { font-size: 12px; font-weight: 700; color: var(--teal); padding-right: 6px; white-space: nowrap; }
+  .hero-step { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .step-num {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: #fff;
+    display: inline-grid; place-items: center; font-size: 11px; font-weight: 700;
+  }
+  .hero-steps kbd {
+    font-family: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink);
+    background: #fff; border: 1px solid var(--line-strong); border-radius: 5px;
+    padding: 1px 5px;
+  }
+  .hero-steps .step-note { color: var(--muted); font-weight: 500; margin-left: auto; }
+
+  .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+  .task-card {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius-md);
+    overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+    transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 200ms;
+  }
+  .task-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
+  .task-cover {
+    height: 162px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cover-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cover-pill {
+    background: rgba(255,255,255,0.88); backdrop-filter: blur(8px);
+    padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--ink);
+  }
+  .status-pill {
+    padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: rgba(255,255,255,0.72); color: var(--ink-2);
+  }
+  .status-pill.ranked { background: var(--teal-soft); color: var(--teal); }
+  .cover-title { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+  .task-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .task-sub { font-size: 14px; color: var(--muted); line-height: 1.45; margin: 0; }
+  .task-foot {
+    margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; font-size: 13px;
+  }
+  .task-meta { color: var(--muted); font-weight: 500; }
+  .task-go { font-weight: 700; color: var(--ink); }
+  .task-card:hover .task-go { color: var(--brand); }
+
+  /* ==================== FULL-SCREEN STUDIO (FLEXBOX COLUMN — ZERO OVERLAP) ==================== */
+  .studio-view { position: fixed; inset: 0; height: 100dvh; width: 100vw; display: none; flex-direction: column; background: #F7F7F7; z-index: 40; overflow: hidden; }
+  .studio-view.active { display: flex; }
+  .studio-main { position: relative; flex: 1; min-height: 0; display: flex; width: 100%; overflow: hidden; }
+  .studio-view.zen-mode .chapter-rail, .studio-view.zen-mode .studio-header { display: none !important; }
+
+  /* Unified Generic Chapter & Master Video Rail (flex child directly above bottom bar) */
+  .chapter-rail {
+    position: relative; flex-shrink: 0; z-index: 58;
+    background: #FAFAFA; border-top: 1px solid var(--line);
+    padding: 6px 16px; display: none; flex-direction: column; gap: 6px;
+  }
+  .studio-view.has-rail .chapter-rail, .studio-view.has-video-rail .chapter-rail { display: flex; }
+  .rail-row {
+    display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .rail-row::-webkit-scrollbar { display: none; }
+  .rail-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); white-space: nowrap; }
+  .chap-pill {
+    border: 1px solid var(--line-strong); background: #fff; color: var(--ink-2);
+    border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; font-family: inherit; transition: all 120ms;
+  }
+  .chap-pill:hover { border-color: var(--ink); color: var(--ink); }
+  .chap-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Master video scrubber row */
+  .vid-master-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+  .vid-time { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; min-width: 82px; }
+  .scrubber-wrap { position: relative; flex: 1; height: 22px; display: flex; align-items: center; cursor: pointer; min-width: 120px; }
+  .scrubber-track { position: relative; width: 100%; height: 6px; background: #E2E2E6; border-radius: 999px; overflow: visible; }
+  .scrubber-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--brand); border-radius: 999px; pointer-events: none; }
+  .scrubber-thumb {
+    position: absolute; top: 50%; left: 0%; width: 14px; height: 14px; border-radius: 50%;
+    background: #fff; border: 2.5px solid var(--brand); transform: translate(-50%, -50%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2); pointer-events: none;
+  }
+  .scrubber-tick {
+    position: absolute; top: -2px; bottom: -2px; width: 2px; background: rgba(0,0,0,0.22);
+    border-radius: 1px; pointer-events: none;
+  }
+
+  /* Persistent non-blocking RIGHT Ranking Sidebar (flex child beside stage-canvas on desktop) */
+  .rank-drawer {
+    position: relative; width: 0; flex-shrink: 0; z-index: 75;
+    background: #fff; border-left: 0 solid var(--line-strong);
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: width 220ms var(--ease);
+  }
+  .studio-view.drawer-open .rank-drawer {
+    width: 376px; border-left-width: 1px; box-shadow: -8px 0 32px rgba(0,0,0,0.08);
+  }
+  .rd-inner { width: 376px; height: 100%; display: flex; flex-direction: column; }
+  .rd-head {
+    padding: 15px 20px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .rd-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .rd-body { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+  .rd-foot {
+    padding: 12px 20px; border-top: 1px solid var(--line); background: #fff;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .rank-drawer .rank-cards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .rank-drawer .rank-tile { padding: 11px 8px; }
+  .rank-drawer .rank-letter { font-size: 16px; }
+  .rank-drawer .craft-row { padding: 8px 10px; gap: 6px; }
+  .rank-drawer .craft-name { font-size: 12px; }
+  .rank-drawer .mini-chip { padding: 4px 8px; font-size: 11.5px; }
+
+  /* Drag-to-order sortable ranking stack + unranked pool */
+  .unranked-pool { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pool-chip {
+    border: 1.5px dashed var(--line-strong); background: #fff; color: var(--ink);
+    border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 700;
+    cursor: grab; display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+    transition: border-color 140ms, background 140ms, transform 120ms;
+  }
+  .pool-chip:hover { border-color: var(--ink); border-style: solid; background: var(--bg-soft); }
+  .pool-chip:active { cursor: grabbing; transform: scale(0.97); }
+
+  .sort-list { display: flex; flex-direction: column; gap: 7px; }
+  .sort-slot {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 11px; border-radius: 12px; background: #fff;
+    border: 1.5px solid var(--line-strong); cursor: grab; user-select: none;
+    transition: border-color 140ms, background 140ms, box-shadow 140ms, opacity 140ms;
+  }
+  .sort-slot.is-first { border-color: var(--brand); background: #FFF8F9; }
+  .sort-slot.dragging { opacity: 0.42; box-shadow: none; }
+  .sort-slot.drag-over { border-color: var(--brand); box-shadow: 0 -3px 0 0 var(--brand); }
+  .sort-slot.empty-drop {
+    border-style: dashed; background: var(--bg-soft); color: var(--muted);
+    cursor: default; font-size: 12.5px; font-weight: 500; justify-content: center; padding: 12px;
+  }
+  .sort-slot.empty-drop.drag-over { border-color: var(--brand); background: #FFF5F7; color: var(--brand); box-shadow: none; }
+  .sort-grip { color: #B0B0B0; font-size: 14px; letter-spacing: -1px; line-height: 1; cursor: grab; }
+  .sort-badge {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--bg-soft); color: var(--ink);
+    display: grid; place-items: center; font-size: 12px; font-weight: 800; flex-shrink: 0;
+  }
+  .sort-slot.is-first .sort-badge { background: var(--brand); color: #fff; }
+  .sort-opt-btn {
+    border: 0; background: transparent; color: var(--ink); font-family: inherit;
+    font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 2px 4px; border-radius: 6px;
+    text-align: left; flex: 1;
+  }
+  .sort-opt-btn:hover { background: rgba(0,0,0,0.05); }
+  .sort-opt-btn small { font-weight: 500; color: var(--muted); margin-left: 4px; font-size: 11.5px; }
+  .sort-actions { display: inline-flex; gap: 3px; }
+  .sort-nudge {
+    border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+    width: 24px; height: 24px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: grid; place-items: center; padding: 0; font-family: inherit;
+  }
+  .sort-nudge:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
+  .sort-nudge:disabled { opacity: 0.3; cursor: default; }
+
+  /* Slide stepper & scroll-sync pills inside bottom bar */
+  .dock-pill-group {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 5px;
+  }
+  .dock-mini-btn {
+    border: 0; background: transparent; color: var(--ink); border-radius: 999px; white-space: nowrap;
+    padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+    transition: background 120ms;
+  }
+  .dock-mini-btn:hover { background: rgba(0,0,0,0.06); }
+  .dock-mini-btn.active { background: var(--ink); color: #fff; }
+  .slide-readout { font-size: 12px; font-weight: 700; color: var(--ink); padding: 0 5px; white-space: nowrap; }
+
+  /* Dedicated bottom bar (flex child — ZERO overlap at any viewport width/height!) */
+  .studio-header {
+    position: relative; flex-shrink: 0; min-height: 54px; z-index: 60;
+    background: #FFFFFF; border-top: 1px solid var(--line-strong);
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.04);
+    padding: 6px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+
+  .sh-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .sh-center { display: flex; align-items: center; gap: 8px; justify-content: center; }
+  .sh-title {
+    font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 170px; color: var(--ink);
+  }
+  .sh-back { padding: 6px 12px; font-size: 12.5px; border-color: var(--line-strong); background: var(--bg-soft); color: var(--ink); }
+  .sh-back:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Left-edge hover sensor + slide-out Back to tasks pill */
+  .left-hover-zone {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 28px; z-index: 66;
+    background: transparent;
+  }
+  .edge-back-btn {
+    position: fixed; top: 50%; left: 16px; transform: translate(-120%, -50%); z-index: 68;
+    background: var(--bg-pill); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    color: var(--ink); border: 1px solid rgba(0,0,0,0.12); border-radius: 999px;
+    padding: 11px 18px 11px 14px; font-size: 13.5px; font-weight: 700; font-family: inherit;
+    box-shadow: var(--shadow-lg); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    opacity: 0; pointer-events: none;
+    transition: transform 200ms var(--ease), opacity 180ms var(--ease), background 140ms, color 140ms;
+  }
+  .edge-back-btn.visible, .edge-back-btn:hover, .edge-back-btn:focus-visible {
+    transform: translate(0, -50%); opacity: 1; pointer-events: auto;
+  }
+  .edge-back-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .opt-switcher {
+    display: inline-flex; align-items: center; background: var(--bg-soft);
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px;
+  }
+  .opt-btn {
+    border: 0; background: transparent; color: var(--ink-2); white-space: nowrap;
+    border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-family: inherit;
+    transition: background 150ms, color 150ms, box-shadow 150ms;
+  }
+  .opt-btn:hover { color: var(--ink); background: rgba(0,0,0,0.04); }
+  .opt-btn.active { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.10); }
+  .opt-dot { width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4; }
+  .opt-btn.seen .opt-dot { background: var(--teal); }
+  .opt-btn.active .opt-dot { background: var(--brand); }
+  .opt-kbd {
+    font-size: 10.5px; color: var(--muted); font-weight: 600;
+    background: rgba(0,0,0,0.05); padding: 1px 5px; border-radius: 4px;
+  }
+
+  .sh-right { display: flex; align-items: center; gap: 6px; }
+  .sh-icon-btn { padding: 7px 12px; font-size: 12.5px; }
+
+  .zen-pill {
+    position: fixed; bottom: 18px; right: 18px; z-index: 65;
+    display: none; align-items: center; gap: 4px;
+    background: var(--bg-pill); backdrop-filter: blur(14px);
+    border: 1px solid rgba(0,0,0,0.10); border-radius: 999px;
+    padding: 5px 6px; box-shadow: var(--shadow-md);
+  }
+  .zen-pill.show { display: flex; }
+  .zen-pill button {
+    border: 0; background: transparent; color: var(--ink-2); font-family: inherit;
+    font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .zen-pill button.active { background: var(--ink); color: #fff; }
+  .zen-pill button:hover:not(.active) { background: var(--bg-soft); }
+
+  .stage-canvas { position: relative; flex: 1; min-width: 0; min-height: 0; }
+  .fs-layer { position: absolute; inset: 0; display: none; }
+  .fs-layer.active { display: block; }
+  .fs-layer iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+
+  .video-stage {
+    position: relative; width: 100%; height: 100%; background: #141418;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; gap: 12px; overflow: hidden;
+  }
+  .video-box {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    max-width: 100%; max-height: calc(100% - 34px); min-height: 0;
+  }
+  .video-stage video {
+    max-width: 100%; max-height: 100%; width: auto; height: auto;
+    border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    background: #000; object-fit: contain; display: block;
+  }
+  .video-play-overlay {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(20, 20, 24, 0.78); backdrop-filter: blur(10px); color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.28); border-radius: 999px;
+    padding: 12px 22px; font-size: 14px; font-weight: 700; font-family: inherit;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45); transition: transform 140ms var(--ease), opacity 180ms;
+  }
+  .video-play-overlay:hover { transform: translate(-50%, -50%) scale(1.04); background: rgba(255, 56, 92, 0.94); border-color: transparent; }
+  .video-box.is-playing .video-play-overlay { opacity: 0; pointer-events: none; }
+  .video-caption { display: flex; align-items: center; gap: 14px; color: rgba(255,255,255,0.75); font-size: 13px; flex-wrap: wrap; justify-content: center; }
+
+  .split-wrap {
+    position: absolute; inset: 0; padding: 10px;
+    display: none; grid-template-columns: 1fr 1fr; gap: 10px; background: #F0F0F0;
+  }
+  .split-wrap.active { display: grid; }
+  .split-card {
+    background: #fff; border-radius: var(--radius-md); overflow: hidden;
+    border: 1px solid var(--line-strong); box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  }
+  .split-bar {
+    padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+  }
+  .split-bar select {
+    border: 1px solid var(--line-strong); border-radius: 999px; padding: 5px 12px;
+    font-size: 13px; font-weight: 700; font-family: inherit; background: var(--bg-soft); color: var(--ink);
+  }
+  .split-body { flex: 1; min-height: 0; min-width: 0; position: relative; overflow: hidden; }
+  .split-body iframe { width: 100%; height: 100%; border: 0; }
+  .split-body .video-stage { padding: 12px; gap: 8px; }
+  .split-body .video-stage video { width: 100%; max-width: 100%; max-height: calc(100% - 28px); border-radius: 8px; box-shadow: none; }
+  .split-body .video-caption { font-size: 12px; }
+
+  .popover {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 80;
+    width: min(calc(100vw - 32px), 520px); background: #fff;
+    border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg); padding: 20px 22px; display: none;
+  }
+  .popover.open { display: block; }
+  .popover h4 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+  .popover p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+  .popover .tip { background: var(--bg-soft); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+
+  /* ==================== MODAL SHEETS ==================== */
+  .sheet-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.42); backdrop-filter: blur(4px);
+    z-index: 90; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    background: #fff; border-radius: var(--radius-lg); width: min(100%, 600px);
+    max-height: 92vh; overflow: auto; box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column;
+  }
+  .sheet-head {
+    padding: 18px 24px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sheet-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .sheet-body { padding: 22px 24px; display: flex; flex-direction: column; gap: 20px; }
+  .sheet-foot {
+    padding: 16px 24px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: #fff; position: sticky; bottom: 0;
+  }
+
+  .sec-label { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .sec-hint { font-size: 12.5px; color: var(--muted); font-weight: 400; margin: 0 0 10px; }
+
+  .identity-box {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .text-input {
+    width: 100%; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff;
+    padding: 10px 13px; font-family: inherit; font-size: 14px; color: var(--ink);
+  }
+  .text-input:focus { outline: none; border-color: var(--ink); }
+
+  .role-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mini-chip {
+    border: 1px solid var(--line-strong); background: #fff; color: var(--ink-2);
+    border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: all 120ms;
+  }
+  .mini-chip:hover { border-color: var(--ink); }
+  .mini-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .rank-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .rank-tile {
+    border: 1.5px solid var(--line-strong); border-radius: 14px; padding: 15px 10px;
+    text-align: center; cursor: pointer; background: #fff;
+    transition: all 150ms var(--ease);
+  }
+  .rank-tile:hover { border-color: var(--ink); transform: translateY(-1px); }
+  .rank-tile.picked { border-color: var(--ink); background: var(--bg-soft); }
+  .rank-tile.rank-1 { border-color: var(--brand); background: #FFF5F7; }
+  .rank-letter { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .rank-pos { margin-top: 5px; font-size: 12px; font-weight: 700; color: var(--muted); min-height: 17px; }
+  .rank-tile.rank-1 .rank-pos { color: var(--brand); }
+  .rank-tile.picked:not(.rank-1) .rank-pos { color: var(--ink); }
+
+  .craft-rows { display: flex; flex-direction: column; gap: 8px; }
+  .craft-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 9px 14px; background: var(--bg-soft); border-radius: 12px;
+  }
+  .craft-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .craft-picks { display: flex; gap: 5px; }
+
+  .note-input {
+    width: 100%; border: 1px solid var(--line-strong); border-radius: 12px;
+    padding: 10px 13px; font-family: inherit; font-size: 13.5px; resize: vertical; min-height: 60px;
+  }
+  .note-input:focus { outline: none; border-color: var(--ink); }
+
+  .saved-card {
+    text-align: center; padding: 12px 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .saved-check {
+    width: 48px; height: 48px; border-radius: 50%; background: var(--teal-soft); color: var(--teal);
+    display: grid; place-items: center; font-size: 22px; font-weight: 800;
+  }
+  .saved-order {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  }
+  .order-pill {
+    background: var(--bg-soft); border: 1px solid var(--line-strong); border-radius: 999px;
+    padding: 6px 12px; font-size: 13px; font-weight: 700;
+  }
+  .order-pill.first { background: #FFF5F7; border-color: var(--brand); color: var(--brand); }
+
+  .err-banner {
+    background: #FEF3F2; border: 1px solid #FECDCA; color: #B42318;
+    padding: 10px 14px; border-radius: 10px; font-size: 13px;
+  }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; z-index: 120;
+    transition: opacity 180ms, transform 220ms var(--ease);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .identity-compact {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 12px; background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 11px; font-size: 13px; color: var(--ink-2);
+  }
+  .identity-compact b { color: var(--ink); }
+
+  @media (pointer: coarse) {
+    .sort-grip { display: none; }
+    .sort-nudge { width: 32px; height: 32px; font-size: 14px; }
+  }
+
+  @media (max-width: 860px) {
+    .home-nav { padding: 10px 14px; gap: 8px; }
+    .brand-mark { width: 28px; height: 28px; font-size: 14px; border-radius: 8px; }
+    .brand-name { font-size: 14px; }
+    .brand-sub { display: none; }
+    .nav-actions { gap: 6px; flex-wrap: nowrap; }
+    .progress-chip { padding: 5px 9px; font-size: 11.5px; }
+    .btn { padding: 6px 11px; font-size: 12px; }
+    .home-main { padding: 16px 14px 48px; }
+    .hero-block { margin-bottom: 18px; }
+    .hero-greeting { padding: 4px 10px; font-size: 11.5px; margin-bottom: 8px; }
+    .hero-title { font-size: 24px; margin-bottom: 8px; }
+    .hero-lines { font-size: 13.5px; gap: 3px; margin-bottom: 10px; }
+    .hero-steps { padding: 8px 10px; gap: 8px; font-size: 12px; margin-bottom: 10px; }
+    .hero-steps .step-note { margin-left: 0; width: 100%; }
+    .hero-identity { border-radius: 14px; padding: 10px 12px; gap: 7px; }
+    .studio-header { padding: 6px 10px; gap: 6px; flex-wrap: wrap; justify-content: space-between; }
+    .sh-center { order: 3; width: 100%; justify-content: center; }
+    #compareBtn, #hideBarBtn { display: none; }
+    .chapter-rail { padding: 5px 10px; }
+    .rank-drawer { position: fixed; inset: 0; width: 100vw !important; z-index: 88; transform: translateX(100%); border-left: 0; transition: transform 220ms var(--ease); }
+    .studio-view.drawer-open .rank-drawer { transform: translateX(0); }
+    .rd-inner { width: 100%; }
+    .sh-title { display: none; }
+    .opt-kbd { display: none; }
+    .rank-cards { grid-template-columns: repeat(2, 1fr); }
+    .split-wrap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== HOME GALLERY ==================== -->
+<div class="home-view" id="homeView">
+  <header class="home-nav">
+    <div class="brand-lockup">
+      <div class="brand-mark">B</div>
+      <div>
+        <div class="brand-name">Blind Craft Review</div>
+        <div class="brand-sub">Agent Architecture Eval</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div class="progress-chip"><span class="progress-dot" id="progDot"></span><span id="progText">0 of 5 submitted</span></div>
+      <button class="btn" id="myPicksBtn">My picks</button>
+    </div>
+  </header>
+
+  <main class="home-main">
+    <section class="hero-block">
+      <div class="hero-greeting">👋 Note from Yuting</div>
+      <h1 class="hero-title">Blind craft test — you be the judge.</h1>
+      <div class="hero-lines">
+        <div>I'm testing different multi-agent architectures and how they affect quality.</div>
+        <div>Below are five creative tasks. Each was built four ways on the same model (Claude Sonnet 5.5), shuffled blindly as A–D.</div>
+        <div>Even ranking one card helps a ton — thank you for lending your eyes.</div>
+      </div>
+      <div class="hero-steps">
+        <span class="hero-step"><span class="step-num">1</span> Open a card</span>
+        <span class="hero-step"><span class="step-num">2</span> Flip A–D with <kbd>1</kbd>–<kbd>4</kbd></span>
+        <span class="hero-step"><span class="step-num">3</span> Click <b>Rank A–D</b></span>
+        <span class="step-note">Methods stay hidden until voting closes.</span>
+      </div>
+      <div class="hero-identity">
+        <label for="homeNameInput">Your name or @handle</label>
+        <input id="homeNameInput" type="text" maxlength="80" placeholder="e.g. @alex or Alex" autocomplete="name" />
+        <div class="id-roles" id="homeRolePills"></div>
+      </div>
+    </section>
+
+    <section class="task-grid" id="taskGrid"></section>
+  </main>
+</div>
+
+<!-- ==================== FULL-SCREEN STUDIO ==================== -->
+<div class="studio-view" id="studioView">
+  <div class="left-hover-zone" id="leftHoverZone" aria-hidden="true"></div>
+  <button class="edge-back-btn" id="edgeBackBtn" type="button" title="Back to all tasks">← All tasks</button>
+
+  <div class="zen-pill" id="zenPill">
+    <div id="zenOpts" style="display:flex;gap:2px"></div>
+    <button id="showBarBtn" style="color:var(--brand)">Show Bar</button>
+  </div>
+
+  <div class="popover" id="briefPopover">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h4 id="briefTitle" style="margin:0"></h4>
+      <button class="btn btn-ghost" id="closeBriefBtn" style="padding:4px 10px;font-size:12px">Close</button>
+    </div>
+    <p id="briefText"></p>
+    <div class="tip" id="briefTip"></div>
+  </div>
+
+  <div class="studio-main">
+    <div class="stage-canvas">
+      <div id="fsLayers" style="position:absolute;inset:0"></div>
+      <div class="split-wrap" id="splitWrap">
+        <div class="split-card">
+          <div class="split-bar">
+            <select id="splitLeftSel"></select>
+            <a id="splitLeftNew" target="_blank" style="font-size:12px;color:var(--muted);text-decoration:none">Open tab ↗</a>
+          </div>
+          <div class="split-body" id="splitLeftBody"></div>
+        </div>
+        <div class="split-card">
+          <div class="split-bar">
+            <select id="splitRightSel"></select>
+            <a id="splitRightNew" target="_blank" style="font-size:12px;color:var(--muted);text-decoration:none">Open tab ↗</a>
+          </div>
+          <div class="split-body" id="splitRightBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persistent non-blocking RIGHT Ranking Sidebar -->
+    <aside class="rank-drawer" id="rankDrawer" aria-label="Rank options">
+      <div class="rd-inner">
+        <div class="rd-head">
+          <h2 id="rankModalTitle">Rank Options A–D</h2>
+          <button class="btn btn-ghost" id="closeRankBtn" style="padding:5px 10px;font-size:12.5px">Hide</button>
+        </div>
+        <div class="rd-body" id="rankModalBody"></div>
+        <div class="rd-foot" id="rankModalFoot"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Unified Generic Chapter & Video Master Rail -->
+  <div class="chapter-rail" id="chapterRail"></div>
+
+  <div class="studio-header" id="studioHeader">
+    <div class="sh-left">
+      <button class="btn sh-back" id="backHomeBtn">← Tasks</button>
+      <span class="sh-title" id="shTitle"></span>
+      <button class="btn btn-ghost sh-icon-btn" id="briefBtn">Brief</button>
+    </div>
+
+    <div class="sh-center">
+      <div class="opt-switcher" id="optSwitcher"></div>
+    </div>
+
+    <div class="sh-right">
+      <button class="btn btn-ghost sh-icon-btn" id="videoToggleBtn" style="display:none">HTML Player</button>
+      <button class="btn sh-icon-btn" id="compareBtn">Compare 2</button>
+      <button class="btn btn-ghost sh-icon-btn" id="hideBarBtn" title="Hide toolbar (H)">Hide</button>
+      <button class="btn btn-brand sh-icon-btn" id="openRankBtn">Rank A–D</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MY PICKS / PROFILE MODAL ==================== -->
+<div class="sheet-backdrop" id="picksModal">
+  <div class="sheet" style="width:min(100%, 560px)">
+    <div class="sheet-head">
+      <h2>Your submitted rankings</h2>
+      <button class="btn btn-ghost" id="closePicksBtn" style="padding:6px 12px">Close</button>
+    </div>
+    <div class="sheet-body" id="picksBody"></div>
+    <div class="sheet-foot">
+      <span style="font-size:12.5px;color:var(--muted)">Results stay hidden while voting is open.</span>
+      <button class="btn btn-dark" id="donePicksBtn">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TASKS = [{"task_id": "p01_landing_page", "kind": "web", "category": "Landing Page", "title": "Taktil R-01", "subtitle": "Pocket milled-aluminum mechanical field audio recorder", "est": "~6 min", "accent_bg": "linear-gradient(135deg, #F6F1EA 0%, #E9DFD3 100%)", "accent_ink": "#2C241E", "badge": "Hardware \u00b7 Craft", "prompt_summary": "Design a landing page for Taktil R-01, a screenless Zurich-made aluminum field recorder ($490, numbered run of 500) with a 24-detent brass gain wheel, 3-position mic toggle, e-ink strip, and 32-bit float capture.", "tips": "Try spinning the brass gain wheel, flipping the mic toggle, dragging the polar plot, and testing the 32-bit float demo.", "chapters": [{"label": "Hero", "keywords": ["taktil", "leave the screen", "look up", "eyes up"], "frac": 0.0}, {"label": "Problem", "keywords": ["glass", "phone", "problem", "watching the meter", "missed"], "frac": 0.16}, {"label": "Controls", "keywords": ["control", "instrument", "detent", "polar", "wheel", "toggle", "explorer"], "frac": 0.34}, {"label": "32-bit Float", "keywords": ["32-bit", "float", "clip", "slam", "ceiling"], "frac": 0.54}, {"label": "Specs", "keywords": ["spec", "anatomy", "drawing", "dimension", "material", "92"], "frac": 0.72}, {"label": "Reserve", "keywords": ["reserve", "500", "serial", "edition", "batch", "hold"], "frac": 0.9}], "options": [{"code": "A", "url": "./demos/p01_landing_page/a/index.html", "video_url": null}, {"code": "B", "url": "./demos/p01_landing_page/b/index.html", "video_url": null}, {"code": "C", "url": "./demos/p01_landing_page/c/index.html", "video_url": null}, {"code": "D", "url": "./demos/p01_landing_page/d/index.html", "video_url": null}]}, {"task_id": "p02_presentation", "kind": "slides", "category": "Presentation Deck", "title": "MacBook Air (M4)", "subtitle": "14-slide media launch keynote from PresentBench", "est": "~5 min", "accent_bg": "linear-gradient(135deg, #EEF5FC 0%, #D9E8F6 100%)", "accent_ink": "#14263C", "badge": "PresentBench \u00b7 14 slides", "prompt_summary": "Create an 11\u201315 slide media launch deck for MacBook Air (M4) faithful to Apple's 24-page product brochure, with quantitative comparisons and source page citations.", "tips": "Use the chapter bar or \u2190 / \u2192 arrow keys to step all 4 decks in sync through all 14 slides, or press G for the overview grid.", "chapters": [{"label": "Title", "slide": 1}, {"label": "Features", "slide": 3}, {"label": "Design", "slide": 5}, {"label": "M4 & AI", "slide": 7}, {"label": "Display", "slide": 9}, {"label": "Ecosystem", "slide": 11}, {"label": "Close", "slide": 13}], "options": [{"code": "A", "url": "./demos/p02_presentation/a/index.html", "video_url": null}, {"code": "B", "url": "./demos/p02_presentation/b/index.html", "video_url": null}, {"code": "C", "url": "./demos/p02_presentation/c/index.html", "video_url": null}, {"code": "D", "url": "./demos/p02_presentation/d/index.html", "video_url": null}]}, {"task_id": "p03_scrollytelling", "kind": "web", "category": "Scrollytelling Essay", "title": "The Invisible Counterparty", "subtitle": "How market makers keep markets liquid \u2014 visual explainer", "est": "~8 min", "accent_bg": "linear-gradient(135deg, #EDF4F2 0%, #D7E7E2 100%)", "accent_ink": "#162C28", "badge": "Visual Essay \u00b7 6 chapters", "prompt_summary": "Build a 6-chapter visual essay explaining limit order books, market makers, inventory risk, and adverse selection\u2014ending in a playable 15-second market-maker sandbox.", "tips": "Jump chapter-by-chapter across Options A\u2013D, trigger the sell wave and news jump, then play the Chapter 6 sandbox.", "chapters": [{"label": "1 Price", "keywords": ["illusion", "the price", "no single price", "invisible"], "frac": 0.04}, {"label": "2 Order Book", "keywords": ["limit order", "order book", "spread"], "frac": 0.2}, {"label": "3 Maker", "keywords": ["enter the market", "market maker", "both sides"], "frac": 0.37}, {"label": "4 Inventory", "keywords": ["inventory", "skew", "sell wave"], "frac": 0.54}, {"label": "5 News", "keywords": ["adverse", "toxic", "stale", "informed", "news"], "frac": 0.72}, {"label": "6 Sandbox", "keywords": ["sandbox", "be the market", "15-second", "your turn"], "frac": 0.88}], "options": [{"code": "A", "url": "./demos/p03_scrollytelling/a/index.html", "video_url": null}, {"code": "B", "url": "./demos/p03_scrollytelling/b/index.html", "video_url": null}, {"code": "C", "url": "./demos/p03_scrollytelling/c/index.html", "video_url": null}, {"code": "D", "url": "./demos/p03_scrollytelling/d/index.html", "video_url": null}]}, {"task_id": "p04_video", "kind": "video", "category": "Product Launch Video", "title": "OpenClawd Launch Film", "subtitle": "37-second, 8-scene developer desktop agent launch film with 130 BPM synth track", "est": "~3 min", "accent_bg": "linear-gradient(135deg, #F6F0E6 0%, #EADBC5 100%)", "accent_ink": "#291E12", "badge": "VibeVideoBench \u00b7 37s Film", "prompt_summary": "Create a 37-second (1120 frames, 30fps, 1080\u00d7700) 8-scene Remotion concept launch film for OpenClawd, an open-source desktop AI agent: terminal install \u2192 home screen \u2192 API review task \u2192 provider/model switching \u2192 MCP catalog \u2192 messaging channels \u2192 brand reveal \u2192 GitHub CTA, set to an original synthesized 130 BPM track.", "tips": "Use the scene pills and shared scrubber (Space to play/pause, 0.5\u00d7\u20131.5\u00d7 speed) to compare exact scenes across A\u2013D or side-by-side.", "chapters": [{"label": "1 Install", "t": 0.0, "seek": 1.2}, {"label": "2 Home", "t": 4.0, "seek": 4.6}, {"label": "3 Task", "t": 9.0, "seek": 9.8}, {"label": "4 Models", "t": 14.33, "seek": 15.0}, {"label": "5 MCP", "t": 18.67, "seek": 19.4}, {"label": "6 Chat", "t": 23.33, "seek": 24.1}, {"label": "7 Brand", "t": 27.33, "seek": 29.8}, {"label": "8 GitHub", "t": 33.33, "seek": 34.4}], "options": [{"code": "A", "url": null, "video_url": "./demos/p04_video/a/output.mp4"}, {"code": "B", "url": null, "video_url": "./demos/p04_video/b/output.mp4"}, {"code": "C", "url": null, "video_url": "./demos/p04_video/c/output.mp4"}, {"code": "D", "url": null, "video_url": "./demos/p04_video/d/output.mp4"}]}, {"task_id": "p05_micro_app", "kind": "web", "category": "Interactive Micro-App", "title": "Cadence", "subtitle": "3-step onboarding & Web Audio focus soundscape studio", "est": "~5 min", "accent_bg": "linear-gradient(135deg, #F7EFEA 0%, #ECDCD2 100%)", "accent_ink": "#32221B", "badge": "Web Audio \u00b7 3-Step Flow", "prompt_summary": "Build a calm 3-step onboarding & focus soundscape micro-app: pick a cognitive mode & length, tune 4 synthesized Web Audio layers with a live canvas, then enter a calm focus timer & reflection card.", "tips": "Step through Mode \u2192 Sound Mixer \u2192 Focus Session, press Preview Sound to hear Web Audio synthesis, and test stepping back.", "chapters": [], "options": [{"code": "A", "url": "./demos/p05_micro_app/a/index.html", "video_url": null}, {"code": "B", "url": "./demos/p05_micro_app/b/index.html", "video_url": null}, {"code": "C", "url": "./demos/p05_micro_app/c/index.html", "video_url": null}, {"code": "D", "url": "./demos/p05_micro_app/d/index.html", "video_url": null}]}];
+const SUPABASE_URL = "https://yzvswvwhfphnllacwwfb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_LDFS8W3DxOlnOXDnvPREJw_zcALC3tO";
+
+const CRAFTS = [
+  {id: "copywriting", label: "Best Copywriting"},
+  {id: "storytelling", label: "Best Storytelling"},
+  {id: "visual", label: "Best Visual Design"},
+  {id: "motion", label: "Best Motion & Feel"},
+];
+function getCraftsForTask() {
+  return CRAFTS;
+}
+const ROLES = ["Designer", "Engineer", "Founder / PM", "Other"];
+
+function getOrCreateRaterId() {
+  let id = localStorage.getItem("bcr_rater_id_v1");
+  if (!id) {
+    id = (crypto && crypto.randomUUID) ? crypto.randomUUID() : ("r-" + Math.random().toString(36).slice(2) + Date.now().toString(36));
+    localStorage.setItem("bcr_rater_id_v1", id);
+  }
+  return id;
+}
+
+let state = {
+  raterId: getOrCreateRaterId(),
+  profile: JSON.parse(localStorage.getItem("bcr_profile_v1") || '{"name":"","role":""}'),
+  votes: JSON.parse(localStorage.getItem("bcr_votes_v3") || "{}"),
+  drafts: JSON.parse(localStorage.getItem("bcr_drafts_v1") || "{}"),
+  taskId: null,
+  activeCode: "A",
+  compareMode: false,
+  drawerOpen: false,
+  syncScroll: true,
+  slideIdx: 1,
+  slideTotal: 14,
+  zen: false,
+  videoHtml: false,
+  seen: {},
+};
+
+function saveLocal() {
+  localStorage.setItem("bcr_profile_v1", JSON.stringify(state.profile));
+  localStorage.setItem("bcr_votes_v3", JSON.stringify(state.votes));
+  localStorage.setItem("bcr_drafts_v1", JSON.stringify(state.drafts));
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function getTask(tid) { return TASKS.find(t => t.task_id === (tid || state.taskId)); }
+
+async function submitVoteToServer({taskId, ranking, crafts, note}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_blind_vote`, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      p_rater_id: state.raterId,
+      p_rater_name: state.profile.name.trim(),
+      p_rater_role: state.profile.role || null,
+      p_task_id: taskId,
+      p_ranking: ranking,
+      p_crafts: crafts || {},
+      p_note: note ? note.trim() : null,
+      p_user_agent: navigator.userAgent || "",
+    }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.ok) {
+    throw new Error(body.message || `Server error (${res.status})`);
+  }
+  return body;
+}
+
+/* ==================== HOME GALLERY ==================== */
+function renderHome() {
+  const doneCount = TASKS.filter(t => state.votes[t.task_id]?.submitted).length;
+  document.getElementById("progText").textContent = `${doneCount} of ${TASKS.length} submitted`;
+  document.getElementById("progDot").classList.toggle("done", doneCount === TASKS.length);
+
+  const hName = document.getElementById("homeNameInput");
+  if (hName && document.activeElement !== hName) hName.value = state.profile.name || "";
+  const hRoles = document.getElementById("homeRolePills");
+  if (hRoles) {
+    hRoles.innerHTML = ROLES.map(r =>
+      `<button type="button" class="mini-chip ${state.profile.role === r ? 'active' : ''}" data-hrole="${r}">${r}</button>`
+    ).join("");
+    hRoles.querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        state.profile.role = state.profile.role === btn.dataset.hrole ? "" : btn.dataset.hrole;
+        saveLocal();
+        renderHome();
+      };
+    });
+  }
+
+  const grid = document.getElementById("taskGrid");
+  grid.innerHTML = TASKS.map(t => {
+    const v = state.votes[t.task_id];
+    const done = Boolean(v && v.submitted);
+    return `
+      <article class="task-card" data-tid="${t.task_id}">
+        <div class="task-cover" style="background:${t.accent_bg};color:${t.accent_ink}">
+          <div class="cover-top">
+            <span class="cover-pill">${t.badge}</span>
+            <span class="status-pill ${done ? 'ranked' : ''}">${done ? '✓ Submitted' : t.est}</span>
+          </div>
+          <div class="cover-title">${t.title}</div>
+        </div>
+        <div class="task-body">
+          <p class="task-sub">${t.subtitle}</p>
+          <div class="task-foot">
+            <span class="task-meta">${done ? `Your order: <b>${v.ranking.join(" › ")}</b>` : "4 blind options"}</span>
+            <span class="task-go">${done ? "Edit →" : "Review →"}</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  grid.querySelectorAll(".task-card").forEach(card => {
+    card.onclick = () => openTask(card.dataset.tid);
+  });
+}
+
+/* ==================== FULL-SCREEN STUDIO ==================== */
+function buildFrameHtml(task, opt, opts = {}) {
+  if (task.kind === "video" && opt.video_url && (!state.videoHtml || !opt.url)) {
+    const mutedAttr = opts.muted ? "muted" : "";
+    const ctrlAttr = (task.chapters && task.chapters.length) ? "" : "controls";
+    const note = opts.inSplit
+      ? (opts.muted ? "Muted (switch audio below)" : "🔊 Audio active")
+      : (opt.url ? `<a href="${opt.url}" target="_blank" style="color:#fff;text-decoration:underline">Open interactive HTML player ↗</a>` : `<span>Click video or press Space to play · 130 BPM soundtrack</span>`);
+    const playLabel = opts.inSplit ? "▶ Play both" : `▶ Play Option ${opt.code}`;
+    return `<div class="video-stage">
+      <div class="video-box">
+        <video src="${opt.video_url}" ${ctrlAttr} playsinline preload="auto" ${mutedAttr} style="cursor:pointer"></video>
+        <button type="button" class="video-play-overlay">${playLabel}</button>
+      </div>
+      <div class="video-caption">
+        <span><b>Option ${opt.code}</b> · 1080×700 · 30fps · 37.3s</span>
+        ${note}
+      </div>
+    </div>`;
+  }
+  return `<iframe src="${opt.url}" sandbox="allow-scripts allow-same-origin"></iframe>`;
+}
+
+function stopEveryVideo(exceptEl = null) {
+  document.querySelectorAll("video").forEach(v => {
+    if (v !== exceptEl) {
+      try { v.pause(); } catch (e) {}
+    }
+  });
+}
+
+function clearSplitBodies() {
+  document.querySelectorAll("#splitLeftBody video, #splitRightBody video").forEach(v => {
+    try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {}
+  });
+  document.getElementById("splitLeftBody").innerHTML = "";
+  document.getElementById("splitRightBody").innerHTML = "";
+}
+
+function pauseAllVideos(exceptCode = null) {
+  // Always stop split-view videos when operating in full-screen mode
+  document.querySelectorAll("#splitLeftBody video, #splitRightBody video").forEach(v => {
+    try { v.pause(); } catch (e) {}
+  });
+  document.querySelectorAll("#fsLayers .fs-layer").forEach(layer => {
+    const v = layer.querySelector("video");
+    if (!v) return;
+    if (!exceptCode || layer.dataset.code !== exceptCode) {
+      try { v.pause(); } catch (e) {}
+    }
+  });
+}
+
+function initPosterSeek(v) {
+  // Seek cleanly to t=1.2s on initial load so users see a real frame instead of a black fade-in
+  const seekPoster = () => {
+    if (!v.dataset.userInteracted && v.currentTime < 0.05 && Number.isFinite(v.duration) && v.duration > 2) {
+      v.dataset.posterSeek = "1";
+      try { v.currentTime = 1.2; } catch (e) {}
+    }
+  };
+  if (v.readyState >= 1) seekPoster();
+  else v.addEventListener("loadedmetadata", seekPoster, {once: true});
+}
+
+function bindVideoBoxUI(scopeSelector) {
+  document.querySelectorAll(`${scopeSelector} .video-box`).forEach(box => {
+    const v = box.querySelector("video");
+    const ov = box.querySelector(".video-play-overlay");
+    if (!v) return;
+    initPosterSeek(v);
+    const syncCls = () => box.classList.toggle("is-playing", !v.paused && !v.ended);
+    v.addEventListener("play", syncCls);
+    v.addEventListener("pause", syncCls);
+    v.addEventListener("ended", syncCls);
+    if (ov) ov.onclick = (e) => { e.stopPropagation(); toggleVideoPlay(); };
+    v.onclick = () => toggleVideoPlay();
+  });
+}
+
+function bindVideoExclusivity() {
+  bindVideoBoxUI("#fsLayers");
+  document.querySelectorAll("#fsLayers video").forEach(v => {
+    v.addEventListener("play", () => {
+      const layer = v.closest(".fs-layer");
+      if (state.compareMode || !layer || !layer.classList.contains("active")) {
+        v.pause();
+        return;
+      }
+      stopEveryVideo(v);
+      applyVideoProps();
+    });
+  });
+}
+
+function bindIframeKeyBridge(iframe) {
+  if (!iframe || iframe._keyBridged) return;
+  const attach = () => {
+    try {
+      const win = iframe.contentWindow;
+      if (!win || win._bcrKeyBridged) return;
+      win._bcrKeyBridged = true;
+      win.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+        // Forward studio shortcuts (1-4, h, Escape) seamlessly even when focus is inside the iframe!
+        if (["1", "2", "3", "4", "h", "H", "Escape"].includes(e.key)) {
+          e.preventDefault();
+          handleStudioKey(e);
+        }
+      });
+    } catch (e) {}
+  };
+  iframe._keyBridged = true;
+  iframe.addEventListener("load", attach);
+  attach();
+}
+
+function openTask(tid, pushHist = true) {
+  state.taskId = tid;
+  state.activeCode = "A";
+  state.compareMode = false;
+  state.zen = false;
+  state.videoHtml = false;
+  state.slideIdx = 1;
+  state.slideTotal = 14;
+  state.seen[tid] = state.seen[tid] || {};
+  state.seen[tid]["A"] = true;
+
+  if (pushHist) {
+    history.pushState({taskId: tid}, "", `#task=${tid}`);
+  }
+
+  const t = getTask(tid);
+  document.getElementById("homeView").classList.add("hidden");
+  document.getElementById("studioView").classList.add("active");
+  document.getElementById("edgeBackBtn").classList.remove("visible");
+  document.getElementById("shTitle").textContent = t.title;
+  document.getElementById("briefTitle").textContent = `${t.category}: ${t.title}`;
+  document.getElementById("briefText").textContent = t.prompt_summary;
+  document.getElementById("briefTip").innerHTML = `<b>What to try:</b> ${t.tips}`;
+  document.getElementById("briefPopover").classList.remove("open");
+
+  const vBtn = document.getElementById("videoToggleBtn");
+  vBtn.style.display = (t.kind === "video" && t.options.some(o => o.url)) ? "inline-flex" : "none";
+  vBtn.textContent = "HTML Player";
+
+  state.activeChapterIdx = 0;
+  state.videoSpeed = 1;
+  state.videoMuted = false;
+
+  mountLayers();
+  setupSplitSelects();
+  renderSwitcher();
+  applyModes();
+  renderChapterRail();
+  loadDraftForTask(tid);
+  if (state.drawerOpen) renderRankForm();
+}
+
+function getLayerIframe(code) {
+  return document.querySelector(`#fsLayers .fs-layer[data-code="${code}"] iframe`);
+}
+
+function getScrollFraction(iframe) {
+  try {
+    const win = iframe?.contentWindow;
+    const doc = iframe?.contentDocument;
+    if (!win || !doc) return 0;
+    const maxY = Math.max(1, (doc.documentElement.scrollHeight || doc.body.scrollHeight) - win.innerHeight);
+    return Math.min(1, Math.max(0, win.scrollY / maxY));
+  } catch (e) { return 0; }
+}
+
+function setScrollFraction(iframe, frac) {
+  try {
+    const win = iframe?.contentWindow;
+    const doc = iframe?.contentDocument;
+    if (!win || !doc) return;
+    const maxY = Math.max(0, (doc.documentElement.scrollHeight || doc.body.scrollHeight) - win.innerHeight);
+    win.scrollTo({top: Math.round(maxY * frac), behavior: "instant"});
+  } catch (e) {}
+}
+
+function scrollIframeToChapter(iframe, chap, chapIdx) {
+  if (!iframe) return;
+  if (chapIdx === 0 && (chap.frac || 0) === 0) {
+    setScrollFraction(iframe, 0);
+    return;
+  }
+  try {
+    const win = iframe.contentWindow;
+    const doc = iframe.contentDocument;
+    if (win && doc && Array.isArray(chap.keywords) && chap.keywords.length) {
+      const kws = chap.keywords.map(k => k.toLowerCase());
+      const cands = Array.from(doc.querySelectorAll("section[id], article[id], h1, h2, h3, [data-chapter], .chapter"));
+      let bestEl = null, bestScore = 0;
+      for (const el of cands) {
+        const txt = ((el.id || "") + " " + (el.textContent || "").slice(0, 140)).toLowerCase();
+        const score = kws.reduce((acc, kw) => acc + (txt.includes(kw) ? 1 : 0), 0);
+        if (score > bestScore) {
+          const r = el.getBoundingClientRect();
+          if (chapIdx === 0 || (r.top + win.scrollY) > 120) {
+            bestScore = score;
+            bestEl = el;
+          }
+        }
+      }
+      if (bestEl) {
+        const top = Math.max(0, Math.round(bestEl.getBoundingClientRect().top + win.scrollY - 24));
+        win.scrollTo({top, behavior: "smooth"});
+        return;
+      }
+    }
+  } catch (e) {}
+  setScrollFraction(iframe, chap.frac ?? 0);
+}
+
+function jumpSemanticChapter(chapIdx) {
+  const t = getTask();
+  if (!t || !t.chapters || !t.chapters[chapIdx]) return;
+  state.activeChapterIdx = chapIdx;
+  const chap = t.chapters[chapIdx];
+  if (state.compareMode) {
+    scrollIframeToChapter(document.querySelector("#splitLeftBody iframe"), chap, chapIdx);
+    scrollIframeToChapter(document.querySelector("#splitRightBody iframe"), chap, chapIdx);
+  } else {
+    t.options.forEach(o => scrollIframeToChapter(getLayerIframe(o.code), chap, chapIdx));
+  }
+  updateChapterActiveUI();
+}
+
+function stepAllSlides(delta) {
+  const next = Math.min(state.slideTotal, Math.max(1, state.slideIdx + delta));
+  if (next === state.slideIdx) return;
+  const key = delta > 0 ? "ArrowRight" : "ArrowLeft";
+  state.slideIdx = next;
+  const sr = document.getElementById("slideReadout");
+  if (sr) sr.textContent = `Slide ${state.slideIdx} / ${state.slideTotal}`;
+  const iframes = state.compareMode
+    ? [document.querySelector("#splitLeftBody iframe"), document.querySelector("#splitRightBody iframe")]
+    : Array.from(document.querySelectorAll("#fsLayers iframe"));
+  iframes.forEach(fr => {
+    try {
+      const ev = new KeyboardEvent("keydown", {key, code: key, bubbles: true, cancelable: true});
+      fr?.contentWindow?.dispatchEvent(ev);
+      fr?.contentDocument?.dispatchEvent(ev);
+    } catch (e) {}
+  });
+  updateChapterActiveUI();
+}
+
+function jumpToSlide(targetSlide) {
+  const diff = targetSlide - state.slideIdx;
+  if (diff === 0) return;
+  const step = diff > 0 ? 1 : -1;
+  for (let i = 0; i < Math.abs(diff); i++) stepAllSlides(step);
+}
+
+/* ==================== GENERIC VIDEO MASTER CONTROLLER ==================== */
+function getActiveVideos() {
+  if (state.compareMode) {
+    return [
+      document.querySelector("#splitLeftBody video"),
+      document.querySelector("#splitRightBody video"),
+    ].filter(Boolean);
+  }
+  const v = document.querySelector(`#fsLayers .fs-layer[data-code="${state.activeCode}"] video`);
+  return v ? [v] : [];
+}
+
+function fmtTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) sec = 0;
+  const m = Math.floor(sec / 60);
+  const s = (sec % 60).toFixed(1).padStart(4, "0");
+  return `${m}:${s}`;
+}
+
+function applyVideoProps() {
+  const vids = getActiveVideos();
+  vids.forEach((v, idx) => {
+    v.playbackRate = state.videoSpeed || 1;
+    if (state.compareMode) {
+      v.muted = (splitAudioSide === "mute") || (idx === 0 && splitAudioSide !== "left") || (idx === 1 && splitAudioSide !== "right");
+    } else {
+      v.muted = Boolean(state.videoMuted);
+    }
+  });
+}
+
+function toggleVideoPlay() {
+  const vids = getActiveVideos();
+  if (!vids.length) return;
+  const primary = vids[0];
+  const isPlaying = !primary.paused && !primary.ended;
+  if (isPlaying) {
+    stopEveryVideo(null);
+  } else {
+    // If resting on the initial 1.2s poster frame (or ended), start cleanly from 0.0s
+    const startFromZero = primary.ended || primary.dataset.posterSeek === "1";
+    vids.forEach(v => {
+      v.dataset.userInteracted = "1";
+      v.dataset.posterSeek = "0";
+      if (startFromZero) { try { v.currentTime = 0; } catch (e) {} }
+    });
+    applyVideoProps();
+    if (state.compareMode && vids.length === 2) {
+      const t = primary.currentTime || 0;
+      try { vids[1].currentTime = t; } catch (e) {}
+      stopEveryVideo(null);
+      vids.forEach(v => v.play().catch(() => {}));
+    } else {
+      stopEveryVideo(primary);
+      primary.play().catch(() => {});
+    }
+  }
+  updateVideoMasterUI();
+}
+
+function seekActiveVideos(targetSec) {
+  const vids = getActiveVideos();
+  if (!vids.length) return;
+  const dur = vids[0].duration || 37.333;
+  const clamped = Math.max(0, Math.min(dur - 0.01, targetSec));
+  vids.forEach(v => {
+    v.dataset.userInteracted = "1";
+    v.dataset.posterSeek = "0";
+    try { v.currentTime = clamped; } catch (e) {}
+  });
+  updateVideoMasterUI();
+}
+
+function updateVideoMasterUI() {
+  const t = getTask();
+  if (!t || t.kind !== "video") return;
+  const vids = getActiveVideos();
+  const primary = vids[0];
+  if (!primary) return;
+  const cur = primary.currentTime || 0;
+  const dur = (Number.isFinite(primary.duration) && primary.duration > 0) ? primary.duration : 37.333;
+  const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+
+  const playBtn = document.getElementById("vidPlayBtn");
+  if (playBtn) playBtn.textContent = (!primary.paused && !primary.ended) ? "❚❚" : "▶";
+  const timeEl = document.getElementById("vidTime");
+  if (timeEl) timeEl.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+  const fill = document.getElementById("vidFill");
+  const thumb = document.getElementById("vidThumb");
+  if (fill) fill.style.width = `${pct}%`;
+  if (thumb) thumb.style.left = `${pct}%`;
+
+  // Highlight active scene chapter pill
+  if (t.chapters && t.chapters.length) {
+    let idx = 0;
+    for (let i = 0; i < t.chapters.length; i++) {
+      if (cur + 0.08 >= (t.chapters[i].t ?? 0)) idx = i;
+    }
+    if (idx !== state.activeChapterIdx) {
+      state.activeChapterIdx = idx;
+      updateChapterActiveUI();
+    }
+  }
+
+  // Gentle 80ms drift lock during synced Compare 2 playback
+  if (state.compareMode && vids.length === 2 && !vids[0].paused && !vids[1].paused) {
+    const drift = Math.abs((vids[0].currentTime || 0) - (vids[1].currentTime || 0));
+    if (drift > 0.08) {
+      try { vids[1].currentTime = vids[0].currentTime; } catch (e) {}
+    }
+  }
+}
+
+let vidRafId = null;
+function ensureVideoLoop() {
+  if (vidRafId) return;
+  const tick = () => {
+    const t = getTask();
+    if (t && t.kind === "video" && document.getElementById("studioView").classList.contains("active")) {
+      updateVideoMasterUI();
+    }
+    vidRafId = requestAnimationFrame(tick);
+  };
+  vidRafId = requestAnimationFrame(tick);
+}
+ensureVideoLoop();
+
+function updateChapterActiveUI() {
+  const t = getTask();
+  if (!t || !t.chapters) return;
+  document.querySelectorAll("#chapterRail .chap-pill[data-cidx]").forEach(el => {
+    const idx = Number(el.dataset.cidx);
+    let isAct = idx === state.activeChapterIdx;
+    if (t.kind === "slides") {
+      // Highlight the section containing state.slideIdx
+      let secIdx = 0;
+      for (let i = 0; i < t.chapters.length; i++) {
+        if (state.slideIdx >= t.chapters[i].slide) secIdx = i;
+      }
+      isAct = idx === secIdx;
+    }
+    el.classList.toggle("active", isAct);
+  });
+}
+
+function renderChapterRail() {
+  const t = getTask();
+  const sv = document.getElementById("studioView");
+  const rail = document.getElementById("chapterRail");
+  const chaps = (t && t.chapters) || [];
+
+  sv.classList.remove("has-rail", "has-video-rail");
+  if (!t || chaps.length === 0) {
+    rail.innerHTML = "";
+    return;
+  }
+
+  if (t.kind === "video") {
+    sv.classList.add("has-video-rail");
+    const totalDur = 37.333;
+    const ticks = chaps.map(c => `<span class="scrubber-tick" style="left:${Math.min(100, (c.t / totalDur) * 100)}%" title="${c.label}"></span>`).join("");
+    const audioControls = state.compareMode
+      ? `<div class="dock-pill-group">
+           <button class="dock-mini-btn ${splitAudioSide === 'left' ? 'active' : ''}" id="audLeft">🔊 Left</button>
+           <button class="dock-mini-btn ${splitAudioSide === 'right' ? 'active' : ''}" id="audRight">🔊 Right</button>
+           <button class="dock-mini-btn ${splitAudioSide === 'mute' ? 'active' : ''}" id="audMute">🔇</button>
+         </div>`
+      : `<button class="dock-mini-btn ${!state.videoMuted ? 'active' : ''}" id="audToggle" title="Toggle sound">${state.videoMuted ? '🔇 Muted' : '🔊 Sound'}</button>`;
+
+    rail.innerHTML = `
+      <div class="vid-master-row">
+        <button class="dock-mini-btn active" id="vidPlayBtn" title="Play / Pause (Space)" style="min-width:34px">▶</button>
+        <button class="dock-mini-btn" id="vidPrevF" title="Back 1 frame ([)">−1f</button>
+        <button class="dock-mini-btn" id="vidNextF" title="Forward 1 frame (])">+1f</button>
+        <span class="vid-time" id="vidTime">0:00.0 / 0:37.3</span>
+        <div class="scrubber-wrap" id="vidScrubber">
+          <div class="scrubber-track">
+            <div class="scrubber-fill" id="vidFill"></div>
+            ${ticks}
+            <div class="scrubber-thumb" id="vidThumb"></div>
+          </div>
+        </div>
+        <button class="dock-mini-btn" id="vidSpeedBtn" title="Playback speed">${state.videoSpeed || 1}×</button>
+        ${audioControls}
+      </div>
+      <div class="rail-row">
+        <span class="rail-label">Scenes</span>
+        ${chaps.map((c, i) => `<button class="chap-pill ${i === state.activeChapterIdx ? 'active' : ''}" data-cidx="${i}">${c.label}</button>`).join("")}
+      </div>
+    `;
+
+    document.getElementById("vidPlayBtn").onclick = toggleVideoPlay;
+    document.getElementById("vidPrevF").onclick = () => {
+      const v = getActiveVideos()[0];
+      if (v) { stopEveryVideo(null); seekActiveVideos((v.currentTime || 0) - 1 / 30); }
+    };
+    document.getElementById("vidNextF").onclick = () => {
+      const v = getActiveVideos()[0];
+      if (v) { stopEveryVideo(null); seekActiveVideos((v.currentTime || 0) + 1 / 30); }
+    };
+    document.getElementById("vidSpeedBtn").onclick = () => {
+      const speeds = [0.5, 1, 1.5];
+      state.videoSpeed = speeds[(speeds.indexOf(state.videoSpeed || 1) + 1) % speeds.length];
+      applyVideoProps();
+      document.getElementById("vidSpeedBtn").textContent = `${state.videoSpeed}×`;
+    };
+    if (state.compareMode) {
+      document.getElementById("audLeft").onclick = () => { splitAudioSide = "left"; applyVideoProps(); renderChapterRail(); };
+      document.getElementById("audRight").onclick = () => { splitAudioSide = "right"; applyVideoProps(); renderChapterRail(); };
+      document.getElementById("audMute").onclick = () => { splitAudioSide = "mute"; applyVideoProps(); renderChapterRail(); };
+    } else {
+      document.getElementById("audToggle").onclick = () => { state.videoMuted = !state.videoMuted; applyVideoProps(); renderChapterRail(); };
+    }
+
+    const scrub = document.getElementById("vidScrubber");
+    const scrubFromEvent = (e) => {
+      const rect = scrub.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const v = getActiveVideos()[0];
+      const dur = (v && Number.isFinite(v.duration) && v.duration > 0) ? v.duration : totalDur;
+      seekActiveVideos(frac * dur);
+    };
+    let dragging = false;
+    scrub.addEventListener("pointerdown", (e) => { dragging = true; scrub.setPointerCapture(e.pointerId); scrubFromEvent(e); });
+    scrub.addEventListener("pointermove", (e) => { if (dragging) scrubFromEvent(e); });
+    scrub.addEventListener("pointerup", () => { dragging = false; });
+
+    rail.querySelectorAll(".chap-pill[data-cidx]").forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.cidx);
+        state.activeChapterIdx = idx;
+        const primary = getActiveVideos()[0];
+        const isPlaying = primary && !primary.paused && !primary.ended;
+        // When playing, jump to exact scene start; when paused, land right inside the settled scene frame
+        const target = isPlaying ? (chaps[idx].t ?? 0) : (chaps[idx].seek ?? chaps[idx].t ?? 0);
+        seekActiveVideos(target);
+        updateChapterActiveUI();
+      };
+    });
+    updateVideoMasterUI();
+    return;
+  }
+
+  sv.classList.add("has-rail");
+  if (t.kind === "slides") {
+    rail.innerHTML = `
+      <div class="rail-row">
+        <div class="dock-pill-group">
+          <button class="dock-mini-btn" id="slidePrevBtn" title="Previous slide (←)">◀</button>
+          <span class="slide-readout" id="slideReadout">Slide ${state.slideIdx} / ${state.slideTotal}</span>
+          <button class="dock-mini-btn" id="slideNextBtn" title="Next slide (→)">▶</button>
+        </div>
+        <span class="rail-label">Sections</span>
+        ${chaps.map((c, i) => `<button class="chap-pill" data-cidx="${i}">${c.label}</button>`).join("")}
+      </div>
+    `;
+    document.getElementById("slidePrevBtn").onclick = () => stepAllSlides(-1);
+    document.getElementById("slideNextBtn").onclick = () => stepAllSlides(1);
+    rail.querySelectorAll(".chap-pill[data-cidx]").forEach(btn => {
+      btn.onclick = () => jumpToSlide(chaps[Number(btn.dataset.cidx)].slide);
+    });
+    updateChapterActiveUI();
+    return;
+  }
+
+  // Scrollable websites & scrollytelling essays
+  rail.innerHTML = `
+    <div class="rail-row">
+      <button class="dock-mini-btn ${state.syncScroll ? 'active' : ''}" id="syncScrollBtn" style="border:1px solid var(--line-strong)" title="Keep scroll depth synced when flipping A–D">Sync scroll</button>
+      <span class="rail-label">Chapters</span>
+      ${chaps.map((c, i) => `<button class="chap-pill ${i === state.activeChapterIdx ? 'active' : ''}" data-cidx="${i}">${c.label}</button>`).join("")}
+    </div>
+  `;
+  document.getElementById("syncScrollBtn").onclick = () => {
+    state.syncScroll = !state.syncScroll;
+    renderChapterRail();
+    showToast(state.syncScroll ? "Scroll sync ON" : "Scroll sync OFF");
+  };
+  rail.querySelectorAll(".chap-pill[data-cidx]").forEach(btn => {
+    btn.onclick = () => jumpSemanticChapter(Number(btn.dataset.cidx));
+  });
+}
+
+function mountLayers() {
+  stopEveryVideo(null);
+  clearSplitBodies();
+  const t = getTask();
+  document.getElementById("fsLayers").innerHTML = t.options.map(opt => `
+    <div class="fs-layer ${opt.code === state.activeCode ? 'active' : ''}" data-code="${opt.code}">
+      ${buildFrameHtml(t, opt)}
+    </div>
+  `).join("");
+  bindVideoExclusivity();
+  document.querySelectorAll("#fsLayers iframe").forEach(bindIframeKeyBridge);
+}
+
+function renderSwitcher() {
+  const t = getTask();
+  const seenMap = state.seen[t.task_id] || {};
+  const done = Boolean(state.votes[t.task_id]?.submitted);
+  document.getElementById("openRankBtn").textContent = done ? "Edit Ranking" : "Rank A–D";
+
+  document.getElementById("optSwitcher").innerHTML = t.options.map((o, i) => `
+    <button class="opt-btn ${o.code === state.activeCode ? 'active' : ''} ${seenMap[o.code] ? 'seen' : ''}" data-code="${o.code}">
+      <span class="opt-dot"></span>
+      <span>Option ${o.code}</span>
+      <span class="opt-kbd">${i + 1}</span>
+    </button>
+  `).join("");
+
+  document.getElementById("zenOpts").innerHTML = t.options.map(o => `
+    <button class="${o.code === state.activeCode ? 'active' : ''}" data-code="${o.code}">${o.code}</button>
+  `).join("");
+
+  document.querySelectorAll("#optSwitcher button, #zenOpts button").forEach(b => {
+    b.onclick = () => switchOption(b.dataset.code);
+  });
+}
+
+function switchOption(code) {
+  const prevCode = state.activeCode;
+  const t = getTask();
+  const isScrollable = t && (t.task_id === "p01_landing_page" || t.task_id === "p03_scrollytelling");
+  const prevFrac = (isScrollable && state.syncScroll && !state.compareMode) ? getScrollFraction(getLayerIframe(prevCode)) : null;
+
+  // Capture video time & playing state before switching so you can compare exact timestamps cleanly with zero audio overlap!
+  let prevVidTime = null;
+  let wasPlaying = false;
+  if (t && t.kind === "video" && !state.compareMode) {
+    const prevVid = document.querySelector(`#fsLayers .fs-layer[data-code="${prevCode}"] video`);
+    if (prevVid) {
+      prevVidTime = prevVid.currentTime || 0;
+      wasPlaying = !prevVid.paused && !prevVid.ended;
+    }
+    stopEveryVideo(null);
+  }
+
+  state.activeCode = code;
+  state.seen[state.taskId] = state.seen[state.taskId] || {};
+  state.seen[state.taskId][code] = true;
+  if (state.compareMode) {
+    state.compareMode = false;
+    applyModes();
+  }
+  document.querySelectorAll("#fsLayers .fs-layer").forEach(el => {
+    el.classList.toggle("active", el.dataset.code === code);
+  });
+  if (t && t.kind === "video") {
+    const nextVid = document.querySelector(`#fsLayers .fs-layer[data-code="${code}"] video`);
+    if (nextVid) {
+      const seekAndPlay = () => {
+        if (prevVidTime !== null && Number.isFinite(nextVid.duration) && prevVidTime < nextVid.duration) {
+          try { nextVid.currentTime = prevVidTime; } catch (e) {}
+        }
+        if (wasPlaying) {
+          stopEveryVideo(nextVid);
+          nextVid.play().catch(() => {});
+        }
+      };
+      if (nextVid.readyState >= 1) seekAndPlay();
+      else nextVid.addEventListener("loadedmetadata", seekAndPlay, {once: true});
+    }
+  }
+  if (prevFrac !== null) {
+    requestAnimationFrame(() => setScrollFraction(getLayerIframe(code), prevFrac));
+  }
+  renderSwitcher();
+}
+
+function applyModes() {
+  const t = getTask();
+  document.getElementById("studioView").classList.toggle("drawer-open", state.drawerOpen);
+  document.getElementById("studioView").classList.toggle("zen-mode", state.zen);
+  document.getElementById("studioHeader").classList.toggle("hidden", state.zen);
+  document.getElementById("zenPill").classList.toggle("show", state.zen);
+  document.getElementById("fsLayers").style.display = state.compareMode ? "none" : "block";
+  document.getElementById("splitWrap").classList.toggle("active", state.compareMode);
+  const cBtn = document.getElementById("compareBtn");
+  cBtn.classList.toggle("btn-dark", state.compareMode);
+  cBtn.textContent = state.compareMode ? "Full-Screen" : "Compare 2";
+  if (state.compareMode) {
+    stopEveryVideo(null);
+    renderSplit();
+  } else {
+    clearSplitBodies();
+  }
+  if (t) renderChapterRail();
+}
+
+function setupSplitSelects() {
+  const t = getTask();
+  const opts = t.options.map(o => `<option value="${o.code}">Option ${o.code}</option>`).join("");
+  const l = document.getElementById("splitLeftSel");
+  const r = document.getElementById("splitRightSel");
+  l.innerHTML = opts; r.innerHTML = opts;
+  r.selectedIndex = Math.min(1, t.options.length - 1);
+}
+
+let splitAudioSide = "left";
+
+function bindSplitScrollSync() {
+  const lf = document.querySelector("#splitLeftBody iframe");
+  const rf = document.querySelector("#splitRightBody iframe");
+  if (!lf || !rf) return;
+  let lock = false;
+  const wire = (src, dst) => {
+    const attach = () => {
+      try {
+        src.contentWindow.addEventListener("scroll", () => {
+          if (lock || !state.syncScroll) return;
+          lock = true;
+          setScrollFraction(dst, getScrollFraction(src));
+          requestAnimationFrame(() => { lock = false; });
+        }, {passive: true});
+      } catch (e) {}
+    };
+    src.addEventListener("load", attach);
+    attach();
+  };
+  wire(lf, rf);
+  wire(rf, lf);
+}
+
+function renderSplit() {
+  stopEveryVideo(null);
+  clearSplitBodies();
+  const t = getTask();
+  if (!t) return;
+  const lc = t.options.find(o => o.code === document.getElementById("splitLeftSel").value) || t.options[0];
+  const rc = t.options.find(o => o.code === document.getElementById("splitRightSel").value) || t.options[1];
+  document.getElementById("splitLeftBody").innerHTML = buildFrameHtml(t, lc, {inSplit: true, muted: splitAudioSide !== "left"});
+  document.getElementById("splitRightBody").innerHTML = buildFrameHtml(t, rc, {inSplit: true, muted: splitAudioSide !== "right"});
+  const ln = document.getElementById("splitLeftNew");
+  const rn = document.getElementById("splitRightNew");
+  ln.href = lc.url || lc.video_url;
+  rn.href = rc.url || rc.video_url;
+  if (t.kind === "video") {
+    bindVideoBoxUI("#splitWrap");
+    applyVideoProps();
+  } else {
+    document.querySelectorAll("#splitWrap iframe").forEach(bindIframeKeyBridge);
+    if (t.chapters && t.chapters.length && t.kind === "web") bindSplitScrollSync();
+  }
+}
+
+/* ==================== PERSISTENT LEFT RANKING SIDEBAR ==================== */
+let draftRank = [];
+let draftCrafts = {};
+let draftNote = "";
+let draftErr = "";
+let submitting = false;
+
+function loadDraftForTask(tid) {
+  const d = state.drafts[tid];
+  const v = state.votes[tid];
+  if (d) {
+    draftRank = Array.isArray(d.ranking) ? [...d.ranking] : [];
+    draftCrafts = d.crafts ? {...d.crafts} : {};
+    draftNote = d.note || "";
+  } else if (v) {
+    draftRank = Array.isArray(v.ranking) ? [...v.ranking] : [];
+    draftCrafts = v.crafts ? {...v.crafts} : {};
+    draftNote = v.note || "";
+  } else {
+    draftRank = [];
+    draftCrafts = {};
+    draftNote = "";
+  }
+  draftErr = "";
+  submitting = false;
+}
+
+function persistDraft() {
+  if (!state.taskId) return;
+  state.drafts[state.taskId] = {ranking: [...draftRank], crafts: {...draftCrafts}, note: draftNote};
+  saveLocal();
+}
+
+function openRankSheet() {
+  state.drawerOpen = !state.drawerOpen;
+  applyModes();
+  if (state.drawerOpen) {
+    loadDraftForTask(state.taskId);
+    renderRankForm();
+  }
+}
+
+let editingIdentity = false;
+
+function renderRankForm() {
+  const t = getTask();
+  const seenCount = Object.keys(state.seen[t.task_id] || {}).length;
+  document.getElementById("rankModalTitle").textContent = `Rank ${t.title}`;
+
+  const seenWarn = seenCount < 4
+    ? `<div style="background:#FFF8EB;border:1px solid #FDE68A;color:#92400E;padding:9px 12px;border-radius:11px;font-size:12px;line-height:1.4">
+         You've viewed <b>${seenCount} of 4</b> options so far — switch options anytime, this panel stays open.
+       </div>`
+    : "";
+
+  const errHtml = draftErr ? `<div class="err-banner">${draftErr}</div>` : "";
+  const hasSavedName = (state.profile.name || "").trim().length > 0;
+  const roleHtml = ROLES.map(r =>
+    `<button class="mini-chip ${state.profile.role === r ? 'active' : ''}" data-role="${r}">${r}</button>`
+  ).join("");
+
+  const identityHtml = (hasSavedName && !editingIdentity)
+    ? `<div class="identity-compact">
+         <span>Reviewing as <b>${state.profile.name.replace(/</g, '&lt;')}</b>${state.profile.role ? ` · ${state.profile.role}` : ''}</span>
+         <button type="button" class="btn btn-ghost" id="editIdBtn" style="padding:3px 9px;font-size:12px">Edit</button>
+       </div>`
+    : `<div class="identity-box">
+         <div class="sec-label" style="margin:0">
+           <span>Your name or X handle <span style="color:var(--brand)">*</span></span>
+           ${hasSavedName ? '<button type="button" class="btn btn-ghost" id="doneIdBtn" style="padding:2px 8px;font-size:11.5px">Done</button>' : ''}
+         </div>
+         <input class="text-input" id="raterNameInput" type="text" maxlength="80" placeholder="@handle or your name" value="${(state.profile.name || '').replace(/"/g, '&quot;')}" />
+         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+           <span style="font-size:12px;color:var(--muted)">Background:</span>
+           <div class="role-pills">${roleHtml}</div>
+         </div>
+       </div>`;
+
+  const unranked = t.options.map(o => o.code).filter(c => !draftRank.includes(c));
+  const poolHtml = unranked.length
+    ? `<div class="unranked-pool">
+        ${unranked.map(c => `<button type="button" class="pool-chip" draggable="true" data-pool-code="${c}">+ Option ${c}</button>`).join("")}
+      </div>`
+    : "";
+
+  const rankedRowsHtml = draftRank.map((code, idx) => `
+    <div class="sort-slot ${idx === 0 ? 'is-first' : ''}" draggable="true" data-rank-idx="${idx}" data-rank-code="${code}">
+      <span class="sort-grip" title="Drag to reorder">⋮⋮</span>
+      <span class="sort-badge">${idx + 1}</span>
+      <button type="button" class="sort-opt-btn" data-preview-code="${code}" title="View Option ${code}">
+        Option ${code}${idx === 0 ? '<small>Best</small>' : ''}
+      </button>
+      <div class="sort-actions">
+        <button type="button" class="sort-nudge" data-move="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Move up">↑</button>
+        <button type="button" class="sort-nudge" data-move="${idx}" data-dir="1" ${idx === draftRank.length - 1 ? 'disabled' : ''} title="Move down">↓</button>
+        <button type="button" class="sort-nudge" data-unrank="${code}" title="Remove">×</button>
+      </div>
+    </div>
+  `).join("");
+
+  const emptyDropHtml = draftRank.length < 4
+    ? `<div class="sort-slot empty-drop" id="rankDropEnd">
+         ${draftRank.length === 0 ? 'Tap or drag options above to build your #1 → #4 order' : `Drop or tap ${4 - draftRank.length} more option${4 - draftRank.length === 1 ? '' : 's'} here`}
+       </div>`
+    : "";
+
+  const craftHtml = getCraftsForTask(t).map(c => {
+    const cur = draftCrafts[c.id] || "";
+    const btns = ["A","B","C","D","Tie"].map(x =>
+      `<button class="mini-chip ${cur === x ? 'active' : ''}" data-craft="${c.id}" data-val="${x}">${x}</button>`
+    ).join("");
+    return `<div class="craft-row"><span class="craft-name">${c.label}</span><div class="craft-picks">${btns}</div></div>`;
+  }).join("");
+
+  document.getElementById("rankModalBody").innerHTML = `
+    ${errHtml}
+    ${seenWarn}
+    ${identityHtml}
+
+    <div>
+      <div class="sec-label">
+        <span>1. Drag or tap to rank 1st → 4th</span>
+        <button class="btn btn-ghost" id="clearRankBtn" style="padding:2px 8px;font-size:12px">Clear</button>
+      </div>
+      <p class="sec-hint">Drag rows up/down anytime to reorder. Click an option name to jump to it.</p>
+      ${poolHtml}
+      <div class="sort-list" id="sortList">${rankedRowsHtml}${emptyDropHtml}</div>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>2. Craft winners <span style="font-weight:400;color:var(--muted)">(optional)</span></span></div>
+      <div class="craft-rows">${craftHtml}</div>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>3. Short note <span style="font-weight:400;color:var(--muted)">(optional)</span></span></div>
+      <textarea class="note-input" id="noteInput" maxlength="800" placeholder="What stood out or broke?">${draftNote}</textarea>
+    </div>
+  `;
+
+  const hasName = (state.profile.name || "").trim().length > 0;
+  const ready = draftRank.length === 4 && hasName && !submitting;
+  let statusText = "Ready to send";
+  if (!hasName) statusText = "Enter your name or @handle";
+  else if (draftRank.length < 4) statusText = `Rank ${4 - draftRank.length} more option${4 - draftRank.length === 1 ? '' : 's'}`;
+
+  document.getElementById("rankModalFoot").innerHTML = `
+    <span style="font-size:12.5px;color:var(--muted)">${statusText}</span>
+    <button class="btn btn-brand" id="submitRankBtn" ${ready ? '' : 'disabled'}>${submitting ? 'Sending…' : 'Send my picks'}</button>
+  `;
+
+  const editIdBtn = document.getElementById("editIdBtn");
+  if (editIdBtn) editIdBtn.onclick = () => { editingIdentity = true; renderRankForm(); };
+  const doneIdBtn = document.getElementById("doneIdBtn");
+  if (doneIdBtn) doneIdBtn.onclick = () => { editingIdentity = false; renderRankForm(); };
+  const nameEl = document.getElementById("raterNameInput");
+  if (nameEl) {
+    nameEl.oninput = (e) => {
+      state.profile.name = e.target.value;
+      saveLocal();
+      const ok = draftRank.length === 4 && state.profile.name.trim().length > 0 && !submitting;
+      const btn = document.getElementById("submitRankBtn");
+      btn.disabled = !ok;
+    };
+  }
+
+  document.querySelectorAll("[data-role]").forEach(btn => {
+    btn.onclick = () => {
+      state.profile.role = state.profile.role === btn.dataset.role ? "" : btn.dataset.role;
+      saveLocal();
+      renderRankForm();
+    };
+  });
+
+  // Tap unranked chip to append; drag unranked chip OR ranked row to insert/reorder anywhere!
+  let draggedCode = null;
+  document.querySelectorAll(".pool-chip").forEach(chip => {
+    chip.onclick = () => {
+      const code = chip.dataset.poolCode;
+      if (!draftRank.includes(code)) {
+        draftRank.push(code);
+        persistDraft();
+        renderRankForm();
+      }
+    };
+    chip.addEventListener("dragstart", (e) => {
+      draggedCode = chip.dataset.poolCode;
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", draggedCode);
+    });
+  });
+
+  document.querySelectorAll(".sort-slot[data-rank-code]").forEach(row => {
+    row.addEventListener("dragstart", (e) => {
+      draggedCode = row.dataset.rankCode;
+      row.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", draggedCode);
+    });
+    row.addEventListener("dragend", () => {
+      row.classList.remove("dragging");
+      document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
+      draggedCode = null;
+    });
+    row.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      row.classList.add("drag-over");
+    });
+    row.addEventListener("dragleave", () => row.classList.remove("drag-over"));
+    row.addEventListener("drop", (e) => {
+      e.preventDefault();
+      row.classList.remove("drag-over");
+      const code = draggedCode || e.dataTransfer.getData("text/plain");
+      const targetIdx = Number(row.dataset.rankIdx);
+      if (!code || Number.isNaN(targetIdx)) return;
+      const fromIdx = draftRank.indexOf(code);
+      if (fromIdx >= 0) {
+        draftRank.splice(fromIdx, 1);
+        draftRank.splice(targetIdx, 0, code);
+      } else {
+        draftRank.splice(targetIdx, 0, code);
+      }
+      persistDraft();
+      renderRankForm();
+    });
+  });
+
+  const dropEnd = document.getElementById("rankDropEnd");
+  if (dropEnd) {
+    dropEnd.addEventListener("dragover", (e) => { e.preventDefault(); dropEnd.classList.add("drag-over"); });
+    dropEnd.addEventListener("dragleave", () => dropEnd.classList.remove("drag-over"));
+    dropEnd.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropEnd.classList.remove("drag-over");
+      const code = draggedCode || e.dataTransfer.getData("text/plain");
+      if (!code) return;
+      const fromIdx = draftRank.indexOf(code);
+      if (fromIdx >= 0) draftRank.splice(fromIdx, 1);
+      draftRank.push(code);
+      persistDraft();
+      renderRankForm();
+    });
+  }
+
+  document.querySelectorAll("[data-preview-code]").forEach(btn => {
+    btn.onclick = () => switchOption(btn.dataset.previewCode);
+  });
+  document.querySelectorAll("[data-move]").forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.move);
+      const dir = Number(btn.dataset.dir);
+      const next = idx + dir;
+      if (next < 0 || next >= draftRank.length) return;
+      [draftRank[idx], draftRank[next]] = [draftRank[next], draftRank[idx]];
+      persistDraft();
+      renderRankForm();
+    };
+  });
+  document.querySelectorAll("[data-unrank]").forEach(btn => {
+    btn.onclick = () => {
+      draftRank = draftRank.filter(c => c !== btn.dataset.unrank);
+      persistDraft();
+      renderRankForm();
+    };
+  });
+
+  document.getElementById("clearRankBtn").onclick = () => { draftRank = []; persistDraft(); renderRankForm(); };
+
+  document.querySelectorAll(".mini-chip[data-craft]").forEach(ch => {
+    ch.onclick = () => {
+      const cr = ch.dataset.craft, val = ch.dataset.val;
+      draftCrafts[cr] = draftCrafts[cr] === val ? "" : val;
+      persistDraft();
+      renderRankForm();
+    };
+  });
+
+  document.getElementById("noteInput").oninput = (e) => { draftNote = e.target.value; persistDraft(); };
+
+  document.getElementById("submitRankBtn").onclick = async () => {
+    if (draftRank.length !== 4 || !state.profile.name.trim() || submitting) return;
+    submitting = true;
+    draftErr = "";
+    renderRankForm();
+    try {
+      await submitVoteToServer({
+        taskId: t.task_id,
+        ranking: draftRank,
+        crafts: draftCrafts,
+        note: draftNote,
+      });
+      state.votes[t.task_id] = {
+        task_id: t.task_id,
+        ranking: [...draftRank],
+        crafts: {...draftCrafts},
+        note: draftNote.trim(),
+        submitted: true,
+        ts: new Date().toISOString(),
+      };
+      saveLocal();
+      renderSwitcher();
+      renderHome();
+      submitting = false;
+      renderSavedConfirmation();
+      showToast("Ranking submitted");
+    } catch (err) {
+      submitting = false;
+      draftErr = `Could not save right now: ${err.message}. Please try again.`;
+      renderRankForm();
+    }
+  };
+}
+
+function renderSavedConfirmation() {
+  const t = getTask();
+  const v = state.votes[t.task_id];
+  const doneCount = TASKS.filter(x => state.votes[x.task_id]?.submitted).length;
+  const nextTask = TASKS.find(x => x.task_id !== t.task_id && !state.votes[x.task_id]?.submitted);
+
+  const allDone = doneCount === TASKS.length;
+  document.getElementById("rankModalTitle").textContent = allDone ? "All 5 done!" : "Saved — thank you!";
+  document.getElementById("rankModalBody").innerHTML = `
+    <div class="saved-card">
+      <div class="saved-check">${allDone ? '🎉' : '✓'}</div>
+      <div style="font-size:19px;font-weight:800;letter-spacing:-0.02em">
+        ${allDone ? `Huge thank you, ${state.profile.name}!` : `Thanks, ${state.profile.name} — saved for ${t.title}`}
+      </div>
+      <div class="saved-order">
+        ${v.ranking.map((c, i) => `<span class="order-pill ${i === 0 ? 'first' : ''}">#${i + 1} Option ${c}</span>`).join("")}
+      </div>
+      <div style="background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);max-width:440px;line-height:1.55">
+        ${allDone
+          ? `You just rated all 5 tasks with real human eyes instead of letting AI grade its own homework. I'll share the full reveal and breakdown on X once voting closes. — <b>Yuting</b>`
+          : `Really appreciate you lending your eyes (${doneCount} of ${TASKS.length} tasks done). Which method built A–D stays hidden while voting is open — I'll post the full reveal on X soon. — <b>Yuting</b>`}
+      </div>
+    </div>
+  `;
+  document.getElementById("rankModalFoot").innerHTML = `
+    <button class="btn" id="editSavedBtn">Edit ranking</button>
+    ${nextTask
+      ? `<button class="btn btn-brand" id="goNextTaskBtn">Next: ${nextTask.title} →</button>`
+      : `<button class="btn btn-brand" id="goHomeDoneBtn">Back to tasks (${doneCount}/${TASKS.length} done)</button>`}
+  `;
+
+  document.getElementById("editSavedBtn").onclick = renderRankForm;
+  if (nextTask) {
+    document.getElementById("goNextTaskBtn").onclick = () => {
+      openTask(nextTask.task_id);
+    };
+  } else {
+    document.getElementById("goHomeDoneBtn").onclick = () => {
+      state.drawerOpen = false;
+      goHome(false);
+    };
+  }
+}
+
+/* ==================== MY PICKS / PROFILE MODAL ==================== */
+function openPicksModal() {
+  const roleHtml = ROLES.map(r =>
+    `<button class="mini-chip ${state.profile.role === r ? 'active' : ''}" data-prole="${r}">${r}</button>`
+  ).join("");
+
+  const listHtml = TASKS.map(t => {
+    const v = state.votes[t.task_id];
+    const done = Boolean(v && v.submitted);
+    return `<div class="craft-row" style="padding:12px 14px">
+      <div>
+        <div style="font-size:13.5px;font-weight:700">${t.title}</div>
+        <div style="font-size:12px;color:var(--muted)">${done ? `Submitted: ${v.ranking.map((c,i)=>`#${i+1} ${c}`).join(" · ")}` : "Not submitted yet"}</div>
+      </div>
+      <button class="btn" style="padding:5px 12px;font-size:12px" data-jump="${t.task_id}">${done ? "Edit" : "Open"}</button>
+    </div>`;
+  }).join("");
+
+  document.getElementById("picksBody").innerHTML = `
+    <div class="identity-box">
+      <div class="sec-label" style="margin:0"><span>Your name or X handle</span></div>
+      <input class="text-input" id="profileNameInput" type="text" maxlength="80" placeholder="@handle or your name" value="${(state.profile.name || '').replace(/"/g, '&quot;')}" />
+      <div class="role-pills">${roleHtml}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">${listHtml}</div>
+  `;
+
+  document.getElementById("profileNameInput").oninput = (e) => {
+    state.profile.name = e.target.value;
+    saveLocal();
+    renderHome();
+  };
+  document.querySelectorAll("[data-prole]").forEach(btn => {
+    btn.onclick = () => {
+      state.profile.role = state.profile.role === btn.dataset.prole ? "" : btn.dataset.prole;
+      saveLocal();
+      openPicksModal();
+    };
+  });
+  document.querySelectorAll("[data-jump]").forEach(btn => {
+    btn.onclick = () => {
+      document.getElementById("picksModal").classList.remove("open");
+      openTask(btn.dataset.jump);
+    };
+  });
+
+  document.getElementById("picksModal").classList.add("open");
+}
+
+/* ==================== WIRING ==================== */
+function goHome(fromPopstate = false) {
+  stopEveryVideo(null);
+  clearSplitBodies();
+  state.drawerOpen = false;
+  document.getElementById("studioView").classList.remove("active", "drawer-open");
+  document.getElementById("homeView").classList.remove("hidden");
+  document.getElementById("briefPopover").classList.remove("open");
+  document.getElementById("edgeBackBtn").classList.remove("visible");
+  state.taskId = null;
+  if (!fromPopstate && location.hash.startsWith("#task=")) {
+    history.pushState({}, "", location.pathname + location.search);
+  }
+  renderHome();
+}
+
+document.getElementById("backHomeBtn").onclick = () => goHome(false);
+document.getElementById("edgeBackBtn").onclick = () => goHome(false);
+
+// Left-edge hover reveal for Back button (works cleanly even over iframes via left sensor + mousemove)
+(function initLeftEdgeBack() {
+  const zone = document.getElementById("leftHoverZone");
+  const btn = document.getElementById("edgeBackBtn");
+  let hideTimer = null;
+  function show() {
+    clearTimeout(hideTimer);
+    btn.classList.add("visible");
+  }
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => btn.classList.remove("visible"), 450);
+  }
+  zone.addEventListener("mouseenter", show);
+  zone.addEventListener("mouseleave", scheduleHide);
+  btn.addEventListener("mouseenter", show);
+  btn.addEventListener("mouseleave", scheduleHide);
+  window.addEventListener("mousemove", (e) => {
+    if (!document.getElementById("studioView").classList.contains("active")) return;
+    if (e.clientX <= 36) show();
+  });
+})();
+
+window.addEventListener("popstate", () => {
+  const m = location.hash.match(/^#task=([a-z0-9_]+)$/);
+  if (m && getTask(m[1])) openTask(m[1], false);
+  else if (document.getElementById("studioView").classList.contains("active")) goHome(true);
+});
+document.getElementById("briefBtn").onclick = () => document.getElementById("briefPopover").classList.toggle("open");
+document.getElementById("closeBriefBtn").onclick = () => document.getElementById("briefPopover").classList.remove("open");
+document.getElementById("compareBtn").onclick = () => { state.compareMode = !state.compareMode; applyModes(); };
+document.getElementById("hideBarBtn").onclick = () => { state.zen = true; applyModes(); };
+document.getElementById("showBarBtn").onclick = () => { state.zen = false; applyModes(); };
+document.getElementById("videoToggleBtn").onclick = () => {
+  state.videoHtml = !state.videoHtml;
+  document.getElementById("videoToggleBtn").textContent = state.videoHtml ? "MP4 Video" : "HTML Player";
+  mountLayers();
+  if (state.compareMode) renderSplit();
+};
+document.getElementById("splitLeftSel").onchange = renderSplit;
+document.getElementById("splitRightSel").onchange = renderSplit;
+document.getElementById("openRankBtn").onclick = openRankSheet;
+document.getElementById("closeRankBtn").onclick = () => { state.drawerOpen = false; applyModes(); };
+document.getElementById("myPicksBtn").onclick = openPicksModal;
+document.getElementById("homeNameInput").oninput = (e) => {
+  state.profile.name = e.target.value;
+  saveLocal();
+};
+document.getElementById("closePicksBtn").onclick = () => document.getElementById("picksModal").classList.remove("open");
+document.getElementById("donePicksBtn").onclick = () => document.getElementById("picksModal").classList.remove("open");
+document.getElementById("picksModal").onclick = (e) => { if (e.target.id === "picksModal") e.currentTarget.classList.remove("open"); };
+
+function handleStudioKey(e) {
+  if (!document.getElementById("studioView").classList.contains("active")) return;
+  const tag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toUpperCase() : "";
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+  const t = getTask();
+  const map = {"1": "A", "2": "B", "3": "C", "4": "D"};
+  if (map[e.key]) switchOption(map[e.key]);
+  else if (e.key === " " && t?.kind === "video") { e.preventDefault(); toggleVideoPlay(); }
+  else if (e.key === "[" && t?.kind === "video") { const v = getActiveVideos()[0]; if (v) { stopEveryVideo(null); seekActiveVideos((v.currentTime || 0) - 1/30); } }
+  else if (e.key === "]" && t?.kind === "video") { const v = getActiveVideos()[0]; if (v) { stopEveryVideo(null); seekActiveVideos((v.currentTime || 0) + 1/30); } }
+  else if (e.key === "ArrowRight" && t?.kind === "slides") stepAllSlides(1);
+  else if (e.key === "ArrowLeft" && t?.kind === "slides") stepAllSlides(-1);
+  else if (e.key === "ArrowRight" && t?.kind === "video") { const v = getActiveVideos()[0]; if (v) seekActiveVideos((v.currentTime || 0) + 2); }
+  else if (e.key === "ArrowLeft" && t?.kind === "video") { const v = getActiveVideos()[0]; if (v) seekActiveVideos((v.currentTime || 0) - 2); }
+  else if (e.key.toLowerCase() === "h") { state.zen = !state.zen; applyModes(); }
+  else if (e.key === "Escape") {
+    document.getElementById("briefPopover").classList.remove("open");
+    if (state.drawerOpen) { state.drawerOpen = false; applyModes(); }
+  }
+}
+
+window.addEventListener("keydown", handleStudioKey);
+
+renderHome();
+(function checkInitialHash() {
+  const m = location.hash.match(/^#task=([a-z0-9_]+)$/);
+  if (m && getTask(m[1])) openTask(m[1], false);
+})();
+</script>
+</body>
+</html>

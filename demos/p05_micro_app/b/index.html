@@ -1,0 +1,3663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadence · Focus soundscape studio</title>
+<meta name="description" content="Cadence is a focus soundscape studio. Pick a mode, mix four layers synthesized live in your browser, and work through one timed session.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#16120E">
+<link rel="icon" href="data:,">
+<style>
+/* ===== styles.css ===== */
+/* ==========================================================================
+   Cadence — styles.css  (Visual Design worker)
+   "Evening study, editorial calm." A warm dark room that re-tints per mode.
+   One accent at a time. Serif display + quiet sans + tabular numerals.
+   Motion (transitions, keyframes, @property colour registration) lives in
+   motion.css; this file owns layout, type, colour, state styling.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------------------------------------------------- */
+:root {
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --fs-display: clamp(2.75rem, 1.6rem + 3.6vw, 4.75rem);
+  --fs-headline: clamp(2rem, 1.4rem + 1.8vw, 3rem);
+  --fs-lede: 1.125rem;
+  --fs-body: 1.0625rem;
+  --fs-small: .875rem;
+  --fs-eyebrow: .75rem;
+  --fs-timer: clamp(4rem, 2.6rem + 6vw, 7.5rem);
+
+  --ink: #F3ECE1;
+  --ink-2: #C2B8A9;
+  --ink-3: #9A8F81;
+  --line: rgba(243, 236, 225, .14);
+  --line-strong: rgba(243, 236, 225, .30);
+  --surface: rgba(243, 236, 225, .05);
+  --surface-2: rgba(243, 236, 225, .09);
+
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 80px;
+  --s-10: 96px;
+  --s-11: 128px;
+  --s-12: 160px;
+
+  --gutter: 40px;
+  --chrome-h: 72px;
+  --stage-max: 1200px;
+  --timer-size: clamp(236px, 35dvh, 340px);
+  --breath: .5;
+}
+
+/* Mode tokens — writing is the default on body. */
+body,
+body[data-mode="writing"] {
+  --bg: #16120E;
+  --bg-2: #211A13;
+  --accent: #E3A869;
+  --accent-2: #B4693F;
+  --on-accent: #1A130B;
+}
+body[data-mode="coding"] {
+  --bg: #0E1514;
+  --bg-2: #152321;
+  --accent: #86C5B0;
+  --accent-2: #3F7F73;
+  --on-accent: #07130F;
+}
+body[data-mode="reading"] {
+  --bg: #11141D;
+  --bg-2: #1A2030;
+  --accent: #A9BDEB;
+  --accent-2: #6A7FB8;
+  --on-accent: #0B1020;
+}
+body[data-mode="unwind"] {
+  --bg: #1A1216;
+  --bg-2: #281A21;
+  --accent: #E9A9A0;
+  --accent-2: #A8586B;
+  --on-accent: #240E12;
+}
+
+/* ---------- 2. Base ------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; color-scheme: dark; }
+body {
+  height: 100%;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  background:
+    radial-gradient(1400px 900px at 4% -12%, var(--bg-2), transparent 62%) fixed,
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+h1, h2, h3, p, fieldset, dl, dd, figure, ol { margin: 0; padding: 0; }
+ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+canvas { display: block; }
+svg { display: block; }
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+
+[hidden] { display: none !important; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: 16px; top: -80px;
+  z-index: 30;
+  padding: 10px 16px;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus, .skip-link:focus-visible { top: 12px; outline-offset: 3px; }
+
+/* Focus: always visible, never removed. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+:focus:not(:focus-visible) { outline: none; }
+h1:focus, h2:focus, main:focus { outline: none; }
+#main:focus-visible { outline: none; }
+
+/* Glyphs — inline SVG injected by visuals.js */
+.glyph { display: inline-flex; width: 1.25rem; height: 1.25rem; flex: none; color: inherit; }
+.glyph svg {
+  width: 100%; height: 100%;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ---------- 3. Type roles ------------------------------------------------ */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-eyebrow);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.eyebrow::before {
+  content: "";
+  width: 24px; height: 1px;
+  background: currentColor;
+  opacity: .7;
+}
+.display {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.headline {
+  font-family: var(--font-display);
+  font-size: var(--fs-headline);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.lede {
+  max-width: 52ch;
+  font-size: var(--fs-lede);
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.legend {
+  display: block;
+  padding: 0;
+  margin-bottom: var(--s-3);
+  font-size: var(--fs-eyebrow);
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+label.legend { margin-bottom: var(--s-2); }
+.footnote {
+  max-width: 60ch;
+  font-size: .8125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+.status {
+  min-height: 1.5em;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.status--session {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.1875rem;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+/* ---------- 4. Atmosphere ------------------------------------------------ */
+.atmosphere {
+  position: fixed; inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.atmosphere__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.atmosphere__grain {
+  position: absolute; inset: 0;
+  opacity: .07;
+  background-size: 180px 180px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .88  1.1 0 0 0 -.3'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+.atmosphere__vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 120% 100% at 50% 42%, transparent 46%, rgba(0, 0, 0, .22) 78%, rgba(0, 0, 0, .46) 100%);
+}
+
+/* ---------- 5. App frame ------------------------------------------------- */
+.app {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.chrome {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: var(--s-5);
+  height: var(--chrome-h);
+  padding: 0 var(--gutter);
+}
+.brand { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.brand__mark {
+  display: grid; place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  color: var(--accent);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.brand__mark .glyph { width: 22px; height: 22px; }
+.brand__name {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  letter-spacing: -.01em;
+  line-height: 1;
+  color: var(--ink);
+}
+.brand__descriptor {
+  padding-left: var(--s-3);
+  margin-left: var(--s-1);
+  border-left: 1px solid var(--line-strong);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* Stepper */
+.stepper { position: relative; justify-self: center; padding-bottom: 6px; }
+.stepper::before, .stepper::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 1px;
+}
+.stepper::before { background: var(--line); }
+.stepper::after {
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(var(--stepper-progress, 0));
+}
+.stepper__list { display: flex; align-items: center; gap: var(--s-2); }
+.stepper__btn {
+  position: relative;
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: 40px;
+  padding: 0 var(--s-3) 0 var(--s-1);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.stepper__num {
+  display: grid; place-items: center;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+  color: var(--ink-3);
+}
+.stepper__item[data-state="done"] .stepper__btn { color: var(--ink-2); }
+.stepper__item[data-state="done"] .stepper__num { border-color: var(--accent); color: var(--accent); }
+.stepper__item[data-state="current"] .stepper__btn { color: var(--ink); }
+.stepper__item[data-state="current"] .stepper__num {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.stepper__item[data-state="todo"] .stepper__btn { color: var(--ink-3); }
+.stepper__btn[aria-disabled="true"] { cursor: default; }
+.stepper__btn:not([aria-disabled="true"]):hover { color: var(--ink); }
+.stepper__btn:not([aria-disabled="true"]):hover .stepper__num { border-color: var(--accent); }
+
+/* Sound indicator */
+.sound-pill {
+  justify-self: end;
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  padding: 6px 14px 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--fs-small);
+  line-height: 1.2;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.sound-pill__dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-3);
+  background: transparent;
+}
+.sound-pill[data-state="on"] { color: var(--ink); border-color: var(--line-strong); }
+.sound-pill[data-state="on"] .sound-pill__dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent), 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* Stage */
+.stage {
+  position: relative;
+  display: flex; flex-direction: column; justify-content: center;
+  min-width: 0;
+  padding: 4px 0 12px;
+}
+.stage__inner {
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.view { display: none; min-width: 0; }
+.view.is-active, .view.is-leaving { display: grid; }
+
+.footer { position: relative; z-index: 2; padding: var(--s-3) var(--gutter) var(--s-4); text-align: center; }
+.footer p { font-size: .75rem; letter-spacing: .02em; color: var(--ink-3); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 0; right: 0; bottom: 56px;
+  z-index: 10;
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  margin: 0 auto;
+  padding: 12px 20px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--bg-2) 92%, var(--ink));
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--ink);
+  text-align: center;
+  pointer-events: none;
+}
+
+.noscript { position: relative; z-index: 3; margin: 24px; padding: 16px; border: 1px solid var(--line-strong); border-radius: var(--r-md); color: var(--ink); }
+
+/* ---------- 6. Buttons --------------------------------------------------- */
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .005em;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.btn__icon { display: inline-flex; flex: none; }
+.btn__icon .glyph { width: 1.25rem; height: 1.25rem; }
+.btn--primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 1px 0 rgba(255, 255, 255, .22) inset, 0 8px 24px color-mix(in srgb, var(--accent) 22%, transparent); }
+.btn--primary:hover { background: color-mix(in srgb, var(--accent) 88%, #fff); }
+.btn--secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+.btn--secondary:hover { background: var(--surface-2); border-color: color-mix(in srgb, var(--ink) 48%, transparent); }
+.btn--ghost { padding: 0 14px; color: var(--ink-2); }
+.btn--ghost:hover { color: var(--ink); background: var(--surface); }
+.btn--quiet { padding: 0 12px; color: var(--ink-2); font-weight: 500; }
+.btn--quiet:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong); }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+
+/* ---------- 7. View 1 — Intent ------------------------------------------ */
+.view--intent {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  column-gap: 8.333%;
+  align-items: center;
+}
+.view--intent .view__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-5); }
+.view--intent .view__head .display { max-width: 9.5ch; }
+.view--intent .view__body { display: flex; flex-direction: column; gap: var(--s-5); min-width: 0; }
+
+.choice-group { display: block; }
+.mode {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--s-4);
+  min-height: 80px;
+  padding: 14px var(--s-4) 14px var(--s-3);
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+.mode:last-of-type { border-bottom: 1px solid var(--line); }
+.mode::before {
+  content: "";
+  position: absolute; left: 0; top: -1px; bottom: -1px;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0;
+}
+.mode__glyph {
+  display: grid; place-items: center;
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  transition: color .16s ease, border-color .16s ease, background-color .16s ease;
+}
+.mode__glyph .glyph { width: 24px; height: 24px; }
+.mode__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mode__name { font-family: var(--font-display); font-size: 1.3125rem; line-height: 1.2; letter-spacing: -.005em; color: var(--ink); }
+.mode__desc { font-size: var(--fs-small); line-height: 1.45; color: var(--ink-2); }
+.mode__cue {
+  max-width: 17ch;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  line-height: 1.4;
+  text-align: right;
+  color: var(--ink-3);
+}
+.mode:hover { background: var(--surface); }
+.mode:hover .mode__glyph { color: var(--ink); border-color: var(--line-strong); }
+.mode:has(.mode__input:checked), .mode.is-checked { background: var(--surface-2); }
+.mode:has(.mode__input:checked) .mode__cue, .mode.is-checked .mode__cue { color: var(--ink-2); }
+.mode:has(.mode__input:checked)::before, .mode.is-checked::before { opacity: 1; }
+.mode:has(.mode__input:checked) .mode__glyph, .mode.is-checked .mode__glyph {
+  color: var(--accent); border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.mode:has(.mode__input:checked) + .mode, .mode.is-checked + .mode { border-top-color: var(--line); }
+.mode:has(.mode__input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+/* Segmented length control */
+.segmented { display: block; }
+.segmented__track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.segmented__indicator {
+  position: absolute; left: 0; top: 4px; bottom: 4px;
+  width: var(--ind-w, 0px);
+  transform: translateX(var(--ind-x, 0px));
+  border-radius: 10px;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+  pointer-events: none;
+}
+.segmented__opt {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 60px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+}
+.segmented__label {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink-2);
+  transition: color .16s ease;
+}
+.segmented__hint { font-size: .75rem; line-height: 1.3; color: var(--ink-3); }
+.segmented__opt:hover .segmented__label { color: var(--ink); }
+.segmented__opt:has(input:checked) .segmented__label, .segmented__opt.is-checked .segmented__label { color: var(--ink); }
+.segmented__opt:has(input:checked) .segmented__hint, .segmented__opt.is-checked .segmented__hint { color: var(--ink-2); }
+.segmented__opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.view--intent .actions .btn { min-width: 236px; justify-content: space-between; }
+
+/* ---------- 8. View 2 — Mix --------------------------------------------- */
+.view--mix { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-5); align-content: start; }
+.view--mix .view__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "eyebrow chip" "title chip" "lede chip";
+  column-gap: var(--s-6);
+  row-gap: var(--s-2);
+  align-items: start;
+}
+.view--mix .view__head .eyebrow { grid-area: eyebrow; justify-self: start; }
+.view--mix .view__head .headline { grid-area: title; }
+.view--mix .view__head .lede { grid-area: lede; max-width: 58ch; font-size: 1rem; margin-top: var(--s-1); }
+.view--mix .view__head .chip--static { grid-area: chip; align-self: start; justify-self: end; }
+
+.chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.chip:hover { color: var(--ink); background: var(--surface-2); }
+.chip:has(input:checked), .chip.is-checked { color: var(--ink); background: var(--surface-2); border-color: var(--accent); }
+.chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.chip--static {
+  min-height: 0;
+  padding: 7px 16px;
+  cursor: default;
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  letter-spacing: .01em;
+  pointer-events: none;
+}
+
+.mix {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: var(--s-6);
+  align-items: stretch;
+}
+
+.field {
+  position: relative;
+  min-height: 380px;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: radial-gradient(ellipse at 50% 46%, var(--bg-2), var(--bg) 78%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
+}
+.field__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.field__caption {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 44px var(--s-5) var(--s-4);
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 88%, transparent) 30%, transparent);
+  font-size: .8125rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.field__caption { max-width: none; }
+
+.mixer { display: flex; flex-direction: column; min-width: 0; }
+.layer {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-areas: "glyph text readout" "slider slider slider";
+  column-gap: var(--s-3);
+  row-gap: 4px;
+  align-items: start;
+  padding: 12px 0 10px;
+  border-top: 1px solid var(--line);
+}
+.layer:first-child { border-top-color: transparent; padding-top: 2px; }
+.layer__glyph {
+  grid-area: glyph;
+  display: grid; place-items: center;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  transition: color .24s ease, border-color .24s ease, background-color .24s ease;
+}
+.layer__glyph .glyph { width: 20px; height: 20px; }
+.layer.is-touched .layer__glyph { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.layer__text { grid-area: text; min-width: 0; }
+.layer__name { display: block; font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--ink); cursor: pointer; }
+.layer__desc { margin-top: 1px; font-size: .8125rem; line-height: 1.4; color: var(--ink-2); text-wrap: pretty; }
+.layer__readout { grid-area: readout; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 56px; }
+.layer__value {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.layer__word { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2; color: var(--ink-3); }
+
+/* Slider — custom range, 4px track filled to --fill, 22px thumb */
+.slider {
+  grid-area: slider;
+  position: relative;
+  display: flex; align-items: center;
+  height: 28px;
+  --ta: var(--accent-2);
+  --tb: var(--accent);
+}
+.layer[data-layer="rain"] .slider { --ta: color-mix(in srgb, var(--accent) 55%, var(--accent-2)); }
+.layer[data-layer="room"] .slider { --ta: color-mix(in srgb, var(--accent) 30%, var(--accent-2)); }
+.layer[data-layer="pulse"] .slider { --ta: var(--accent); --tb: color-mix(in srgb, var(--accent) 60%, var(--accent-2)); }
+.slider__input {
+  -webkit-appearance: none; appearance: none;
+  display: block;
+  width: 100%; height: 28px;
+  margin: 0; padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.slider__input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--ta) 0, var(--tb) var(--fill, 50%), var(--line-strong) var(--fill, 50%));
+}
+.slider__input::-moz-range-track {
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--ta) 0, var(--tb) var(--fill, 50%), var(--line-strong) var(--fill, 50%));
+}
+.slider__input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 22px; height: 22px;
+  margin-top: -9px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 2px 8px rgba(0, 0, 0, .45);
+}
+.slider__input::-moz-range-thumb {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 2px 8px rgba(0, 0, 0, .45);
+}
+.slider__input:hover::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--line-strong), 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent), 0 2px 8px rgba(0, 0, 0, .45); }
+.slider__input:active::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--accent), 0 0 0 8px color-mix(in srgb, var(--accent) 26%, transparent), 0 2px 8px rgba(0, 0, 0, .45); }
+.slider__input:hover::-moz-range-thumb { box-shadow: 0 0 0 1px var(--line-strong), 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent), 0 2px 8px rgba(0, 0, 0, .45); }
+.slider__input:active::-moz-range-thumb { box-shadow: 0 0 0 1px var(--accent), 0 0 0 8px color-mix(in srgb, var(--accent) 26%, transparent), 0 2px 8px rgba(0, 0, 0, .45); }
+.slider__input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-pill); }
+
+/* Mix actions */
+.mix__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "secondary primary" "status foot";
+  column-gap: var(--s-5);
+  row-gap: var(--s-2);
+  align-items: center;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.mix__actions-secondary { grid-area: secondary; display: flex; align-items: center; gap: var(--s-2); }
+.mix__actions-primary { grid-area: primary; display: flex; align-items: center; gap: var(--s-3); }
+.mix__actions > .status { grid-area: status; }
+.mix__actions > .footnote { grid-area: foot; justify-self: end; text-align: right; max-width: 52ch; }
+#mix-preview[data-state="playing"] { border-color: var(--accent); color: var(--accent); }
+#mix-preview:not([data-state="playing"]) .glyph--stop { display: none; }
+#mix-preview[data-state="playing"] .glyph--play { display: none; }
+
+/* ---------- 9. View 3 — Session ----------------------------------------- */
+.view--session { position: relative; place-items: center; padding: 8px 0; }
+.session__canvas {
+  position: absolute;
+  inset: -16px calc(-1 * var(--gutter));
+  width: calc(100% + 2 * var(--gutter));
+  height: calc(100% + 32px);
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 46%, #000 38%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 78% at 50% 46%, #000 38%, transparent 100%);
+}
+.session__center {
+  position: relative;
+  z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 560px;
+  text-align: center;
+}
+.session__center .eyebrow { justify-content: center; }
+
+.timer {
+  position: relative;
+  display: grid; place-items: center;
+  width: var(--timer-size); height: var(--timer-size);
+  margin: var(--s-1) 0;
+}
+.timer__halo {
+  position: absolute; inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent) 0, color-mix(in srgb, var(--accent) 10%, transparent) 46%, transparent 68%);
+  opacity: .5;
+  pointer-events: none;
+}
+.timer__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ring__track { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.ring__arc {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.timer__readout { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.timer__digits {
+  font-family: var(--font-sans);
+  font-size: min(var(--fs-timer), calc(var(--timer-size) * .27));
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink);
+}
+.timer__label { font-size: var(--fs-eyebrow); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.timer[data-state="finishing"] .timer__digits { color: var(--accent); }
+
+.controls { display: flex; justify-content: center; gap: var(--s-3); }
+.ctl {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 96px; min-height: 68px;
+  padding: 10px 8px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.ctl:hover { background: var(--surface-2); }
+.ctl__icon { display: inline-flex; }
+.ctl__icon .glyph { width: 22px; height: 22px; }
+.ctl__label { color: var(--ink-2); }
+.ctl:hover .ctl__label { color: var(--ink); }
+#session-pause[data-state="running"] .glyph--play, #session-pause:not([data-state]) .glyph--play { display: none; }
+#session-pause[data-state="paused"] .glyph--pause { display: none; }
+#session-pause[data-state="paused"] { border-color: var(--accent); }
+#session-pause[data-state="paused"] .ctl__icon { color: var(--accent); }
+#session-mute .glyph--muted { display: none; }
+#session-mute[data-state="muted"] .glyph--sound, #session-mute[data-state="off"] .glyph--sound { display: none; }
+#session-mute[data-state="muted"] .glyph--muted, #session-mute[data-state="off"] .glyph--muted { display: inline-flex; }
+#session-mute[data-state="muted"], #session-mute[data-state="off"] { border-color: var(--line); }
+#session-mute[data-state="muted"] .ctl__icon, #session-mute[data-state="off"] .ctl__icon { color: var(--ink-2); }
+
+/* Nudge — 2×2 compact rows */
+.nudge {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s-5);
+  row-gap: var(--s-1);
+  width: 100%;
+  max-width: 540px;
+}
+.nudge__title {
+  grid-column: 1 / -1;
+  margin-bottom: var(--s-1);
+  font-size: var(--fs-eyebrow);
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.nudge__row {
+  display: grid;
+  grid-template-columns: 54px 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  column-gap: var(--s-2);
+  min-height: 40px;
+}
+.nudge__name { font-size: var(--fs-small); font-weight: 500; text-align: left; color: var(--ink-2); }
+.nudge__btn {
+  display: grid; place-items: center;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  transition: background-color .16s ease, border-color .16s ease;
+}
+.nudge__btn:hover { background: var(--surface-2); border-color: var(--accent); }
+.nudge__btn .glyph { width: 16px; height: 16px; }
+.nudge__meter { position: relative; height: 4px; border-radius: var(--r-pill); background: var(--line-strong); overflow: hidden; }
+.nudge__meter-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: var(--level, 50%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+}
+
+.session__foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-1); }
+.session__center .footnote { text-align: center; }
+
+/* ---------- 10. View 4 — Reflection ------------------------------------- */
+.view--reflection { place-items: center; padding: 8px 0; }
+.card {
+  width: 100%;
+  max-width: 760px;
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: var(--s-4);
+  padding: var(--s-6) 40px 28px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--bg-2) 94%, var(--ink));
+  --ink-3: #A9A092;   /* lifted one step so secondary text holds 4.5:1 on the lighter card surface */
+  box-shadow: 0 40px 100px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .05) inset;
+}
+.card .headline { font-size: clamp(1.875rem, 1.4rem + 1.2vw, 2.5rem); }
+.card .lede { max-width: 56ch; font-size: 1.0625rem; }
+.card__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  align-items: center;
+  column-gap: var(--s-6);
+  width: 100%;
+  padding: var(--s-4) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.stats { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-5); row-gap: var(--s-3); }
+.stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat:last-child { grid-column: 1 / -1; }
+.stat dt { font-size: var(--fs-eyebrow); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.stat__value { font-size: var(--fs-small); line-height: 1.4; color: var(--ink); }
+#reflect-stat-focused { font-family: var(--font-mono); font-size: 1.5rem; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.02em; }
+#reflect-stat-mode { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.15; }
+#reflect-stat-mix { font-family: var(--font-mono); font-size: .8125rem; color: var(--ink-2); }
+
+.signature { width: 100%; justify-self: end; color: var(--accent); }
+.signature svg { width: 100%; height: auto; overflow: visible; }
+.signature__base { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.signature__path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.signature__path[data-layer="rain"], .signature__path[data-layer="room"] { stroke: var(--ink-2); }
+
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); width: 100%; }
+.chips .legend { flex: 0 0 100%; margin-bottom: var(--s-1); }
+.chips .chip { min-height: 40px; padding: 0 16px; }
+
+.note { width: 100%; }
+.note__input {
+  display: block;
+  width: 100%;
+  height: 72px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  resize: none;
+}
+.note__input::placeholder { color: var(--ink-3); opacity: 1; }
+.note__input:hover { border-color: color-mix(in srgb, var(--ink) 48%, transparent); }
+.note__row { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-2); }
+.note__row .btn { min-height: 44px; padding: 0 18px; }
+.card > .actions { margin-top: var(--s-1); }
+.card > .footnote { margin-top: calc(-1 * var(--s-1)); }
+
+/* ---------- 11. Responsive ---------------------------------------------- */
+
+/* Tablet and below: stack the two-column layouts. */
+@media (max-width: 960px) {
+  :root { --gutter: 28px; }
+  .view--intent { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-6); align-items: start; padding-top: var(--s-4); }
+  .view--intent .view__head .display { max-width: 14ch; }
+  .mix { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-5); }
+  .field { min-height: 280px; }
+  .brand__descriptor { display: none; }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  :root {
+    --gutter: 20px;
+    --chrome-h: 56px;
+    --timer-size: 248px;
+  }
+  body { font-size: 1rem; }
+  .chrome { column-gap: var(--s-2); grid-template-columns: auto 1fr auto; }
+  .brand { gap: var(--s-2); }
+  .brand__mark { width: 28px; height: 28px; border-radius: 9px; }
+  .brand__mark .glyph { width: 19px; height: 19px; }
+  .brand__name { font-size: 1.1875rem; }
+  .brand__descriptor { display: none; }
+
+  .stepper { padding-bottom: 4px; }
+  .stepper__list { gap: 0; }
+  .stepper__btn { min-height: 44px; padding: 0 6px; gap: 6px; }
+  .stepper__btn::after { content: ""; position: absolute; inset: 0 -3px; }
+  .stepper__num { width: 26px; height: 26px; }
+  .stepper__label { display: none; }
+  .stepper__item[data-state="current"] .stepper__label { display: inline; font-size: .8125rem; }
+
+  .sound-pill { padding: 0; border: 0; background: none; gap: 6px; font-size: .75rem; }
+
+  .stage { padding: 0 0 var(--s-6); justify-content: flex-start; }
+  .footer { padding: var(--s-4) var(--gutter) var(--s-5); }
+  .footer p { font-size: .75rem; }
+
+  .eyebrow { font-size: .6875rem; }
+  .lede { font-size: 1.0625rem; }
+
+  /* Intent */
+  .view--intent { row-gap: var(--s-5); padding-top: var(--s-3); }
+  .view--intent .view__head { gap: var(--s-4); }
+  .view--intent .view__head .display { max-width: none; }
+  .view--intent .view__body { gap: var(--s-5); }
+  .mode { grid-template-columns: 40px minmax(0, 1fr); min-height: 72px; padding: 12px var(--s-2) 12px var(--s-3); column-gap: var(--s-3); }
+  .mode__glyph { width: 40px; height: 40px; }
+  .mode__cue { display: none; }
+  .mode__name { font-size: 1.1875rem; }
+  .segmented__hint { display: none; }
+  .segmented__opt { min-height: 48px; }
+  .actions { width: 100%; }
+  .view--intent .actions .btn, .actions .btn { width: 100%; min-width: 0; }
+
+  /* Mix */
+  .view--mix { row-gap: var(--s-4); padding-top: var(--s-2); }
+  .view--mix .view__head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "eyebrow" "title" "lede" "chip"; row-gap: var(--s-2); }
+  .view--mix .view__head .chip--static { justify-self: start; margin-top: var(--s-1); }
+  .view--mix .view__head .lede { font-size: 1rem; }
+  .field { min-height: 0; height: 220px; border-radius: var(--r-md); }
+  .field__caption { display: none; }
+  .layer { grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: var(--s-3); padding: 12px 0 8px; }
+  .layer__glyph { width: 32px; height: 32px; }
+  .layer__glyph .glyph { width: 18px; height: 18px; }
+  .slider, .slider__input { height: 44px; }
+  .slider__input::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -12px; }
+  .slider__input::-moz-range-thumb { width: 24px; height: 24px; }
+  .mix__actions {
+    position: sticky; bottom: 0;
+    z-index: 5;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "status" "primary" "secondary";
+    row-gap: var(--s-2);
+    margin: 0 calc(-1 * var(--gutter));
+    padding: var(--s-4) var(--gutter) calc(var(--s-2) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 82%, transparent), var(--bg) 22%);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .mix__actions-primary { flex-direction: column-reverse; align-items: stretch; gap: var(--s-2); }
+  .mix__actions-primary .btn { width: 100%; }
+  .mix__actions-secondary { justify-content: space-between; }
+  .mix__actions-secondary .btn { min-height: 44px; padding: 0 10px; gap: 8px; font-size: .875rem; min-width: 0; }
+  .mix__actions > .status { font-size: .8125rem; line-height: 1.35; min-height: 0; }
+  .mix__actions > .footnote { display: none; }
+
+  /* Session */
+  .view--session { padding: 0; place-items: start center; }
+  .session__center { gap: var(--s-3); }
+  .timer { margin: 0; }
+  .status--session { font-size: 1.0625rem; min-height: 1.4em; }
+  .ctl { width: 132px; min-height: 60px; flex-direction: row; gap: 10px; padding: 8px 12px; }
+  .nudge { column-gap: var(--s-3); row-gap: 2px; max-width: none; }
+  .nudge__title { margin-bottom: 0; }
+  .nudge__row {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    grid-template-areas: "name name name" "down meter up";
+    row-gap: 0; column-gap: var(--s-1);
+    min-height: 0;
+  }
+  .nudge__name { grid-area: name; padding-left: 6px; font-size: .8125rem; line-height: 1.3; }
+  .nudge__row > .nudge__btn:first-of-type { grid-area: down; }
+  .nudge__row > .nudge__meter { grid-area: meter; }
+  .nudge__row > .nudge__btn:last-of-type { grid-area: up; }
+  .nudge__btn { width: 44px; height: 44px; border-color: transparent; background: transparent; }
+  .nudge__btn::before { content: ""; position: absolute; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); }
+  .nudge__btn { position: relative; }
+  .nudge__btn .glyph { position: relative; }
+  .session__foot { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: var(--s-1) var(--s-2); margin-top: 0; }
+  .session__foot .btn { padding: 0 10px; min-height: 44px; }
+  .session__foot #session-preview-complete { grid-column: 1 / -1; order: 3; min-height: 44px; }
+  .session__center .footnote { display: none; }
+  .session__canvas { inset: 0 calc(-1 * var(--gutter)); height: 100%; }
+
+  /* Reflection */
+  .view--reflection { place-items: start center; padding: var(--s-2) 0 0; }
+  .card { padding: var(--s-5) var(--s-5) var(--s-5); gap: var(--s-4); border-radius: var(--r-lg); }
+  .card__row { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-4); }
+  .signature { max-width: 320px; }
+  .card > .actions { flex-direction: column; align-items: stretch; width: 100%; }
+  .card > .actions .btn { width: 100%; }
+  .chips .chip { flex: 1 1 auto; }
+
+  .toast { bottom: auto; top: 64px; }
+}
+
+/* Short desktop viewports: tighten so each view still fits. */
+@media (min-width: 961px) and (max-height: 820px) {
+  .view--intent .view__head .display { font-size: clamp(2.75rem, 1.2rem + 3vw, 4rem); }
+  .mode { min-height: 68px; padding-top: 10px; padding-bottom: 10px; }
+  .field { min-height: 340px; }
+  .layer { padding: 8px 0 6px; }
+}
+@media (max-height: 700px) and (min-width: 601px) {
+  .footer { display: none; }
+}
+
+/* Touch devices get bigger thumbs. */
+@media (pointer: coarse) {
+  .slider__input::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -12px; }
+  .slider__input::-moz-range-thumb { width: 24px; height: 24px; }
+  .slider, .slider__input { height: 44px; }
+}
+
+/* Reduced motion — state styling only; durations are motion.css's job, but our own
+   hover transitions go quiet too. */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .mode, .mode__glyph, .chip, .ctl, .nudge__btn, .layer__glyph, .segmented__label { transition-duration: .01ms; }
+}
+
+/* ===== motion.css ===== */
+/* ==========================================================================
+   Cadence — motion.css  (Motion & Interaction worker)
+   Owns: motion tokens, registered colour tokens + atmosphere transition,
+   view enter/leave choreography, stagger, micro-interactions, toast, ring,
+   breathing halo, reduced-motion.
+   Rules: base styles are ALWAYS visible. Animations only start from
+   .is-entering / .is-leaving and always end on the visible state.
+   Only transform-family (translate/scale), opacity, stroke-dashoffset and the
+   registered colour tokens are animated. Individual transform properties
+   (translate / scale) are used so we never clobber a transform set by styles.css.
+   ========================================================================== */
+
+/* ---- 1. Motion tokens ---------------------------------------------------- */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --dur-fast: 160ms;
+  --dur-med: 280ms;
+  --dur-view: 640ms;
+  --dur-leave: 360ms;
+  --dur-atmo: 900ms;
+}
+
+/* ---- 2. Registered colour tokens: the atmosphere glides between modes ----- */
+@property --bg        { syntax: '<color>'; inherits: true; initial-value: #16120E; }
+@property --bg-2      { syntax: '<color>'; inherits: true; initial-value: #211A13; }
+@property --accent    { syntax: '<color>'; inherits: true; initial-value: #E3A869; }
+@property --accent-2  { syntax: '<color>'; inherits: true; initial-value: #B4693F; }
+@property --on-accent { syntax: '<color>'; inherits: true; initial-value: #1A130B; }
+@property --ink       { syntax: '<color>'; inherits: true; initial-value: #F3ECE1; }
+/* nudge meters glide when a layer is nudged */
+@property --level     { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+
+body {
+  transition:
+    --bg var(--dur-atmo) var(--ease-in-out),
+    --bg-2 var(--dur-atmo) var(--ease-in-out),
+    --accent var(--dur-atmo) var(--ease-in-out),
+    --accent-2 var(--dur-atmo) var(--ease-in-out),
+    --on-accent var(--dur-atmo) var(--ease-in-out),
+    --ink var(--dur-atmo) var(--ease-in-out);
+}
+
+/* No transitions until boot has painted the first frame (no initial jumps). */
+body:not([data-ready="true"]) *,
+body:not([data-ready="true"]) *::before,
+body:not([data-ready="true"]) *::after { transition: none !important; }
+
+/* ---- 3. View mechanics ---------------------------------------------------- */
+#stage { position: relative; }
+
+/* the leaving view floats over the stage; JS pins its left/top/width inline so it
+   does not jump when it leaves the flow */
+.view.is-leaving {
+  position: absolute;
+  inset: 0 0 auto 0;
+  pointer-events: none;
+}
+
+/* programmatic focus on headings is a landmark move, not a control */
+.view [tabindex="-1"]:focus,
+#main:focus { outline: none; }
+
+/* enter / leave (forward = step n -> n+1, back = the mirror) */
+@keyframes cd-in-fwd   { from { opacity: 0; translate: 32px 0; }  to { opacity: 1; translate: none; } }
+@keyframes cd-in-back  { from { opacity: 0; translate: -32px 0; } to { opacity: 1; translate: none; } }
+@keyframes cd-out-fwd  { from { opacity: 1; translate: none; }    to { opacity: 0; translate: -24px 0; } }
+@keyframes cd-out-back { from { opacity: 1; translate: none; }    to { opacity: 0; translate: 24px 0; } }
+@keyframes cd-session-in { from { opacity: 0; scale: .985; }      to { opacity: 1; scale: none; } }
+@keyframes cd-fade     { from { opacity: 0; }                     to { opacity: 1; } }
+@keyframes cd-rise     { from { opacity: 0; translate: 0 14px; }  to { opacity: 1; translate: none; } }
+@keyframes cd-card     { from { opacity: 0; translate: 0 24px; scale: .985; } to { opacity: 1; translate: none; scale: none; } }
+@keyframes cd-draw     { from { stroke-dashoffset: 1; }           to { stroke-dashoffset: 0; } }
+
+#stage[data-dir="forward"] .view.is-entering { animation: cd-in-fwd  var(--dur-view) var(--ease-out) both; }
+#stage[data-dir="back"]    .view.is-entering { animation: cd-in-back var(--dur-view) var(--ease-out) both; }
+#stage[data-dir="forward"] .view.is-leaving  { animation: cd-out-fwd  var(--dur-leave) var(--ease-in-out) both; }
+#stage[data-dir="back"]    .view.is-leaving  { animation: cd-out-back var(--dur-leave) var(--ease-in-out) both; }
+
+/* the session is deeper and slower: a settle, not a slide */
+#stage #view-session.is-entering { animation: cd-session-in 800ms var(--ease-out) both; }
+/* the reflection card carries its own reveal; the view itself only fades */
+#stage #view-reflection.is-entering { animation: cd-fade 360ms var(--ease-out) both; }
+/* first paint: no slide, just a short fade so the hero is legible at once */
+#stage .view.is-entering.is-boot { animation: cd-fade 280ms var(--ease-out) both; }
+
+/* staggered children; delay = min(i * step, 560ms) */
+.view.is-entering [data-motion~="rise"] {
+  animation: cd-rise 560ms var(--ease-out) both;
+  animation-delay: min(calc(var(--i, 0) * var(--stagger, 70ms)), 560ms);
+}
+.view.is-entering.is-boot [data-motion~="rise"] { --stagger: 45ms; animation-duration: 480ms; }
+.view.is-entering.is-boot { --stagger: 45ms; }
+
+/* reflection card */
+.view.is-entering [data-motion~="reveal-card"] {
+  animation: cd-card 700ms var(--ease-out) both;
+  animation-delay: 80ms;
+}
+/* the signature strands draw themselves (pathLength=1 set by visuals) */
+.view.is-entering .signature__path {
+  stroke-dasharray: 1;
+  animation: cd-draw 1100ms var(--ease-in-out) both;
+  animation-delay: calc(320ms + var(--k, 0) * 90ms);
+}
+
+/* ---- 4. Chrome recedes during the session and the reflection ------------- */
+[data-motion~="fade-chrome"] { transition: opacity 600ms var(--ease-out); }
+body[data-view="session"] [data-motion~="fade-chrome"],
+body[data-view="reflection"] [data-motion~="fade-chrome"] { opacity: .28; }
+body[data-view="session"] [data-motion~="fade-chrome"]:hover,
+body[data-view="session"] [data-motion~="fade-chrome"]:focus-within,
+body[data-view="reflection"] [data-motion~="fade-chrome"]:hover,
+body[data-view="reflection"] [data-motion~="fade-chrome"]:focus-within { opacity: 1; }
+
+/* ---- 5. Micro-interactions ------------------------------------------------ */
+/* press: transform + the usual colour feedback, all at UI speed */
+[data-motion~="press"] {
+  transition:
+    scale var(--dur-fast) var(--ease-out),
+    translate var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+[data-motion~="press"]:active { scale: .97; transition-duration: 150ms; }
+
+@media (hover: hover) {
+  .mode:hover { translate: 0 -1px; }
+  .mode:not(.is-checked):not(:has(input:checked)):hover { border-color: var(--line-strong); }
+  .mode:active { translate: 0 0; }
+}
+
+/* segmented indicator: slides, never jumps */
+.segmented__indicator {
+  transform: translateX(var(--ind-x, 0px));
+  width: var(--ind-w, 0px);
+  transition:
+    transform 320ms var(--ease-out),
+    width 320ms var(--ease-out);
+  will-change: transform;
+}
+.segmented.is-instant .segmented__indicator { transition: none; }
+
+/* slider thumb: hover 1.15, active 1.25 */
+.slider__input::-webkit-slider-thumb {
+  transition: scale var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.slider__input::-moz-range-thumb {
+  transition: scale var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .slider__input:hover::-webkit-slider-thumb { scale: 1.15; }
+  .slider__input:hover::-moz-range-thumb { scale: 1.15; }
+}
+.slider__input:active::-webkit-slider-thumb { scale: 1.25; }
+.slider__input:active::-moz-range-thumb { scale: 1.25; }
+
+/* level word: a short fade when the word changes */
+@keyframes cd-word { from { opacity: 0; } to { opacity: 1; } }
+.layer__word.is-swapped { animation: cd-word var(--dur-fast) var(--ease-out); }
+
+/* a layer you just touched brightens its glyph */
+.layer__glyph { transition: color var(--dur-med) var(--ease-out), scale var(--dur-med) var(--ease-out); }
+.layer.is-touched .layer__glyph { color: var(--accent); scale: 1.08; }
+
+/* nudge meters glide (registered --level) */
+.nudge__row { transition: --level 240ms var(--ease-out); }
+
+/* ---- 6. Session: ring, halo, paused digits ---------------------------------- */
+/* the one constant-rate motion in the app: the ring advances at the speed of time */
+.ring__arc { transition: stroke-dashoffset 1s linear; }
+
+/* halo breathes with the canvas (visuals writes --breath on #view-session) */
+.timer__halo {
+  scale: calc(1 + var(--breath, .5) * .06);
+  opacity: calc(.35 + .35 * var(--breath, .5));
+}
+.timer__digits { transition: opacity var(--dur-med) var(--ease-out); }
+#timer[data-state="paused"] .timer__digits { opacity: .6; }
+
+/* sound pill: the dot breathes gently, only while sound is on */
+@keyframes cd-dot { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+#sound-indicator[data-state="on"] .sound-pill__dot { animation: cd-dot 2.4s var(--ease-in-out) infinite; }
+
+/* ---- 7. Toast ----------------------------------------------------------------- */
+.toast {
+  opacity: 0;
+  translate: 0 12px;
+  transition: opacity 200ms var(--ease-in-out), translate 200ms var(--ease-in-out);
+}
+.toast.is-visible {
+  opacity: 1;
+  translate: none;
+  transition: opacity var(--dur-med) var(--ease-out), translate var(--dur-med) var(--ease-out);
+}
+
+/* ---- 8. Reduced motion --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  /* no leaving phase, no slide, no stagger: a swap with a 120ms fade at most */
+  .view.is-leaving { display: none !important; }
+  #stage .view.is-entering,
+  #stage[data-dir="forward"] .view.is-entering,
+  #stage[data-dir="back"] .view.is-entering,
+  #stage #view-session.is-entering,
+  #stage #view-reflection.is-entering,
+  #stage .view.is-entering.is-boot {
+    animation: cd-fade 120ms ease-out both !important;
+    animation-duration: 120ms !important;
+  }
+  .view.is-entering [data-motion~="rise"],
+  .view.is-entering [data-motion~="reveal-card"],
+  .view.is-entering .signature__path { animation: none !important; }
+  .toast, .toast.is-visible { translate: none; }
+  #sound-indicator[data-state="on"] .sound-pill__dot { animation: none !important; }
+  .ring__arc { transition: none !important; }
+  .layer.is-touched .layer__glyph { scale: none; }
+  [data-motion~="press"]:active,
+  .slider__input:active::-webkit-slider-thumb,
+  .slider__input:active::-moz-range-thumb { scale: none; }
+  .mode:hover { translate: none; }
+}
+
+</style>
+</head>
+<body data-mode="writing" data-view="intent" data-ready="false">
+<!-- CADENCE STRUCTURE v1 — built from spec/skeleton.html (frozen). All ids, classes, data-copy*
+     keys and data-motion hooks are unchanged and in skeleton order. Authored for the story arc:
+       view 1 INTENT     (hook, spare: one display line, one question, one length, one button)
+       view 2 MIX        (mechanism, densest: field + four layers + actions)
+       view 3 SESSION    (proof, near-empty: a ring, a number, five small controls)
+       view 4 REFLECTION (resolution, compact: one card, one honest line, one next step)
+     Landmarks: skip link -> header (brand, progress nav, sound status) -> main (one active view
+     at a time; the first view carries the only H1) -> footer colophon -> live regions.
+     No text lives inside any copy-hydrated element; the hydrator fills them. -->
+<a class="skip-link" href="#main" data-copy="skip.link"></a>
+
+<div id="atmosphere" class="atmosphere" aria-hidden="true">
+  <canvas id="ambient-canvas" class="atmosphere__canvas"></canvas>
+  <div class="atmosphere__grain"></div>
+  <div class="atmosphere__vignette"></div>
+</div>
+
+<div id="app" class="app">
+
+<header id="chrome" class="chrome" data-motion="fade-chrome">
+  <div class="brand">
+    <span class="brand__mark"><span class="glyph" data-glyph="brand" aria-hidden="true"></span></span>
+    <span class="brand__name" data-copy="brand.name"></span>
+    <span class="brand__descriptor" data-copy="brand.descriptor"></span>
+  </div>
+  <nav id="stepper" class="stepper" data-copy-aria="aria.stepper" style="--stepper-progress:0">
+    <ol class="stepper__list">
+      <li class="stepper__item" data-step="1" data-state="current">
+        <button type="button" id="stepper-1" class="stepper__btn" data-goto="intent" aria-current="step">
+          <span class="stepper__num" aria-hidden="true">1</span>
+          <span class="stepper__label" data-copy="stepper.1"></span>
+        </button>
+      </li>
+      <li class="stepper__item" data-step="2" data-state="todo">
+        <button type="button" id="stepper-2" class="stepper__btn" data-goto="mix" aria-disabled="true">
+          <span class="stepper__num" aria-hidden="true">2</span>
+          <span class="stepper__label" data-copy="stepper.2"></span>
+        </button>
+      </li>
+      <li class="stepper__item" data-step="3" data-state="todo">
+        <button type="button" id="stepper-3" class="stepper__btn" data-goto="session" aria-disabled="true">
+          <span class="stepper__num" aria-hidden="true">3</span>
+          <span class="stepper__label" data-copy="stepper.3"></span>
+        </button>
+      </li>
+    </ol>
+  </nav>
+  <div id="sound-indicator" class="sound-pill" data-state="off">
+    <span class="sound-pill__dot" aria-hidden="true"></span>
+    <span class="sound-pill__text" data-copy="header.sound.off"></span>
+  </div>
+</header>
+
+<main id="main" class="stage" tabindex="-1">
+<div id="stage" class="stage__inner" data-dir="forward">
+
+<!-- ============ VIEW 1 — INTENT ============ -->
+<section id="view-intent" class="view view--intent is-active" data-view="intent" aria-labelledby="intent-title">
+  <div class="view__head">
+    <p class="eyebrow" data-copy="intent.eyebrow" data-motion="rise"></p>
+    <h1 id="intent-title" class="display" tabindex="-1" data-copy="intent.title" data-motion="rise"></h1>
+    <p class="lede" data-copy="intent.lede" data-motion="rise"></p>
+  </div>
+  <div class="view__body">
+    <fieldset id="mode-group" class="choice-group" data-motion="rise" data-copy-aria="aria.mode-group">
+      <legend class="legend" data-copy="intent.modes.legend"></legend>
+      <label class="mode" data-mode="writing" data-motion="press">
+        <input class="mode__input visually-hidden" type="radio" name="mode" id="mode-writing" value="writing" checked>
+        <span class="mode__glyph"><span class="glyph" data-glyph="mode-writing" aria-hidden="true"></span></span>
+        <span class="mode__text">
+          <span class="mode__name" data-copy="mode.writing.name"></span>
+          <span class="mode__desc" data-copy="mode.writing.desc"></span>
+        </span>
+        <span class="mode__cue" data-copy="mode.writing.cue"></span>
+      </label>
+      <label class="mode" data-mode="coding" data-motion="press">
+        <input class="mode__input visually-hidden" type="radio" name="mode" id="mode-coding" value="coding">
+        <span class="mode__glyph"><span class="glyph" data-glyph="mode-coding" aria-hidden="true"></span></span>
+        <span class="mode__text">
+          <span class="mode__name" data-copy="mode.coding.name"></span>
+          <span class="mode__desc" data-copy="mode.coding.desc"></span>
+        </span>
+        <span class="mode__cue" data-copy="mode.coding.cue"></span>
+      </label>
+      <label class="mode" data-mode="reading" data-motion="press">
+        <input class="mode__input visually-hidden" type="radio" name="mode" id="mode-reading" value="reading">
+        <span class="mode__glyph"><span class="glyph" data-glyph="mode-reading" aria-hidden="true"></span></span>
+        <span class="mode__text">
+          <span class="mode__name" data-copy="mode.reading.name"></span>
+          <span class="mode__desc" data-copy="mode.reading.desc"></span>
+        </span>
+        <span class="mode__cue" data-copy="mode.reading.cue"></span>
+      </label>
+      <label class="mode" data-mode="unwind" data-motion="press">
+        <input class="mode__input visually-hidden" type="radio" name="mode" id="mode-unwind" value="unwind">
+        <span class="mode__glyph"><span class="glyph" data-glyph="mode-unwind" aria-hidden="true"></span></span>
+        <span class="mode__text">
+          <span class="mode__name" data-copy="mode.unwind.name"></span>
+          <span class="mode__desc" data-copy="mode.unwind.desc"></span>
+        </span>
+        <span class="mode__cue" data-copy="mode.unwind.cue"></span>
+      </label>
+    </fieldset>
+    <fieldset id="length-group" class="segmented" data-motion="rise indicator" data-copy-aria="aria.length-group" style="--ind-x:0px;--ind-w:0px">
+      <legend class="legend" data-copy="intent.length.legend"></legend>
+      <div class="segmented__track">
+        <span id="length-indicator" class="segmented__indicator" aria-hidden="true"></span>
+        <label class="segmented__opt" data-length="15">
+          <input class="visually-hidden" type="radio" name="length" id="length-15" value="15">
+          <span class="segmented__label" data-copy="length.15.label"></span>
+          <span class="segmented__hint" data-copy="length.15.hint"></span>
+        </label>
+        <label class="segmented__opt" data-length="25">
+          <input class="visually-hidden" type="radio" name="length" id="length-25" value="25" checked>
+          <span class="segmented__label" data-copy="length.25.label"></span>
+          <span class="segmented__hint" data-copy="length.25.hint"></span>
+        </label>
+        <label class="segmented__opt" data-length="45">
+          <input class="visually-hidden" type="radio" name="length" id="length-45" value="45">
+          <span class="segmented__label" data-copy="length.45.label"></span>
+          <span class="segmented__hint" data-copy="length.45.hint"></span>
+        </label>
+        <label class="segmented__opt" data-length="60">
+          <input class="visually-hidden" type="radio" name="length" id="length-60" value="60">
+          <span class="segmented__label" data-copy="length.60.label"></span>
+          <span class="segmented__hint" data-copy="length.60.hint"></span>
+        </label>
+      </div>
+    </fieldset>
+    <div class="actions" data-motion="rise">
+      <button type="button" id="intent-next" class="btn btn--primary" data-motion="press">
+        <span class="btn__label" data-copy="intent.cta"></span>
+        <span class="btn__icon"><span class="glyph" data-glyph="arrow-right" aria-hidden="true"></span></span>
+      </button>
+    </div>
+    <p class="footnote" data-copy="intent.footnote" data-motion="rise"></p>
+  </div>
+</section>
+
+<!-- ============ VIEW 2 — MIX ============ -->
+<section id="view-mix" class="view view--mix" data-view="mix" aria-labelledby="mix-title">
+  <div class="view__head">
+    <p class="eyebrow" data-copy="mix.eyebrow" data-motion="rise"></p>
+    <h2 id="mix-title" class="headline" tabindex="-1" data-copy="mix.title" data-motion="rise"></h2>
+    <p class="lede" data-copy="mix.lede" data-motion="rise"></p>
+    <p id="mix-context" class="chip chip--static" data-copy="mix.context" data-copy-tokens="mode,minutes" data-motion="rise"></p>
+  </div>
+  <div class="mix">
+    <figure id="field" class="field" data-motion="rise">
+      <canvas id="field-canvas" class="field__canvas" role="img" data-copy-aria="aria.field"></canvas>
+      <figcaption class="field__caption" data-copy="mix.field.caption"></figcaption>
+    </figure>
+    <div id="mixer" class="mixer" role="group" data-copy-aria="aria.mix">
+      <div id="layer-brown-row" class="layer" data-layer="brown" data-motion="rise">
+        <span class="layer__glyph"><span class="glyph" data-glyph="layer-brown" aria-hidden="true"></span></span>
+        <div class="layer__text">
+          <label class="layer__name" for="layer-brown" data-copy="layer.brown.name"></label>
+          <p class="layer__desc" id="layer-brown-desc" data-copy="layer.brown.desc"></p>
+        </div>
+        <div class="layer__readout">
+          <output id="layer-brown-value" class="layer__value" for="layer-brown">62</output>
+          <span id="layer-brown-word" class="layer__word" data-copy="level.present"></span>
+        </div>
+        <div class="slider" data-motion="slider" style="--fill:62%">
+          <input type="range" id="layer-brown" class="slider__input" data-layer="brown" min="0" max="100" step="1" value="62" aria-describedby="layer-brown-desc">
+        </div>
+      </div>
+      <div id="layer-rain-row" class="layer" data-layer="rain" data-motion="rise">
+        <span class="layer__glyph"><span class="glyph" data-glyph="layer-rain" aria-hidden="true"></span></span>
+        <div class="layer__text">
+          <label class="layer__name" for="layer-rain" data-copy="layer.rain.name"></label>
+          <p class="layer__desc" id="layer-rain-desc" data-copy="layer.rain.desc"></p>
+        </div>
+        <div class="layer__readout">
+          <output id="layer-rain-value" class="layer__value" for="layer-rain">28</output>
+          <span id="layer-rain-word" class="layer__word" data-copy="level.soft"></span>
+        </div>
+        <div class="slider" data-motion="slider" style="--fill:28%">
+          <input type="range" id="layer-rain" class="slider__input" data-layer="rain" min="0" max="100" step="1" value="28" aria-describedby="layer-rain-desc">
+        </div>
+      </div>
+      <div id="layer-room-row" class="layer" data-layer="room" data-motion="rise">
+        <span class="layer__glyph"><span class="glyph" data-glyph="layer-room" aria-hidden="true"></span></span>
+        <div class="layer__text">
+          <label class="layer__name" for="layer-room" data-copy="layer.room.name"></label>
+          <p class="layer__desc" id="layer-room-desc" data-copy="layer.room.desc"></p>
+        </div>
+        <div class="layer__readout">
+          <output id="layer-room-value" class="layer__value" for="layer-room">40</output>
+          <span id="layer-room-word" class="layer__word" data-copy="level.soft"></span>
+        </div>
+        <div class="slider" data-motion="slider" style="--fill:40%">
+          <input type="range" id="layer-room" class="slider__input" data-layer="room" min="0" max="100" step="1" value="40" aria-describedby="layer-room-desc">
+        </div>
+      </div>
+      <div id="layer-pulse-row" class="layer" data-layer="pulse" data-motion="rise">
+        <span class="layer__glyph"><span class="glyph" data-glyph="layer-pulse" aria-hidden="true"></span></span>
+        <div class="layer__text">
+          <label class="layer__name" for="layer-pulse" data-copy="layer.pulse.name"></label>
+          <p class="layer__desc" id="layer-pulse-desc" data-copy="layer.pulse.desc"></p>
+        </div>
+        <div class="layer__readout">
+          <output id="layer-pulse-value" class="layer__value" for="layer-pulse">18</output>
+          <span id="layer-pulse-word" class="layer__word" data-copy="level.faint"></span>
+        </div>
+        <div class="slider" data-motion="slider" style="--fill:18%">
+          <input type="range" id="layer-pulse" class="slider__input" data-layer="pulse" min="0" max="100" step="1" value="18" aria-describedby="layer-pulse-desc">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="mix-actions" class="mix__actions" data-motion="rise">
+    <div class="mix__actions-secondary">
+      <button type="button" id="mix-back" class="btn btn--ghost" data-goto="intent" data-motion="press">
+        <span class="btn__icon"><span class="glyph" data-glyph="arrow-left" aria-hidden="true"></span></span>
+        <span class="btn__label" data-copy="mix.back"></span>
+      </button>
+      <button type="button" id="mix-reset" class="btn btn--quiet" data-motion="press">
+        <span class="btn__label" data-copy="mix.reset" data-copy-tokens="mode"></span>
+      </button>
+    </div>
+    <div class="mix__actions-primary">
+      <button type="button" id="mix-preview" class="btn btn--secondary" data-state="idle" aria-pressed="false" data-motion="press">
+        <span class="btn__icon"><span class="glyph glyph--play" data-glyph="play" aria-hidden="true"></span><span class="glyph glyph--stop" data-glyph="stop" aria-hidden="true"></span></span>
+        <span class="btn__label" data-copy="mix.preview.start"></span>
+      </button>
+      <button type="button" id="mix-begin" class="btn btn--primary" data-motion="press">
+        <span class="btn__label" data-copy="mix.begin" data-copy-tokens="minutes"></span>
+        <span class="btn__icon"><span class="glyph" data-glyph="arrow-right" aria-hidden="true"></span></span>
+      </button>
+    </div>
+    <p id="mix-preview-status" class="status" role="status" aria-live="polite" data-copy="mix.preview.status.idle"></p>
+    <p class="footnote" data-copy="mix.hint.volume"></p>
+  </div>
+</section>
+
+<!-- ============ VIEW 3 — ACTIVE SESSION ============ -->
+<section id="view-session" class="view view--session" data-view="session" aria-labelledby="session-title">
+  <canvas id="session-canvas" class="session__canvas" aria-hidden="true"></canvas>
+  <div class="session__center">
+    <p id="session-eyebrow" class="eyebrow" data-copy="session.eyebrow" data-copy-tokens="mode,minutes" data-motion="rise"></p>
+    <h2 id="session-title" class="visually-hidden" tabindex="-1" data-copy="session.title"></h2>
+    <div id="timer" class="timer" role="timer" data-state="running" data-copy-aria="aria.timer" data-motion="rise">
+      <div class="timer__halo" data-motion="breath" aria-hidden="true"></div>
+      <svg id="session-ring" class="timer__ring" viewBox="0 0 320 320" aria-hidden="true" data-motion="ring">
+        <circle class="ring__track" cx="160" cy="160" r="148"/>
+        <circle id="session-ring-arc" class="ring__arc" cx="160" cy="160" r="148" pathLength="1" transform="rotate(-90 160 160)"/>
+      </svg>
+      <div class="timer__readout">
+        <span id="timer-text" class="timer__digits">25:00</span>
+        <span class="timer__label" data-copy="session.remaining.label"></span>
+      </div>
+    </div>
+    <p id="session-status" class="status status--session" data-copy="session.status.running" data-motion="rise"></p>
+    <div id="session-controls" class="controls" role="group" data-copy-aria="aria.session-controls" data-motion="rise">
+      <button type="button" id="session-pause" class="ctl" data-state="running" data-motion="press">
+        <span class="ctl__icon"><span class="glyph glyph--pause" data-glyph="pause" aria-hidden="true"></span><span class="glyph glyph--play" data-glyph="play" aria-hidden="true"></span></span>
+        <span class="ctl__label" data-copy="session.pause"></span>
+      </button>
+      <button type="button" id="session-mute" class="ctl" data-state="on" aria-pressed="false" data-motion="press">
+        <span class="ctl__icon"><span class="glyph glyph--sound" data-glyph="sound" aria-hidden="true"></span><span class="glyph glyph--muted" data-glyph="muted" aria-hidden="true"></span></span>
+        <span class="ctl__label" data-copy="session.mute"></span>
+      </button>
+    </div>
+    <div id="nudge" class="nudge" role="group" data-copy-aria="aria.nudge-group" data-motion="rise">
+      <p class="nudge__title" data-copy="session.nudge.title"></p>
+      <div id="nudge-brown" class="nudge__row" data-layer="brown" style="--level:62%">
+        <span class="nudge__name" data-copy="layer.brown.short"></span>
+        <button type="button" id="nudge-brown-down" class="nudge__btn" data-nudge-layer="brown" data-nudge-dir="-1" data-copy-aria="aria.nudge.down" data-copy-tokens="layer" data-motion="press"><span class="glyph" data-glyph="minus" aria-hidden="true"></span></button>
+        <div class="nudge__meter" aria-hidden="true"><span id="nudge-brown-fill" class="nudge__meter-fill"></span></div>
+        <button type="button" id="nudge-brown-up" class="nudge__btn" data-nudge-layer="brown" data-nudge-dir="1" data-copy-aria="aria.nudge.up" data-copy-tokens="layer" data-motion="press"><span class="glyph" data-glyph="plus" aria-hidden="true"></span></button>
+      </div>
+      <div id="nudge-rain" class="nudge__row" data-layer="rain" style="--level:28%">
+        <span class="nudge__name" data-copy="layer.rain.short"></span>
+        <button type="button" id="nudge-rain-down" class="nudge__btn" data-nudge-layer="rain" data-nudge-dir="-1" data-copy-aria="aria.nudge.down" data-copy-tokens="layer" data-motion="press"><span class="glyph" data-glyph="minus" aria-hidden="true"></span></button>
+        <div class="nudge__meter" aria-hidden="true"><span id="nudge-rain-fill" class="nudge__meter-fill"></span></div>
+        <button type="button" id="nudge-rain-up" class="nudge__btn" data-nudge-layer="rain" data-nudge-dir="1" data-copy-aria="aria.nudge.up" data-copy-tokens="layer" data-motion="press"><span class="glyph" data-glyph="plus" aria-hidden="true"></span></button>
+      </div>
+      <div id="nudge-room" class="nudge__row" data-layer="room" style="--level:40%">
+        <span class="nudge__name" data-copy="layer.room.short"></span>
+        <button type="button" id="nudge-room-down" class="nudge__btn" data-nudge-layer="room" data-nudge-dir="-1" data-copy-aria="aria.nudge.down" data-copy-tokens="layer" data-motion="press"><span class="glyph" data-glyph="minus" aria-hidden="true"></span></button>
+        <div class="nudge__meter" aria-hidden="true"><span id="nudge-room-fill" class="nudge__meter-fill"></span></div>
+        <button type="button" id="nudge-room-up" class="nudge__btn" data-nudge-layer="room" data-nudge-dir="1" data-copy-aria="aria.nudge.up" data-copy-tokens="layer" data-motion="press"><span class="glyph" data-glyph="plus" aria-hidden="true"></span></button>
+      </div>
+      <div id="nudge-pulse" class="nudge__row" data-layer="pulse" style="--level:18%">
+        <span class="nudge__name" data-copy="layer.pulse.short"></span>
+        <button type="button" id="nudge-pulse-down" class="nudge__btn" data-nudge-layer="pulse" data-nudge-dir="-1" data-copy-aria="aria.nudge.down" data-copy-tokens="layer" data-motion="press"><span class="glyph" data-glyph="minus" aria-hidden="true"></span></button>
+        <div class="nudge__meter" aria-hidden="true"><span id="nudge-pulse-fill" class="nudge__meter-fill"></span></div>
+        <button type="button" id="nudge-pulse-up" class="nudge__btn" data-nudge-layer="pulse" data-nudge-dir="1" data-copy-aria="aria.nudge.up" data-copy-tokens="layer" data-motion="press"><span class="glyph" data-glyph="plus" aria-hidden="true"></span></button>
+      </div>
+    </div>
+    <div class="session__foot" data-motion="rise">
+      <button type="button" id="session-back" class="btn btn--ghost" data-copy-title="session.back.hint" data-motion="press">
+        <span class="btn__icon"><span class="glyph" data-glyph="arrow-left" aria-hidden="true"></span></span>
+        <span class="btn__label" data-copy="session.back"></span>
+      </button>
+      <button type="button" id="session-preview-complete" class="btn btn--quiet" data-copy-title="session.preview.hint" data-motion="press">
+        <span class="btn__label" data-copy="session.preview"></span>
+      </button>
+      <button type="button" id="session-finish" class="btn btn--secondary" data-motion="press">
+        <span class="btn__label" data-copy="session.finish"></span>
+      </button>
+    </div>
+    <p class="footnote" data-copy="session.keys"></p>
+  </div>
+</section>
+
+<!-- ============ VIEW 4 — REFLECTION ============ -->
+<section id="view-reflection" class="view view--reflection" data-view="reflection" aria-labelledby="reflect-title">
+  <article id="reflect-card" class="card" data-outcome="complete" data-motion="reveal-card" data-copy-aria="aria.reflection">
+    <p id="reflect-eyebrow" class="eyebrow" data-copy="reflect.eyebrow.complete"></p>
+    <h2 id="reflect-title" class="headline" tabindex="-1" data-copy="reflect.title.complete"></h2>
+    <p id="reflect-body" class="lede" data-copy="reflect.body.complete" data-copy-tokens="focused,mode"></p>
+    <div class="card__row">
+      <dl class="stats">
+        <div class="stat"><dt data-copy="reflect.stat.focused.label"></dt><dd id="reflect-stat-focused" class="stat__value"></dd></div>
+        <div class="stat"><dt data-copy="reflect.stat.mode.label"></dt><dd id="reflect-stat-mode" class="stat__value"></dd></div>
+        <div class="stat"><dt data-copy="reflect.stat.mix.label"></dt><dd id="reflect-stat-mix" class="stat__value"></dd></div>
+      </dl>
+      <div id="reflect-signature" class="signature" aria-hidden="true"></div>
+    </div>
+    <fieldset id="reflect-feel" class="chips">
+      <legend class="legend" data-copy="reflect.feel.legend"></legend>
+      <label class="chip" data-motion="press"><input class="visually-hidden" type="radio" name="feel" id="reflect-feel-scattered" value="scattered"><span data-copy="reflect.feel.scattered"></span></label>
+      <label class="chip" data-motion="press"><input class="visually-hidden" type="radio" name="feel" id="reflect-feel-steady" value="steady"><span data-copy="reflect.feel.steady"></span></label>
+      <label class="chip" data-motion="press"><input class="visually-hidden" type="radio" name="feel" id="reflect-feel-flow" value="flow"><span data-copy="reflect.feel.flow"></span></label>
+    </fieldset>
+    <div class="note">
+      <label class="legend" for="reflect-note" data-copy="reflect.note.label"></label>
+      <textarea id="reflect-note" class="note__input" rows="3" maxlength="240" data-copy-placeholder="reflect.note.placeholder"></textarea>
+      <div class="note__row">
+        <button type="button" id="reflect-save" class="btn btn--secondary" data-motion="press"><span class="btn__label" data-copy="reflect.save"></span></button>
+        <span id="reflect-saved" class="status" role="status" aria-live="polite" data-copy="reflect.saved" hidden></span>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="reflect-again" class="btn btn--primary" data-motion="press"><span class="btn__label" data-copy="reflect.again"></span></button>
+      <button type="button" id="reflect-restart" class="btn btn--ghost" data-motion="press"><span class="btn__label" data-copy="reflect.restart"></span></button>
+    </div>
+    <p class="footnote" data-copy="reflect.privacy"></p>
+  </article>
+</section>
+
+</div><!-- /#stage -->
+</main>
+
+<footer id="footer" class="footer" data-motion="fade-chrome">
+  <p data-copy="footer.note"></p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" data-motion="toast" hidden></div>
+<div id="sr-live" class="visually-hidden" role="status" aria-live="polite"></div>
+<noscript><p class="noscript x-noscript">Cadence makes its sound in your browser, so it needs JavaScript. Turn it on and reload.</p></noscript>
+</div><!-- /#app -->
+
+<script type="application/json" id="cadence-copy">{"brand.name": "Cadence", "brand.descriptor": "Focus soundscape studio", "skip.link": "Skip to main content", "meta.title": "Cadence · Focus soundscape studio", "meta.description": "Cadence is a focus soundscape studio. Pick a mode, mix four layers synthesized live in your browser, and work through one timed session.", "header.sound.off": "Sound off", "header.sound.on": "Sound on", "stepper.1": "Mode", "stepper.2": "Mix", "stepper.3": "Focus", "intent.eyebrow": "Step 1 of 3 · Mode", "intent.title": "A loud day. A quieter hour.", "intent.lede": "Cadence synthesizes a soundscape in your browser, tuned to the kind of work ahead, and holds it for one timed session.", "intent.modes.legend": "What kind of work is this?", "mode.writing.name": "Deep Writing", "mode.writing.desc": "Drafting, essays, first versions. A warm room, door shut.", "mode.writing.cue": "Brown-led, with light rain and room tone", "mode.coding.name": "Systems Coding", "mode.coding.desc": "Debugging and architecture. A low floor with a steady beat.", "mode.coding.cue": "Brown and pulse up front, rain kept faint", "mode.reading.name": "Reading & Synthesis", "mode.reading.desc": "Papers, notes, long threads. A reading room with no surprises.", "mode.reading.cue": "Room tone in front, the rest kept low", "mode.unwind.name": "Unwind", "mode.unwind.desc": "Between tasks or after hours. Rain on the far side of a window.", "mode.unwind.cue": "Rain in front, brown beneath, slow pulse", "intent.length.legend": "How long can you stay?", "length.15.label": "15 min", "length.15.hint": "Quick pass", "length.25.label": "25 min", "length.25.hint": "One steady stretch", "length.45.label": "45 min", "length.45.hint": "Room to go deep", "length.60.label": "60 min", "length.60.hint": "Settle in for an hour", "intent.cta": "Shape the sound", "intent.footnote": "Cadence stays silent until you ask. Sound is synthesized on your device; nothing is downloaded or sent.", "mix.eyebrow": "Step 2 of 3 · Mix", "mix.title": "Tune the room", "mix.lede": "Drag a slider and the field redraws around it. Four layers, each with its own mark in the picture.", "mix.context": "{mode} · {minutes} min", "layer.brown.name": "Warm Brown Noise", "layer.brown.desc": "A low roar, rolled off near 380 Hz. It smooths over sudden noises.", "layer.brown.short": "Brown", "layer.rain.name": "Distant Rain", "layer.rain.desc": "Filtered hiss with droplets landing at random. Something small to follow.", "layer.rain.short": "Rain", "layer.room.name": "Library Room Tone", "layer.room.desc": "Hum near 100 and 150 Hz under soft air. Quiet that doesn't feel empty.", "layer.room.short": "Room", "layer.pulse.name": "Sub-Harmonic Pulse", "layer.pulse.desc": "Slow swells of a sine below 60 Hz, one every 2 to 8 seconds. A pace to match.", "layer.pulse.short": "Pulse", "level.off": "off", "level.faint": "faint", "level.soft": "soft", "level.present": "present", "level.full": "full", "mix.field.caption": "In the field, swell is brown noise, streaks are rain, grain is room tone and rings are the pulse.", "mix.reset": "Reset {mode} mix", "mix.preview.start": "Preview sound", "mix.preview.stop": "Stop preview", "mix.preview.status.idle": "Silent for now. Preview to hear this mix.", "mix.preview.status.playing": "Playing live. Move any slider and the sound follows.", "mix.back": "Back to mode", "mix.begin": "Begin {minutes}-minute session", "mix.hint.volume": "Start with your volume low. The mix fades in over about a second, then holds.", "session.title": "Focus session", "session.eyebrow": "{mode} · {minutes} min", "session.remaining.label": "remaining", "session.status.running": "The room is holding the time.", "session.status.paused": "Paused. Your place is held; the clock waits.", "session.status.finishing": "Under a minute. Let it close on its own.", "session.pause": "Pause", "session.resume": "Resume", "session.mute": "Mute", "session.unmute": "Unmute", "session.sound-start": "Start sound", "session.nudge.title": "Nudge the mix", "session.finish": "Finish early", "session.preview": "Preview the ending", "session.preview.hint": "Skips to the last 6 seconds so you can hear the close.", "session.back": "Back to mix", "session.back.hint": "Ends this session and keeps your mix as it is.", "session.keys": "Space pauses · M mutes", "session.milestone": "{n} minutes left", "session.milestone.one": "One minute left", "session.complete.announce": "Session ended. Reflection is on screen.", "time.minutes.one": "{n} minute", "time.minutes.other": "{n} minutes", "time.under-minute": "under a minute", "reflect.eyebrow.complete": "Session complete", "reflect.eyebrow.early": "Finished early", "reflect.title.complete": "The whole stretch, start to finish.", "reflect.title.early": "Stopping early is a decision, not a miss.", "reflect.body.complete": "You gave {focused} to {mode}. Take a breath before the next thing.", "reflect.body.early": "You spent {focused} in {mode}. That much happened, and it counts.", "reflect.stat.focused.label": "Focused", "reflect.stat.mode.label": "Mode", "reflect.stat.mix.label": "Mix", "reflect.feel.legend": "How did that stretch feel?", "reflect.feel.scattered": "Scattered", "reflect.feel.steady": "Steady", "reflect.feel.flow": "In flow", "reflect.note.label": "One line for future you", "reflect.note.placeholder": "e.g. Stopped mid-sentence in the budget section", "reflect.save": "Save note", "reflect.saved": "Saved on this device.", "reflect.again": "Another round, same mix", "reflect.restart": "Choose a new mode", "reflect.privacy": "Notes stay in this browser. Nothing is sent anywhere.", "aria.stepper": "Setup progress", "aria.mode-group": "Session mode", "aria.length-group": "Session length", "aria.mix": "Soundscape layers", "aria.field": "Animated picture of your mix: swell for brown noise, streaks for rain, grain for room tone, rings for the pulse.", "aria.timer": "Time remaining", "aria.session-controls": "Session controls", "aria.nudge-group": "Quick layer adjustments", "aria.nudge.down": "Lower {layer} by 5", "aria.nudge.up": "Raise {layer} by 5", "aria.reflection": "Session reflection", "toast.mode-applied": "{mode} mix loaded.", "toast.reset": "{mode} defaults restored.", "toast.audio-blocked": "Your browser blocked the sound. Press a sound button once more.", "toast.audio-unsupported": "This browser can't make sound here. The visuals still work.", "toast.session-ended-back": "Session ended. Your mix is exactly as you left it.", "footer.note": "Synthesized live in your browser. Nothing is downloaded."}</script>
+<script>
+/* ===== config.js ===== */
+/* Cadence — shared constants. OWNED BY THE ARCHITECT. Workers: read-only, do not edit.
+   Inlined FIRST by spec/assemble.py. Both visuals.js and motion.js read window.CadenceConfig. */
+(function () {
+  'use strict';
+  var C = {
+    VIEWS: ['intent', 'mix', 'session', 'reflection'],
+    STEP_OF_VIEW: { intent: 1, mix: 2, session: 3, reflection: 3 },
+    LAYERS: ['brown', 'rain', 'room', 'pulse'],
+    LENGTHS: [15, 25, 45, 60],
+    DEFAULT_MODE: 'writing',
+    DEFAULT_LENGTH: 25,
+
+    /* geometry = ambient/field/session canvas vocabulary, see contract §6 */
+    MODES: {
+      writing: { order: 0, geometry: 'contours', pulseHz: 0.22, subHz: 55,   defaults: { brown: 62, rain: 28, room: 40, pulse: 18 } },
+      coding:  { order: 1, geometry: 'lattice',  pulseHz: 0.50, subHz: 49,   defaults: { brown: 70, rain: 12, room: 22, pulse: 46 } },
+      reading: { order: 2, geometry: 'strata',   pulseHz: 0.16, subHz: 58.3, defaults: { brown: 30, rain: 24, room: 66, pulse: 10 } },
+      unwind:  { order: 3, geometry: 'ripples',  pulseHz: 0.12, subHz: 51.9, defaults: { brown: 38, rain: 68, room: 30, pulse: 24 } }
+    },
+
+    /* level word thresholds (inclusive upper bound) -> copy key */
+    LEVEL_WORDS: [
+      { max: 0,   key: 'level.off' },
+      { max: 24,  key: 'level.faint' },
+      { max: 49,  key: 'level.soft' },
+      { max: 74,  key: 'level.present' },
+      { max: 100, key: 'level.full' }
+    ],
+
+    TIMING: {
+      viewMs: 640,              // view transition (enter); leave is 360
+      viewLeaveMs: 360,
+      atmosphereMs: 900,        // mode colour/geometry crossfade
+      breathMs: 10000,          // one full breath cycle (in + out)
+      sliderTweenMs: 600,       // sliders glide to new mode defaults
+      previewCompleteMs: 6000,  // "Preview the ending" jumps to this much time remaining
+      nudgeStep: 5,             // +/- per nudge press
+      toastMs: 3200,
+      tickMs: 250,
+      audioFadeInMs: 1200,
+      audioFadeOutMs: 900,
+      layerRampSec: 0.08        // setTargetAtTime time-constant for layer gains
+    },
+
+    EASE: {
+      out: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      inOut: 'cubic-bezier(0.65, 0, 0.35, 1)'
+    },
+
+    AUDIO: {
+      masterGain: 0.5,
+      layerMax: { brown: 0.9, rain: 0.45, room: 0.35, pulse: 0.7 },
+      curve: 1.6                // layerGain = layerMax * (value/100)^curve
+    },
+
+    STORAGE: { notes: 'cadence.reflections.v1' }   // the ONLY thing persisted (localStorage)
+  };
+  window.CadenceConfig = C;
+})();
+
+</script>
+<script>
+/* ===== visuals.js ===== */
+/* Cadence — visuals.js (Visual Design worker)
+   Glyphs, the three procedural canvases (ambient / acoustic field / session) and the
+   static "mix signature". Plain ES2019, one IIFE, one global: window.CadenceVisuals.
+   Every drawing is a pure function of (time, phases, smoothed layer values), so the
+   reduced-motion single-frame path and the animated path share the same code. */
+(function () {
+  'use strict';
+
+  var CFG = window.CadenceConfig || {};
+  var LAYERS = CFG.LAYERS || ['brown', 'rain', 'room', 'pulse'];
+  var MODES = CFG.MODES || {
+    writing: { geometry: 'contours', pulseHz: 0.22, defaults: { brown: 62, rain: 28, room: 40, pulse: 18 } },
+    coding:  { geometry: 'lattice',  pulseHz: 0.50, defaults: { brown: 70, rain: 12, room: 22, pulse: 46 } },
+    reading: { geometry: 'strata',   pulseHz: 0.16, defaults: { brown: 30, rain: 24, room: 66, pulse: 10 } },
+    unwind:  { geometry: 'ripples',  pulseHz: 0.12, defaults: { brown: 38, rain: 68, room: 30, pulse: 24 } }
+  };
+  var TIMING = CFG.TIMING || { atmosphereMs: 900, breathMs: 10000 };
+  var TAU = Math.PI * 2;
+  var PAL_FALLBACK = {
+    writing: { bg: [22, 18, 14], bg2: [33, 26, 19], acc: [227, 168, 105], acc2: [180, 105, 63] },
+    coding:  { bg: [14, 21, 20], bg2: [21, 35, 33], acc: [134, 197, 176], acc2: [63, 127, 115] },
+    reading: { bg: [17, 20, 29], bg2: [26, 32, 48], acc: [169, 189, 235], acc2: [106, 127, 184] },
+    unwind:  { bg: [26, 18, 22], bg2: [40, 26, 33], acc: [233, 169, 160], acc2: [168, 88, 107] }
+  };
+
+  /* ------------------------------------------------------------------ utils */
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function fract(x) { return x - Math.floor(x); }
+  function hash(n) { var s = Math.sin(n * 127.1 + 311.7) * 43758.5453123; return s - Math.floor(s); }
+  function easeOut(p) { var q = 1 - p; return 1 - q * q * q; }
+  function smooth(p) { p = clamp(p, 0, 1); return p * p * (3 - 2 * p); }
+  function rgba(c, a) {
+    return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a < 0 ? 0 : a > 1 ? 1 : Math.round(a * 1000) / 1000) + ')';
+  }
+  function mixc(a, b, t, out) {
+    out[0] = a[0] + (b[0] - a[0]) * t; out[1] = a[1] + (b[1] - a[1]) * t; out[2] = a[2] + (b[2] - a[2]) * t;
+    return out;
+  }
+  function parseColor(s, out, fb) {
+    var m;
+    if (s) {
+      s = String(s).trim();
+      if (s.charAt(0) === '#') {
+        var h = s.slice(1);
+        if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+        if (h.length >= 6) {
+          out[0] = parseInt(h.substr(0, 2), 16); out[1] = parseInt(h.substr(2, 2), 16); out[2] = parseInt(h.substr(4, 2), 16);
+          return;
+        }
+      }
+      m = s.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/);
+      if (m) { out[0] = +m[1]; out[1] = +m[2]; out[2] = +m[3]; return; }
+      m = s.match(/color\(\s*srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+      if (m) { out[0] = +m[1] * 255; out[1] = +m[2] * 255; out[2] = +m[3] * 255; return; }
+    }
+    out[0] = fb[0]; out[1] = fb[1]; out[2] = fb[2];
+  }
+  function byId(id) { return document.getElementById(id); }
+
+  /* ----------------------------------------------------------------- glyphs */
+  var GLYPHS = {
+    'brand': '<rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M6.5 12c1.6-4.6 3.2-4.6 4.75 0s3.2 4.6 4.75 0c.6-1.7 1.1-2.5 1.6-2.5"/>',
+    'mode-writing': '<path d="M4 19.5l1.2-4.1L16.3 4.3a2.1 2.1 0 0 1 3 3L8.1 18.6z"/><path d="M14.4 6.2l3.1 3.1"/><path d="M11.5 20.5c1.3-1.1 2.6-1.1 3.9 0s2.6 1.1 3.9 0 1.6-.9 2.2-.5"/>',
+    'mode-coding': '<path d="M8 6L3.5 12 8 18"/><path d="M16 6l4.5 6L16 18"/><circle cx="12" cy="9" r="1.4"/><circle cx="12" cy="15" r="1.4"/><path d="M12 10.4v3.2"/>',
+    'mode-reading': '<path d="M12 6.6C9.8 5 6.6 4.7 3.5 5.5v12.7c3.1-.8 6.3-.5 8.5 1.1 2.2-1.6 5.4-1.9 8.5-1.1V5.5c-3.1-.8-6.3-.5-8.5 1.1z"/><path d="M12 6.6v12.7"/><path d="M6 9.3c1.2-.1 2.4 0 3.4.4M6 12.3c1.2-.1 2.4 0 3.4.4"/>',
+    'mode-unwind': '<circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="9"/>',
+    'layer-brown': '<path d="M3 15.5c3-7.5 6-7.5 9 0s6 7.5 9 0"/><path d="M3 19.5h18"/>',
+    'layer-rain': '<path d="M10 3.8L7.6 9.6"/><path d="M17 5.8l-2.4 5.8"/><path d="M8.6 13.2L6.2 19"/><path d="M16 15.2l-2.4 5.8"/>',
+    'layer-room': '<rect x="3" y="4" width="18" height="16" rx="3.2"/><rect x="8.5" y="9.5" width="7" height="5" rx="1.2"/><path d="M5 6.4l3.7 3.5M19 6.4l-3.7 3.5M5 17.6l3.7-3.5M19 17.6l-3.7-3.5"/>',
+    'layer-pulse': '<circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/><path d="M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>',
+    'arrow-right': '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+    'arrow-left': '<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>',
+    'play': '<path d="M8 5.6v12.8l10.4-6.4z"/>',
+    'pause': '<rect x="6.5" y="5" width="3.6" height="14" rx="1.1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.1"/>',
+    'stop': '<rect x="6" y="6" width="12" height="12" rx="2.6"/>',
+    'sound': '<path d="M4 9.5h3l4.6-3.6v12.2L7 14.5H4z"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6"/><path d="M18.2 6.4a8 8 0 0 1 0 11.2"/>',
+    'muted': '<path d="M4 9.5h3l4.6-3.6v12.2L7 14.5H4z"/><path d="M16 9.6l5 4.8M21 9.6l-5 4.8"/>',
+    'minus': '<path d="M6 12h12"/>',
+    'plus': '<path d="M6 12h12"/><path d="M12 6v12"/>',
+    'check': '<path d="M5 12.6l4.5 4.4L19 7.6"/>'
+  };
+
+  function injectGlyphs(root) {
+    root = root || document;
+    var nodes = root.querySelectorAll('[data-glyph]');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i], name = el.getAttribute('data-glyph'), body = GLYPHS[name];
+      if (!body) { if (el.firstChild) el.textContent = ''; continue; }
+      if (el.getAttribute('data-glyph-done') === name) continue;
+      el.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">' + body + '</svg>';
+      el.setAttribute('data-glyph-done', name);
+    }
+  }
+
+  /* -------------------------------------------------------------- engine state */
+  var RM = false;           // reduced motion
+  var inited = false;
+  var rafId = 0, lastTs = 0, lastColorMs = -1e9, lastAudioMs = -1e9;
+  var view = 'intent', viewSet = false;
+  var scenes = {};          // ambient / field / session
+  var observers = [];
+  var pal = { bg: [22, 18, 14], bg2: [33, 26, 19], acc: [227, 168, 105], acc2: [180, 105, 63], ink: [243, 236, 225] };
+  var S = {
+    mode: null, prevMode: null, fadeStart: 0, fade: 1,
+    t: 40, psi: 0.35, phi: 3.4, hz: 0.22,
+    disp: { brown: 0, rain: 0, room: 0, pulse: 0 }, dispInit: false,
+    boost: { brown: 1, rain: 1, room: 1, pulse: 1 },
+    touchT: { brown: -1e9, rain: -1e9, room: -1e9, pulse: -1e9 },
+    fx: 0.5, fy: 0.5, dim: 1, focalInit: false,
+    breath: 0.5, level: 0, glow: 1
+  };
+  var P = {                 // per-draw parameters (mutated, never reallocated)
+    t: 0, psi: 0, phi: 0, mobile: false,
+    L: S.disp, B: S.boost, glow: 1, fx: 0.5, fy: 0.5
+  };
+  var tmpC = [0, 0, 0], tmpD = [0, 0, 0];
+  var analyserBuf = null, analyserRef = null;
+  var redrawTimer = 0;
+  var fallback = { view: 'intent', mode: 'writing', layers: { brown: 62, rain: 28, room: 40, pulse: 18 }, reducedMotion: false };
+
+  function getState() {
+    var C = window.Cadence;
+    if (C && typeof C.getState === 'function') {
+      try { var st = C.getState(); if (st) return st; } catch (e) { /* fall through */ }
+    }
+    fallback.mode = (document.body && document.body.dataset.mode) || 'writing';
+    fallback.view = view;
+    var d = (MODES[fallback.mode] || MODES.writing).defaults;
+    for (var i = 0; i < LAYERS.length; i++) fallback.layers[LAYERS[i]] = d[LAYERS[i]];
+    return fallback;
+  }
+
+  function refreshColors(now, force) {
+    if (!force && now - lastColorMs < 100) return;
+    lastColorMs = now;
+    var body = document.body;
+    if (!body) return;
+    var cs = getComputedStyle(body);
+    var fb = PAL_FALLBACK[body.dataset.mode] || PAL_FALLBACK.writing;
+    parseColor(cs.getPropertyValue('--bg'), pal.bg, fb.bg);
+    parseColor(cs.getPropertyValue('--bg-2'), pal.bg2, fb.bg2);
+    parseColor(cs.getPropertyValue('--accent'), pal.acc, fb.acc);
+    parseColor(cs.getPropertyValue('--accent-2'), pal.acc2, fb.acc2);
+    parseColor(cs.getPropertyValue('--ink'), pal.ink, [243, 236, 225]);
+  }
+
+  /* ---------------------------------------------------------------- canvases */
+  function makeScene(el, kind, dprCap) {
+    if (!el || !el.getContext) return null;
+    var ctx = el.getContext('2d');
+    if (!ctx) return null;
+    return { el: el, ctx: ctx, kind: kind, dprCap: dprCap, w: 0, h: 0, dpr: 1 };
+  }
+  function resizeScene(sc) {
+    if (!sc) return false;
+    var cw = sc.el.clientWidth, ch = sc.el.clientHeight;
+    if (!cw || !ch) { sc.w = 0; sc.h = 0; return false; }
+    var dpr = Math.min(window.devicePixelRatio || 1, sc.dprCap);
+    var W = Math.round(cw * dpr), H = Math.round(ch * dpr);
+    if (sc.el.width !== W) sc.el.width = W;
+    if (sc.el.height !== H) sc.el.height = H;
+    sc.w = cw; sc.h = ch; sc.dpr = dpr;
+    return true;
+  }
+  function begin(sc) {
+    sc.ctx.setTransform(sc.dpr, 0, 0, sc.dpr, 0, 0);
+    sc.ctx.clearRect(0, 0, sc.w, sc.h);
+    P.mobile = sc.w < 600;
+  }
+
+  /* shared element helpers --------------------------------------------------- */
+  var GRAIN_N = 720;
+  var GRAIN = new Float32Array(GRAIN_N * 3);
+  (function () { for (var i = 0; i < GRAIN_N; i++) { GRAIN[i * 3] = hash(i + 1.3); GRAIN[i * 3 + 1] = hash(i * 2.17 + 9.1); GRAIN[i * 3 + 2] = hash(i * 3.71 + 4.4); } })();
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* grain: dust motes whose density follows `room`. bounds = [x,y,w,h] */
+  function drawGrain(ctx, bx, by, bw, bh, a, maxN, size) {
+    var L = P.L, count = Math.min(GRAIN_N, Math.floor(L.room * maxN));
+    if (count < 1 || a <= 0.002) return;
+    var t = P.t, buckets = 3, b, i;
+    for (b = 0; b < buckets; b++) {
+      var shimmer = 0.65 + 0.35 * Math.sin(t * 0.55 + b * 2.1);
+      var fa = a * P.B.room * shimmer * (0.45 + 0.28 * b);
+      ctx.fillStyle = rgba(pal.ink, fa);
+      ctx.beginPath();
+      for (i = b; i < count; i += buckets) {
+        var u = GRAIN[i * 3], v = GRAIN[i * 3 + 1], ph = GRAIN[i * 3 + 2];
+        var x = bx + u * bw + Math.sin(t * 0.13 + ph * TAU) * 5;
+        var y = by + ((v * bh + t * (1.5 + ph * 3.5)) % bh);
+        ctx.rect(x, y, size, size);
+      }
+      ctx.fill();
+    }
+  }
+
+  /* room contour: soft rounded-rect walls */
+  function drawRoom(ctx, w, h, a, inset, radius) {
+    var r = P.L.room * P.B.room;
+    if (a * (0.05 + r) <= 0.003) return;
+    roundRectPath(ctx, inset, inset, w - inset * 2, h - inset * 2, radius);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = rgba(pal.ink, a * (0.035 + 0.2 * r));
+    ctx.stroke();
+    roundRectPath(ctx, inset * 1.9, inset * 1.9, w - inset * 3.8, h - inset * 3.8, radius * 0.8);
+    ctx.strokeStyle = rgba(pal.ink, a * (0.015 + 0.1 * r));
+    ctx.stroke();
+  }
+
+  /* rain streaks: fine, long, slow. style 'diag' or 'column' (lattice traces). */
+  var STREAK_SLOPE = 0.2;
+  function drawStreaks(ctx, w, h, a, style, cap, gs) {
+    var L = P.L, t = P.t, col = style === 'column';
+    var count = Math.min(cap, Math.round(L.rain * 120));
+    if (col) count = Math.min(Math.round(cap * 0.16), Math.round(L.rain * 26));
+    if (count < 1 || a <= 0.002) return;
+    var slope = col ? 0 : STREAK_SLOPE, buckets = 3, b, k, len, speed, x0, span, y, ph;
+    var xr = w + slope * h + 160;
+    for (b = 0; b < buckets; b++) {
+      ctx.strokeStyle = rgba(pal.ink, a * P.B.rain * (0.1 + 0.07 * b) * (col ? 1.5 : 1));
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (k = b; k < count; k += buckets) {
+        len = (col ? 70 : 38) + hash(k * 7.7) * (col ? 120 : 90);
+        speed = (col ? 38 : 14) + hash(k * 5.3) * (col ? 40 : 26);
+        x0 = hash(k * 3.1 + 0.5) * xr - slope * h - 80;
+        if (col) x0 = Math.round(x0 / gs) * gs;
+        span = h + len;
+        ph = (hash(k * 9.1) * span + t * speed) % span;      // head position, top to bottom
+        y = ph - len;
+        ctx.moveTo(x0 + slope * y, y);
+        ctx.lineTo(x0 + slope * ph, ph);
+      }
+      ctx.stroke();
+    }
+    if (col) {                       // bright head on each trace
+      ctx.fillStyle = rgba(pal.acc, a * P.B.rain * 0.7);
+      ctx.beginPath();
+      for (k = 0; k < count; k++) {
+        len = 70 + hash(k * 7.7) * 120;
+        speed = 38 + hash(k * 5.3) * 40;
+        x0 = Math.round((hash(k * 3.1 + 0.5) * xr - 80) / gs) * gs;
+        span = h + len;
+        ph = (hash(k * 9.1) * span + t * speed) % span;
+        ctx.rect(x0 - 1.5, ph - 1.5, 3, 3);
+      }
+      ctx.fill();
+    }
+  }
+
+  /* pulse rings from a focal point. Three rings per cycle, pure function of psi. */
+  function drawRings(ctx, cx, cy, maxR, a, widthBase, widthGain) {
+    var L = P.L;
+    var pv = L.pulse * P.B.pulse * P.glow;
+    if (pv * a <= 0.003) return;
+    var f = fract(P.psi);
+    for (var k = 0; k < 3; k++) {
+      var p = (f + k) / 2.7;
+      if (p >= 1) continue;
+      var fadeIn = Math.min(1, p / 0.07);
+      var al = a * pv * Math.pow(1 - p, 1.3) * fadeIn * 0.85;
+      if (al <= 0.003) continue;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(1, maxR * easeOut(p)), 0, TAU);
+      ctx.lineWidth = widthBase + widthGain * L.pulse * (1 - p * 0.6);
+      ctx.strokeStyle = rgba(pal.acc, al);
+      ctx.stroke();
+    }
+  }
+
+  function glowAt(ctx, cx, cy, r, c, a) {
+    if (a <= 0.002) return;
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, rgba(c, a));
+    g.addColorStop(1, rgba(c, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+
+  /* ---------------------------------------------------------- mode geometries */
+  /* contours — writing: flowing horizontal lines; swell = amplitude; accent crest = pulse */
+  function geoContours(ctx, w, h, a) {
+    var L = P.L, t = P.t, mob = P.mobile;
+    var N = mob ? 14 : 20, step = mob ? 16 : 14;
+    var amp = (4 + 36 * L.brown * P.B.brown) * clamp(h / 900, 0.55, 1.15);
+    var cp = 1 - fract(P.psi);
+    var fx = P.fx, tc = tmpC;
+    ctx.lineJoin = 'round';
+    for (var i = 0; i < N; i++) {
+      var base = 0.1 + 0.8 * i / (N - 1);
+      var y0 = h * base;
+      var d = (base - cp) / 0.1;
+      var g = Math.exp(-d * d) * L.pulse * P.B.pulse * P.glow;
+      mixc(pal.ink, pal.acc, clamp(g * 1.4, 0, 1), tc);
+      ctx.strokeStyle = rgba(tc, a * (0.1 + 0.1 * L.brown + 0.62 * g));
+      ctx.lineWidth = 1 + 1.3 * g + 0.5 * L.brown;
+      ctx.beginPath();
+      for (var x = 0; x <= w + step; x += step) {
+        var u = x / w - fx;
+        var focus = 0.62 + 0.7 * Math.exp(-(u * u) / 0.16);
+        var y = y0 + amp * focus * (0.6 * Math.sin(x * 0.0042 + t * 0.12 + i * 0.55) + 0.4 * Math.sin(x * 0.0097 - t * 0.17 + i * 1.1)) - g * 12;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    drawStreaks(ctx, w, h, a, 'diag', mob ? 22 : 90, 0);
+    drawRoom(ctx, w, h, a, 28, 34);
+    drawGrain(ctx, 0, 0, w, h, a * 0.5, mob ? 260 : 520, 1.4);
+  }
+
+  /* lattice — coding: dot grid; swell = vertical sway; pulse = travelling wavefront */
+  var litX = new Float32Array(2400), litY = new Float32Array(2400), litB = new Float32Array(2400);
+  function geoLattice(ctx, w, h, a) {
+    var L = P.L, t = P.t, mob = P.mobile;
+    var gs = mob ? 22 : 28;
+    var cols = Math.ceil(w / gs) + 2, rows = Math.ceil(h / gs) + 2;
+    var ox = (w - (cols - 1) * gs) / 2, oy = (h - (rows - 1) * gs) / 2;
+    var sw = (2 + 14 * L.brown * P.B.brown);
+    var cx = P.fx * w, cy = P.fy * h;
+    var maxR = Math.sqrt(w * w + h * h) * 0.62;
+    var R = fract(P.psi) * maxR, band = 120;
+    var pv = L.pulse * P.B.pulse * P.glow, fade = Math.pow(1 - R / maxR, 0.7);
+    var nLit = 0, i, j;
+    ctx.fillStyle = rgba(pal.ink, a * (0.15 + 0.05 * L.room));
+    ctx.beginPath();
+    for (j = 0; j < rows; j++) {
+      for (i = 0; i < cols; i++) {
+        var x = ox + i * gs, y0 = oy + j * gs;
+        var y = y0 + sw * Math.sin(x * 0.006 + t * 0.2) * Math.sin(y0 * 0.0042 - t * 0.13);
+        ctx.rect(x - 1, y - 1, 2, 2);
+        if (pv > 0.01 && nLit < 2400) {
+          var dx = x - cx, dy = y - cy;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          var k = 1 - Math.abs(dist - R) / band;
+          if (k > 0.05) { litX[nLit] = x; litY[nLit] = y; litB[nLit] = k * k * pv * fade; nLit++; }
+        }
+      }
+    }
+    ctx.fill();
+    for (i = 0; i < nLit; i++) {
+      var bb = litB[i];
+      if (bb < 0.03) continue;
+      ctx.fillStyle = rgba(pal.acc, a * Math.min(1, 0.15 + 0.85 * bb));
+      ctx.beginPath();
+      ctx.arc(litX[i], litY[i], 1.1 + 2.1 * bb, 0, TAU);
+      ctx.fill();
+    }
+    drawStreaks(ctx, w, h, a, 'column', mob ? 60 : 120, gs);
+    drawRoom(ctx, w, h, a, 28, 22);
+    drawGrain(ctx, 0, 0, w, h, a * 0.5, mob ? 200 : 420, 1.3);
+  }
+
+  /* strata — reading: stacked soft arches with slow parallax; room = grain on the bands */
+  function strataY(i, M, x, w, h, t) {
+    var u = x / w + 0.04 * (i / M) * Math.sin(t * 0.03 + i);
+    var arch = Math.pow(Math.max(0, Math.sin(Math.PI * clamp(u, 0, 1))), 1.5);
+    var amp = h * (0.05 + 0.014 * i) * (0.45 + 1.0 * P.L.brown * P.B.brown);
+    var yb = h * (0.30 + 0.64 * i / (M - 1));
+    return yb - amp * arch + Math.sin(x * 0.003 + t * 0.05 + i) * 3;
+  }
+  function geoStrata(ctx, w, h, a) {
+    var L = P.L, t = P.t, mob = P.mobile;
+    var M = mob ? 7 : 9, step = 18, i, x;
+    var q = (M - 1) - fract(P.psi) * (M + 3) + 1;
+    for (i = 0; i < M; i++) {
+      var d = (i - q) / 1.1;
+      var g = Math.exp(-d * d) * L.pulse * P.B.pulse * P.glow;
+      ctx.beginPath();
+      for (x = 0; x <= w + step; x += step) {
+        var y = strataY(i, M, x, w, h, t);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w + step, h); ctx.lineTo(0, h); ctx.closePath();
+      ctx.fillStyle = rgba(g > 0.02 ? mixc(pal.ink, pal.acc, clamp(g * 1.5, 0, 1), tmpC) : pal.ink, a * (0.028 + 0.05 * g));
+      ctx.fill();
+      ctx.beginPath();
+      for (x = 0; x <= w + step; x += step) {
+        var yy = strataY(i, M, x, w, h, t);
+        if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      }
+      ctx.lineWidth = 1 + 1.2 * g;
+      ctx.strokeStyle = rgba(g > 0.02 ? mixc(pal.ink, pal.acc, clamp(g * 1.6, 0, 1), tmpD) : pal.ink, a * (0.1 + 0.55 * g));
+      ctx.stroke();
+    }
+    // band grain: motes ride the arch lines
+    var count = Math.min(GRAIN_N, Math.floor(L.room * (mob ? 260 : 520)));
+    if (count > 0) {
+      ctx.fillStyle = rgba(pal.ink, a * 0.5 * P.B.room * (0.65 + 0.35 * Math.sin(t * 0.5)));
+      ctx.beginPath();
+      for (i = 0; i < count; i++) {
+        var u = GRAIN[i * 3], v = GRAIN[i * 3 + 1], ph = GRAIN[i * 3 + 2];
+        var band = Math.floor(v * M) % M;
+        var xx = u * w;
+        var yb = strataY(band, M, xx, w, h, t) + (ph - 0.5) * h * 0.05;
+        ctx.rect(xx, yb, 1.4, 1.4);
+      }
+      ctx.fill();
+    }
+    drawStreaks(ctx, w, h, a * 0.6, 'diag', mob ? 30 : 70, 0);
+    drawRoom(ctx, w, h, a, 28, 120);
+  }
+
+  /* ripples — unwind: rings spawned at drifting points ∝ rain; swell = large soft orbs */
+  function geoRipples(ctx, w, h, a) {
+    var L = P.L, t = P.t, mob = P.mobile, i;
+    var m = Math.min(w, h);
+    // swell: soft orbs
+    var orbR = m * (0.24 + 0.4 * L.brown * P.B.brown);
+    var oa = a * (0.05 + 0.15 * L.brown * P.B.brown);
+    for (i = 0; i < 3; i++) {
+      var ox = w * (0.5 + 0.34 * Math.sin(t * 0.045 + i * 2.1)), oy = h * (0.5 + 0.3 * Math.cos(t * 0.037 + i * 1.7));
+      glowAt(ctx, ox, oy, orbR * (1 - i * 0.14), i === 1 ? pal.acc : pal.acc2, oa * (i === 1 ? 0.7 : 1));
+    }
+    // rain: rings expanding and fading
+    var K = 6, f = fract(P.phi), base = Math.floor(P.phi), s;
+    var rv = L.rain * P.B.rain;
+    if (rv > 0.005) {
+      for (s = 0; s < K; s++) {
+        var idx = base - s, p = (f + s) / K;
+        var rx = w * (0.1 + 0.8 * hash(idx * 1.7 + 0.3)), ry = h * (0.14 + 0.72 * hash(idx * 2.9 + 1.1));
+        var rad = m * 0.27 * easeOut(p), al = a * Math.pow(1 - p, 1.4) * (0.07 + 0.42 * rv) * Math.min(1, p / 0.04);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = rgba(pal.ink, al * 0.8);
+        ctx.beginPath(); ctx.arc(rx, ry, Math.max(0.5, rad), 0, TAU); ctx.stroke();
+        ctx.strokeStyle = rgba(pal.ink, al * 0.45);
+        ctx.beginPath(); ctx.arc(rx, ry, Math.max(0.5, rad * 0.7), 0, TAU); ctx.stroke();
+      }
+    }
+    drawRings(ctx, P.fx * w, P.fy * h, m * 0.46, a * 0.7, 1.1, 2.4);
+    drawRoom(ctx, w, h, a, 28, 60);
+    drawGrain(ctx, 0, 0, w, h, a * 0.55, mob ? 220 : 460, 1.4);
+  }
+
+  var GEO = { contours: geoContours, lattice: geoLattice, strata: geoStrata, ripples: geoRipples };
+  function geoOf(mode) { return GEO[(MODES[mode] || MODES.writing).geometry] || geoContours; }
+
+  function drawGeometry(ctx, w, h, a) {
+    if (a <= 0.003) return;
+    var cur = geoOf(S.mode);
+    if (S.fade >= 1 || S.prevMode == null) { cur(ctx, w, h, a); return; }
+    var prev = geoOf(S.prevMode);
+    if (prev === cur) { cur(ctx, w, h, a); return; }
+    prev(ctx, w, h, a * (1 - S.fade));
+    cur(ctx, w, h, a * S.fade);
+  }
+
+  /* ------------------------------------------------------------ ambient scene */
+  function drawAmbient(sc) {
+    if (!sc.w) return;
+    begin(sc);
+    var ctx = sc.ctx, w = sc.w, h = sc.h;
+    P.fx = S.fx; P.fy = S.fy;
+    // soft accent glow at the focal point
+    glowAt(ctx, S.fx * w, S.fy * h, Math.max(w, h) * 0.5, pal.acc, 0.07 * S.dim);
+    drawGeometry(ctx, w, h, 0.95 * S.dim);
+  }
+
+  /* ----------------------------------------------------------- session scene */
+  function drawSession(sc) {
+    if (!sc.w) return;
+    begin(sc);
+    var ctx = sc.ctx, w = sc.w, h = sc.h, b = S.breath;
+    var cx = w * 0.5, cy = h * 0.47;
+    var m = Math.min(w, h);
+    // breathing orb behind the timer
+    glowAt(ctx, cx, cy, m * (0.36 + 0.16 * b), pal.acc, 0.1 + 0.11 * b);
+    ctx.save();
+    var sca = 1 + 0.04 * b;
+    ctx.translate(cx, cy); ctx.scale(sca, sca); ctx.translate(-cx, -cy);
+    P.t = S.t + 37; P.fx = 0.5; P.fy = 0.47;
+    drawGeometry(ctx, w, h, 0.62);
+    P.t = S.t;
+    ctx.restore();
+  }
+
+  /* -------------------------------------------------------------- field scene */
+  function drawField(sc) {
+    if (!sc.w) return;
+    begin(sc);
+    var ctx = sc.ctx, w = sc.w, h = sc.h, L = P.L, B = P.B, t = P.t, i, x, g;
+    var mob = w < 500;
+    // base
+    g = ctx.createRadialGradient(w * 0.5, h * 0.46, 0, w * 0.5, h * 0.46, Math.max(w, h) * 0.8);
+    g.addColorStop(0, rgba(pal.bg2, 1));
+    g.addColorStop(1, rgba(pal.bg, 1));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    // room haze: air along the walls
+    var haze = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.3, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+    haze.addColorStop(0, rgba(pal.ink, 0));
+    haze.addColorStop(1, rgba(pal.ink, 0.02 + 0.11 * L.room * B.room));
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, w, h);
+
+    // swell (brown): three layered bands in the lower third
+    for (i = 0; i < 3; i++) {
+      var baseY = h * (0.7 + 0.07 * i), amp = h * (0.012 + 0.1 * L.brown * B.brown) * (1 - 0.18 * i);
+      var f1 = 0.011 * (mob ? 1.6 : 1);
+      ctx.beginPath();
+      for (x = 0; x <= w + 8; x += 8) {
+        var y = baseY - amp * (0.55 * Math.sin(x * f1 + t * 0.35 * (1 + 0.2 * i) + i * 1.7) + 0.45 * Math.sin(x * f1 * 0.42 - t * 0.21 + i));
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.lineWidth = 1 + 1.4 * L.brown;
+      ctx.strokeStyle = rgba(pal.acc, (0.12 + 0.5 * L.brown * B.brown) * (1 - 0.2 * i) * P.glow);
+      ctx.stroke();
+      ctx.lineTo(w + 8, h); ctx.lineTo(0, h); ctx.closePath();
+      var fg = ctx.createLinearGradient(0, baseY - amp, 0, h);
+      var fa = (0.03 + 0.3 * L.brown * B.brown) * (1 - 0.22 * i);
+      fg.addColorStop(0, rgba(i === 1 ? pal.acc : pal.acc2, fa));
+      fg.addColorStop(1, rgba(pal.acc2, 0));
+      ctx.fillStyle = fg;
+      ctx.fill();
+    }
+
+    // streaks (rain): across the whole field
+    var cap = mob ? 60 : 120, count = Math.min(cap, Math.round(L.rain * 120));
+    if (count > 0) {
+      var rb;
+      for (rb = 0; rb < 3; rb++) {
+        ctx.strokeStyle = rgba(pal.ink, (0.12 + 0.12 * rb) * B.rain * (0.5 + 0.5 * Math.min(1, L.rain * 1.5)));
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (i = rb; i < count; i += 3) {
+          var len = 14 + hash(i * 7.7) * 34, sp = 28 + hash(i * 5.3) * 42;
+          var span = h + len;
+          var sy = ((hash(i * 9.1) * span + t * sp) % span) - len;
+          var sx = hash(i * 3.1 + 0.5) * (w + 0.18 * h + 40) - 0.18 * h - 20 + sy * 0.18;
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + len * 0.18, sy + len);
+        }
+        ctx.stroke();
+      }
+    }
+
+    // room: contour + grain, inset 12px
+    drawRoom(ctx, w, h, 1, 12, 18);
+    drawGrain(ctx, 12, 12, w - 24, h - 24, 0.9, mob ? 300 : 700, 1.5);
+
+    // pulse: rings from the centre
+    var cx = w * 0.5, cy = h * 0.44, m = Math.min(w, h);
+    var env = 0.5 + 0.5 * Math.sin(P.psi * TAU - Math.PI / 2);
+    var pv = L.pulse * B.pulse * P.glow;
+    glowAt(ctx, cx, cy, m * (0.12 + 0.22 * L.pulse), pal.acc, (0.05 + 0.4 * pv) * (0.5 + 0.5 * env));
+    drawRings(ctx, cx, cy, m * 0.58, 1, 1, 3.2);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 2.5 + 1.5 * env * L.pulse, 0, TAU);
+    ctx.fillStyle = rgba(pal.acc, 0.35 + 0.6 * Math.min(1, pv + 0.1));
+    ctx.fill();
+  }
+
+  /* --------------------------------------------------------------- the loop */
+  function updateAnalyser(now) {
+    if (now - lastAudioMs < 100) return;
+    lastAudioMs = now;
+    var C = window.Cadence, an = null;
+    try { an = C && C.getAnalyser ? C.getAnalyser() : null; } catch (e) { an = null; }
+    if (!an || !an.getByteTimeDomainData) { S.level *= 0.7; S.glow = 1; return; }
+    if (an !== analyserRef || !analyserBuf) { analyserRef = an; analyserBuf = new Uint8Array(an.fftSize); }
+    an.getByteTimeDomainData(analyserBuf);
+    var sum = 0, n = analyserBuf.length;
+    for (var i = 0; i < n; i++) { var v = (analyserBuf[i] - 128) / 128; sum += v * v; }
+    var rms = Math.sqrt(sum / n);
+    S.level += (clamp(rms * 5, 0, 1) - S.level) * 0.35;
+    S.glow = 1 + 0.25 * (S.level * 2 - 1) * smooth(S.level / 0.06);
+  }
+
+  function targetFocal(v, w) {
+    if (v === 'intent') return w >= 900 ? [0.72, 0.5, 1] : [0.5, 0.28, 1];
+    if (v === 'mix') return [0.5, 0.5, 0.5];
+    if (v === 'session') return [0.5, 0.5, 0.3];
+    return [0.5, 0.5, 0.6];
+  }
+
+  function syncState(now, dt) {
+    var st = getState();
+    var mode = st.mode || 'writing';
+    var layers = st.layers || fallback.layers;
+    if (!viewSet && st.view) view = st.view;
+    if (S.mode == null) { S.mode = mode; S.prevMode = null; S.fade = 1; }
+    else if (mode !== S.mode) { S.prevMode = S.mode; S.mode = mode; S.fadeStart = now; S.fade = RM ? 1 : 0; }
+    if (S.fade < 1) S.fade = RM ? 1 : smooth((now - S.fadeStart) / (TIMING.atmosphereMs || 900));
+    var k = RM || !S.dispInit ? 1 : 1 - Math.exp(-dt / 0.18);
+    for (var i = 0; i < LAYERS.length; i++) {
+      var l = LAYERS[i], target = clamp((+layers[l] || 0) / 100, 0, 1);
+      S.disp[l] += (target - S.disp[l]) * k;
+      var age = now - S.touchT[l];
+      S.boost[l] = RM || age >= 900 ? 1 : 1 + 0.6 * Math.pow(1 - age / 900, 2);
+    }
+    S.dispInit = true;
+    var hzT = (MODES[mode] || MODES.writing).pulseHz || 0.2;
+    var w = window.innerWidth || 1200, tf = targetFocal(view, w);
+    if (RM || !S.focalInit) {
+      S.hz = hzT; S.fx = tf[0]; S.fy = tf[1]; S.dim = tf[2]; S.focalInit = true;
+    } else {
+      S.hz += (hzT - S.hz) * (1 - Math.exp(-dt / 1.2));
+      var kf = 1 - Math.exp(-dt / 0.5);
+      S.fx += (tf[0] - S.fx) * kf; S.fy += (tf[1] - S.fy) * kf; S.dim += (tf[2] - S.dim) * (1 - Math.exp(-dt / 0.6));
+    }
+    if (!RM) {
+      S.t += dt;
+      S.psi += dt * S.hz;
+      S.phi += dt * (0.25 + 1.4 * S.disp.rain);
+      S.breath = 0.5 - 0.5 * Math.cos(TAU * ((now % (TIMING.breathMs || 10000)) / (TIMING.breathMs || 10000)));
+    } else {
+      S.t = 40; S.psi = 0.35; S.phi = 3.4; S.breath = 0.5; S.glow = 1;
+    }
+    P.t = S.t; P.psi = S.psi; P.phi = S.phi; P.glow = RM ? 1 : S.glow;
+  }
+
+  function writeBreath() {
+    var el = byId('view-session');
+    if (el && view === 'session') el.style.setProperty('--breath', S.breath.toFixed(3));
+  }
+
+  var ambAcc = 1;
+  function drawVisible(dtSeconds, force) {
+    var sc;
+    ambAcc += dtSeconds;
+    if (force || ambAcc >= 1 / 30 - 0.002) {
+      ambAcc = 0;
+      sc = scenes.ambient;
+      if (sc) { if (!sc.w) resizeScene(sc); drawAmbient(sc); }
+    }
+    if (view === 'mix' && scenes.field) { sc = scenes.field; if (!sc.w) resizeScene(sc); drawField(sc); }
+    if (view === 'session' && scenes.session) { sc = scenes.session; if (!sc.w) resizeScene(sc); drawSession(sc); }
+    writeBreath();
+  }
+
+  function frame(ts) {
+    rafId = 0;
+    if (!inited || RM || document.hidden) return;
+    var now = ts || performance.now();
+    var dt = lastTs ? Math.min(0.1, (now - lastTs) / 1000) : 0.016;
+    lastTs = now;
+    refreshColors(now, false);
+    updateAnalyser(now);
+    syncState(now, dt);
+    drawVisible(dt, false);
+    schedule();
+  }
+  function schedule() {
+    if (rafId || !inited || RM || document.hidden) return;
+    rafId = requestAnimationFrame(frame);
+  }
+  function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } lastTs = 0; }
+
+  /* ------------------------------------------------------------- public API */
+  function redraw() {
+    if (!inited) return;
+    var now = performance.now();
+    refreshColors(now, true);
+    syncState(now, 0.016);
+    drawVisible(1, true);
+  }
+  function queueRedraw() {
+    if (!RM || !inited) return;
+    redraw();
+    clearTimeout(redrawTimer);
+    redrawTimer = setTimeout(redraw, 90);   // second pass picks up the settled colour tokens
+  }
+
+  function applyReducedMotion(on) {
+    on = !!on;
+    if (on === RM && inited) return;
+    RM = on;
+    if (!inited) return;
+    if (RM) { stopLoop(); S.dispInit = false; S.fade = 1; queueRedraw(); }
+    else { lastTs = 0; schedule(); }
+  }
+  function setReducedMotion(on) { applyReducedMotion(on); }
+
+  function setView(v) {
+    if (!v) return;
+    view = v; viewSet = true;
+    if (v !== 'session') { var el = byId('view-session'); if (el) el.style.removeProperty('--breath'); }
+    if (inited) { if (RM) queueRedraw(); else schedule(); }
+  }
+
+  function touch(layer) {
+    if (!layer || S.touchT[layer] === undefined) return;
+    S.touchT[layer] = performance.now();
+    if (inited && RM) queueRedraw();
+  }
+
+  function init(opts) {
+    opts = opts || {};
+    // idempotent: drop old observers, reuse the single rAF loop
+    for (var i = 0; i < observers.length; i++) { try { observers[i].disconnect(); } catch (e) { /* noop */ } }
+    observers = [];
+    scenes = {
+      ambient: makeScene(opts.ambient || byId('ambient-canvas'), 'ambient', 1.5),
+      field: makeScene(opts.field || byId('field-canvas'), 'field', 2),
+      session: makeScene(opts.session || byId('session-canvas'), 'session', 2)
+    };
+    var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var st = getState();
+    RM = st && typeof st.reducedMotion === 'boolean' ? st.reducedMotion : !!(mq && mq.matches);
+    if (st && st.view) view = st.view;
+    S.mode = null; S.dispInit = false; S.focalInit = false;
+    inited = true;
+    Object.keys(scenes).forEach(function (key) {
+      var sc = scenes[key];
+      if (!sc) return;
+      resizeScene(sc);
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(function () { resizeScene(sc); if (RM) queueRedraw(); });
+        ro.observe(sc.el);
+        observers.push(ro);
+      }
+    });
+    refreshColors(performance.now(), true);
+    stopLoop();
+    if (RM) queueRedraw(); else { redraw(); schedule(); }
+  }
+
+  /* ------------------------------------------------------------- signature */
+  function renderSignature(container, layers) {
+    container = container || byId('reflect-signature');
+    if (!container) return;
+    if (!layers) { var st = getState(); layers = st && st.layers ? st.layers : fallback.layers; }
+    var W = 320, N = 80, out = '';
+    var rows = [14, 36, 58, 80];
+    for (var s = 0; s < LAYERS.length; s++) {
+      var id = LAYERS[s], v = clamp((+layers[id] || 0) / 100, 0, 1), yc = rows[s];
+      out += '<path class="signature__base" d="M2 ' + yc + 'H318"/>';
+      var d;
+      if (v <= 0.001) {
+        d = 'M2 ' + yc + 'H318';
+      } else {
+        var amp = 2.2 + 7.6 * Math.pow(v, 0.85);
+        d = '';
+        for (var i = 0; i <= N; i++) {
+          var u = i / N, x = 2 + u * (W - 4), a = u * TAU, y;
+          if (id === 'brown') y = Math.sin(a * (1.1 + 1.5 * v) + 0.6);
+          else if (id === 'rain') y = 0.7 * Math.sin(a * (4 + 8 * v)) + 0.3 * Math.sin(a * (9.3 + 11 * v) + 1.2);
+          else if (id === 'room') y = Math.sin(a * (2 + 4 * v) + 1.1) * (0.35 + 0.65 * Math.sin(Math.PI * u));
+          else y = Math.sin(a * (1 + 2.6 * v)) * Math.pow(Math.sin(Math.PI * u), 2) * 1.15;
+          d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + (yc - amp * y).toFixed(1);
+        }
+      }
+      out += '<path class="signature__path" data-layer="' + id + '" pathLength="1" vector-effect="non-scaling-stroke" d="' + d + '"/>';
+    }
+    container.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true">' + out + '</svg>';
+  }
+
+  /* ----------------------------------------------------------- global hooks */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopLoop();
+    else if (inited) { if (RM) queueRedraw(); else { lastTs = 0; schedule(); } }
+  });
+  document.addEventListener('cadence:view', function (e) {
+    var to = e && e.detail && e.detail.to;
+    if (to) setView(to);
+  });
+  document.addEventListener('cadence:layer', function (e) {
+    var l = e && e.detail && e.detail.layer;
+    if (l && !RM) touch(l); else if (inited && RM) queueRedraw();
+  });
+  document.addEventListener('cadence:state', function (e) {
+    var st = e && e.detail && e.detail.state;
+    if (st && typeof st.reducedMotion === 'boolean' && st.reducedMotion !== RM) applyReducedMotion(st.reducedMotion);
+    else if (RM && inited) queueRedraw();
+  });
+  if (window.matchMedia) {
+    var mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var onMq = function (e) { if (!(window.Cadence && window.Cadence.getState)) applyReducedMotion(e.matches); };
+    if (mql.addEventListener) mql.addEventListener('change', onMq); else if (mql.addListener) mql.addListener(onMq);
+  }
+  window.addEventListener('resize', function () { if (inited && RM) queueRedraw(); });
+
+  window.CadenceVisuals = {
+    init: init,
+    injectGlyphs: injectGlyphs,
+    setView: setView,
+    touch: touch,
+    renderSignature: renderSignature,
+    redraw: redraw,
+    setReducedMotion: setReducedMotion
+  };
+
+  /* Glyphs are cheap and idempotent: fill them as soon as the DOM exists. */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { injectGlyphs(); });
+  else injectGlyphs();
+})();
+
+</script>
+<script>
+/* ===== motion.js ===== */
+/* Cadence — motion.js  (Motion & Interaction worker)
+   State, hydration, navigation, view choreography, mixer, timer, Web Audio synthesis.
+   Contract: spec/contract.md §3, §7.  Plain ES2019, one IIFE, one global: window.Cadence. */
+(function () {
+  'use strict';
+
+  var C = window.CadenceConfig;
+  if (!C) return;
+  var T = C.TIMING;
+  var doc = document;
+  var body = doc.body;
+
+  function $(id) { return doc.getElementById(id); }
+  function qs(sel, root) { return (root || doc).querySelector(sel); }
+  function qsa(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function copyOf(o) { var r = {}; for (var k in o) r[k] = o[k]; return r; }
+
+  /* Visuals is optional and must never be able to break the flow. */
+  function V(fn) {
+    var v = window.CadenceVisuals;
+    if (!v || typeof v[fn] !== 'function') return undefined;
+    try { return v[fn].apply(v, Array.prototype.slice.call(arguments, 1)); } catch (e) { return undefined; }
+  }
+
+  /* ------------------------------------------------------------------ copy */
+  var COPY = {};
+  (function loadCopy() {
+    var el = $('cadence-copy');
+    if (!el) return;
+    try { COPY = JSON.parse(el.textContent || '{}') || {}; } catch (e) { COPY = {}; }
+  })();
+
+  var tokenState = null; // set after state exists
+
+  function t(key, tokens) {
+    var s = Object.prototype.hasOwnProperty.call(COPY, key) ? COPY[key] : '';
+    if (typeof s !== 'string' || !s) return '';
+    return s.replace(/\{(\w+)\}/g, function (m, name) {
+      return tokens && tokens[name] !== undefined && tokens[name] !== null ? String(tokens[name]) : '';
+    });
+  }
+
+  function modeName(id) { return t('mode.' + id + '.name'); }
+
+  function focusedPhrase() {
+    var mins = Math.floor((tokenState ? tokenState.session.elapsedMs : 0) / 60000);
+    if (mins < 1) return t('time.under-minute');
+    return t(mins === 1 ? 'time.minutes.one' : 'time.minutes.other', { n: mins });
+  }
+
+  function tokensFor(el) {
+    var list = el.getAttribute('data-copy-tokens');
+    if (!list || !tokenState) return null;
+    var out = {};
+    list.split(',').forEach(function (name) {
+      name = name.trim();
+      if (name === 'mode') out.mode = modeName(tokenState.mode);
+      else if (name === 'minutes') out.minutes = tokenState.length;
+      else if (name === 'layer') out.layer = t('layer.' + (el.getAttribute('data-nudge-layer') || '') + '.short');
+      else if (name === 'focused') out.focused = focusedPhrase();
+      else if (name === 'n') out.n = el.getAttribute('data-n') || '';
+    });
+    return out;
+  }
+
+  function hydrateEl(el) {
+    var tok = tokensFor(el);
+    var k = el.getAttribute('data-copy');
+    if (k !== null) el.textContent = t(k, tok);
+    k = el.getAttribute('data-copy-aria');
+    if (k !== null) el.setAttribute('aria-label', t(k, tok));
+    k = el.getAttribute('data-copy-title');
+    if (k !== null) el.setAttribute('title', t(k, tok));
+    k = el.getAttribute('data-copy-placeholder');
+    if (k !== null) el.setAttribute('placeholder', t(k, tok));
+  }
+
+  function hydrate(root) {
+    qsa('[data-copy],[data-copy-aria],[data-copy-title],[data-copy-placeholder]', root || doc).forEach(hydrateEl);
+  }
+
+  var templateEls = [];
+  function renderTemplates() { templateEls.forEach(hydrateEl); }
+
+  /* swap an element to another copy key and re-render it */
+  function setCopy(el, key) {
+    if (!el) return;
+    if (el.getAttribute('data-copy') === key && el.getAttribute('data-copy-done') === '1') return;
+    el.setAttribute('data-copy', key);
+    el.setAttribute('data-copy-done', '1');
+    el.textContent = t(key, tokensFor(el));
+  }
+
+  /* ----------------------------------------------------------------- state */
+  var rmq = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)')) || null;
+  var AC = window.AudioContext || window.webkitAudioContext;
+
+  var state = {
+    view: 'intent',
+    dir: 'forward',
+    mode: C.DEFAULT_MODE,
+    length: C.DEFAULT_LENGTH,
+    layers: copyOf(C.MODES[C.DEFAULT_MODE].defaults),
+    mixes: {},
+    audio: { supported: !!AC, running: false, muted: false, previewing: false },
+    session: { status: 'idle', totalMs: C.DEFAULT_LENGTH * 60000, remainingMs: C.DEFAULT_LENGTH * 60000, elapsedMs: 0, outcome: null },
+    reducedMotion: !!(rmq && rmq.matches),
+    modeChangedSinceMix: false
+  };
+  Object.keys(C.MODES).forEach(function (m) { state.mixes[m] = copyOf(C.MODES[m].defaults); });
+  tokenState = state;
+  var S = state.session;
+
+  function emit(changed) {
+    try { doc.dispatchEvent(new CustomEvent('cadence:state', { detail: { state: state, changed: changed } })); } catch (e) { /* ignore */ }
+  }
+  function emitEvent(name, detail) {
+    try { doc.dispatchEvent(new CustomEvent(name, { detail: detail })); } catch (e) { /* ignore */ }
+  }
+
+  /* ------------------------------------------------------------ DOM refs */
+  var stage = $('stage');
+  var views = {};
+  C.VIEWS.forEach(function (v) { views[v] = $('view-' + v); });
+  var L = {};
+  C.LAYERS.forEach(function (id) {
+    var input = $('layer-' + id);
+    L[id] = {
+      row: $('layer-' + id + '-row'),
+      input: input,
+      slider: input ? input.closest('.slider') : null,
+      out: $('layer-' + id + '-value'),
+      word: $('layer-' + id + '-word'),
+      nudge: $('nudge-' + id),
+      touchTimer: 0
+    };
+  });
+  var el = {
+    toast: $('toast'),
+    live: $('sr-live'),
+    stepper: $('stepper'),
+    pill: $('sound-indicator'),
+    pillText: qs('.sound-pill__text', $('sound-indicator')),
+    lengthGroup: $('length-group'),
+    lengthInd: $('length-indicator'),
+    timer: $('timer'),
+    timerText: $('timer-text'),
+    ring: $('session-ring-arc'),
+    status: $('session-status'),
+    pause: $('session-pause'),
+    mute: $('session-mute'),
+    preview: $('mix-preview'),
+    previewStatus: $('mix-preview-status')
+  };
+  var baseTitle = t('meta.title') || doc.title;
+
+  /* --------------------------------------------------------------- audio */
+  var A = {
+    ctx: null, g: null, running: false, muted: false, fading: false,
+    stopTimer: 0, suspendTimer: 0, schedTimer: 0, nextDrop: 0, white: null, startToken: 0
+  };
+
+  function layerGainValue(id, value) {
+    var max = C.AUDIO.layerMax[id];
+    return value <= 0 ? 0 : max * Math.pow(value / 100, C.AUDIO.curve);
+  }
+
+  function makeNoise(ctx, seconds, kind) {
+    var sr = ctx.sampleRate, n = Math.floor(sr * seconds), i;
+    var buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    if (kind === 'white') {
+      for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+    /* brown: generate X extra samples and crossfade the tail into the head so the loop has no seam */
+    var x = Math.floor(sr * 0.25), tmp = new Float32Array(n + x), last = 0;
+    for (i = 0; i < n + x; i++) {
+      var w = Math.random() * 2 - 1;
+      last = (last + 0.02 * w) / 1.02;
+      tmp[i] = last * 3.5;
+    }
+    for (i = 0; i < n; i++) d[i] = tmp[i];
+    for (i = 0; i < x; i++) { var a = i / x; d[i] = tmp[i] * a + tmp[n + i] * (1 - a); }
+    return buf;
+  }
+
+  function loopSource(ctx, buf) {
+    var s = ctx.createBufferSource();
+    s.buffer = buf; s.loop = true;
+    return s;
+  }
+
+  function osc(ctx, type, freq) {
+    var o = ctx.createOscillator();
+    o.type = type; o.frequency.value = freq;
+    return o;
+  }
+
+  function buildGraph(ctx) {
+    var g = { layer: {} };
+    var i;
+    g.master = ctx.createGain();
+    g.master.gain.value = 0;
+    g.comp = ctx.createDynamicsCompressor();
+    g.comp.threshold.value = -10; g.comp.knee.value = 6; g.comp.ratio.value = 12;
+    g.comp.attack.value = 0.003; g.comp.release.value = 0.25;
+    g.analyser = ctx.createAnalyser();
+    g.analyser.fftSize = 256; g.analyser.smoothingTimeConstant = 0.85;
+    g.master.connect(g.comp); g.comp.connect(ctx.destination); g.master.connect(g.analyser);
+    g.chime = ctx.createGain(); g.chime.gain.value = 1; g.chime.connect(g.comp);
+
+    C.LAYERS.forEach(function (id) {
+      var lg = ctx.createGain();
+      lg.gain.value = layerGainValue(id, state.layers[id]);
+      lg.connect(g.master);
+      g.layer[id] = lg;
+    });
+
+    /* brown: looped brown noise, low-passed near 380 Hz, cutoff breathing +/-60 Hz at 0.05 Hz */
+    var brownLP = ctx.createBiquadFilter();
+    brownLP.type = 'lowpass'; brownLP.frequency.value = 380; brownLP.Q.value = 0.5;
+    var bSrc = loopSource(ctx, makeNoise(ctx, 8, 'brown'));
+    bSrc.connect(brownLP); brownLP.connect(g.layer.brown);
+    var bLfo = osc(ctx, 'sine', 0.05), bLfoG = ctx.createGain();
+    bLfoG.gain.value = 60; bLfo.connect(bLfoG); bLfoG.connect(brownLP.frequency);
+    bSrc.start(); bLfo.start();
+
+    /* rain: filtered noise bed + randomly timed droplets, all behind a 6 kHz low-pass */
+    A.white = makeNoise(ctx, 6, 'white');
+    var rainBus = ctx.createBiquadFilter();
+    rainBus.type = 'lowpass'; rainBus.frequency.value = 6000; rainBus.Q.value = 0.5;
+    rainBus.connect(g.layer.rain);
+    var rHP = ctx.createBiquadFilter(); rHP.type = 'highpass'; rHP.frequency.value = 1000;
+    var rLP = ctx.createBiquadFilter(); rLP.type = 'lowpass'; rLP.frequency.value = 5500;
+    var rBed = ctx.createGain(); rBed.gain.value = 0.6;
+    var rSrc = loopSource(ctx, A.white);
+    rSrc.connect(rHP); rHP.connect(rLP); rLP.connect(rBed); rBed.connect(rainBus);
+    rSrc.start();
+    g.rainBus = rainBus;
+
+    /* room: 100 + 150 Hz hum with slow tremolo, plus soft air */
+    var hum = ctx.createGain(); hum.gain.value = 1; hum.connect(g.layer.room);
+    var o1 = osc(ctx, 'sine', 100), o1g = ctx.createGain(); o1g.gain.value = 0.5;
+    var o2 = osc(ctx, 'sine', 150), o2g = ctx.createGain(); o2g.gain.value = 0.25;
+    o1.connect(o1g); o1g.connect(hum); o2.connect(o2g); o2g.connect(hum);
+    var tre = osc(ctx, 'sine', 0.07), treG = ctx.createGain(); treG.gain.value = 0.15;
+    tre.connect(treG); treG.connect(hum.gain);
+    var airSrc = loopSource(ctx, makeNoise(ctx, 5, 'white'));
+    var airBP = ctx.createBiquadFilter(); airBP.type = 'bandpass'; airBP.frequency.value = 600; airBP.Q.value = 0.4;
+    var airG = ctx.createGain(); airG.gain.value = 0.12;
+    airSrc.connect(airBP); airBP.connect(airG); airG.connect(g.layer.room);
+    o1.start(); o2.start(); tre.start(); airSrc.start();
+
+    /* pulse: sub sine + 2x/3x harmonics, swelling with a slow sine LFO */
+    var cfg = C.MODES[state.mode];
+    var env = ctx.createGain(); env.gain.value = 0.5; env.connect(g.layer.pulse);
+    g.pulseOsc = [];
+    [[1, 1], [2, 0.25], [3, 0.12]].forEach(function (h) {
+      var o = osc(ctx, 'sine', cfg.subHz * h[0]), og = ctx.createGain();
+      og.gain.value = h[1]; o.connect(og); og.connect(env); o.start();
+      g.pulseOsc.push({ o: o, mult: h[0] });
+    });
+    g.pulseLfo = osc(ctx, 'sine', cfg.pulseHz);
+    var pLfoG = ctx.createGain(); pLfoG.gain.value = 0.5;
+    g.pulseLfo.connect(pLfoG); pLfoG.connect(env.gain); g.pulseLfo.start();
+
+    return g;
+  }
+
+  function applyLayerGain(id) {
+    if (!A.ctx || !A.g) return;
+    A.g.layer[id].gain.setTargetAtTime(layerGainValue(id, state.layers[id]), A.ctx.currentTime, T.layerRampSec);
+  }
+
+  function applyPulseMode(instant) {
+    if (!A.ctx || !A.g) return;
+    var cfg = C.MODES[state.mode], now = A.ctx.currentTime, tc = instant ? 0.001 : 0.5;
+    A.g.pulseOsc.forEach(function (p) { p.o.frequency.setTargetAtTime(cfg.subHz * p.mult, now, tc); });
+    A.g.pulseLfo.frequency.setTargetAtTime(cfg.pulseHz, now, tc);
+  }
+
+  function dropAt(when) {
+    var ctx = A.ctx, g = A.g;
+    var src = ctx.createBufferSource(); src.buffer = A.white;
+    var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2500 + Math.random() * 4500; bp.Q.value = 4;
+    var env = ctx.createGain(), peak = 0.05 + Math.random() * 0.1;
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.linearRampToValueAtTime(peak, when + 0.002);
+    env.gain.exponentialRampToValueAtTime(0.0001, when + 0.027);
+    src.connect(bp); bp.connect(env);
+    var out = env;
+    if (ctx.createStereoPanner) {
+      var pan = ctx.createStereoPanner(); pan.pan.value = (Math.random() * 2 - 1) * 0.6;
+      env.connect(pan); out = pan;
+    }
+    out.connect(g.rainBus);
+    src.start(when, Math.random() * (A.white.duration - 0.1), 0.03);
+    src.onended = function () { try { out.disconnect(); bp.disconnect(); } catch (e) { /* ignore */ } };
+  }
+
+  function schedule() {
+    if (!A.ctx || !A.g || A.ctx.state !== 'running') return;
+    var now = A.ctx.currentTime, v = state.layers.rain;
+    if (v <= 0) { A.nextDrop = now; return; }
+    var rate = 4 + 0.24 * v;
+    if (A.nextDrop < now) A.nextDrop = now;
+    while (A.nextDrop < now + 0.2) {
+      dropAt(A.nextDrop);
+      A.nextDrop += -Math.log(1 - Math.random()) / rate;
+    }
+  }
+  function startScheduler() { if (!A.schedTimer) A.schedTimer = setInterval(schedule, 100); }
+  function stopScheduler() { if (A.schedTimer) { clearInterval(A.schedTimer); A.schedTimer = 0; } }
+
+  function userActivated() {
+    var ua = navigator.userActivation;
+    return !ua || ua.hasBeenActive || ua.isActive;
+  }
+
+  function audioStart() {
+    if (!AC) {
+      state.audio.supported = false;
+      renderAudio(); Cadence.toast('toast.audio-unsupported');
+      return Promise.resolve(false);
+    }
+    if (A.running) return Promise.resolve(true);
+    if (!userActivated()) { Cadence.toast('toast.audio-blocked'); return Promise.resolve(false); }
+    var ctx = A.ctx;
+    try {
+      if (!ctx) { ctx = new AC(); A.ctx = ctx; A.g = buildGraph(ctx); }
+    } catch (e) {
+      A.ctx = null; A.g = null;
+      state.audio.supported = false;
+      renderAudio(); Cadence.toast('toast.audio-unsupported');
+      return Promise.resolve(false);
+    }
+    clearTimeout(A.stopTimer); clearTimeout(A.suspendTimer);
+    A.fading = false;
+    var token = ++A.startToken;
+    var resumed;
+    try {
+      resumed = ctx.state === 'running' ? Promise.resolve() : Promise.race([
+        ctx.resume(),
+        new Promise(function (res) { setTimeout(res, 1500); })
+      ]);
+    } catch (e) { resumed = Promise.resolve(); }
+    return resumed.then(function () {
+      if (token !== A.startToken) return A.running;
+      if (ctx.state !== 'running') throw new Error('suspended');
+      A.running = true; A.muted = false;
+      state.audio.running = true; state.audio.muted = false;
+      var now = ctx.currentTime;
+      A.g.master.gain.setTargetAtTime(C.AUDIO.masterGain, now, 0.4);
+      C.LAYERS.forEach(applyLayerGain);
+      applyPulseMode(true);
+      A.nextDrop = now;
+      schedule(); startScheduler();
+      renderAudio(); emit(['audio']);
+      return true;
+    }).catch(function () {
+      if (token === A.startToken) { renderAudio(); Cadence.toast('toast.audio-blocked'); }
+      return false;
+    });
+  }
+
+  function audioStop(extraMs) {
+    A.startToken++;
+    var wasRunning = A.running;
+    A.running = false; A.muted = false;
+    state.audio.running = false; state.audio.muted = false; state.audio.previewing = false;
+    if (A.ctx && A.g && (wasRunning || A.fading)) {
+      var ctx = A.ctx, g = A.g;
+      A.fading = true;
+      g.master.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
+      clearTimeout(A.stopTimer); clearTimeout(A.suspendTimer);
+      A.stopTimer = setTimeout(function () {
+        try { g.master.gain.cancelScheduledValues(ctx.currentTime); g.master.gain.setValueAtTime(0, ctx.currentTime); } catch (e) { /* ignore */ }
+        stopScheduler();
+        A.suspendTimer = setTimeout(function () {
+          A.fading = false;
+          if (!A.running && ctx.state === 'running') { try { ctx.suspend(); } catch (e) { /* ignore */ } }
+        }, 250 + (extraMs || 0));
+      }, 1500);
+    }
+    renderAudio(); emit(['audio']);
+  }
+
+  function audioSetMuted(b) {
+    if (!A.running || !A.ctx) return;
+    A.muted = !!b; state.audio.muted = !!b;
+    A.g.master.gain.setTargetAtTime(b ? 0 : C.AUDIO.masterGain, A.ctx.currentTime, b ? 0.1 : 0.15);
+    renderAudio(); emit(['audio']);
+  }
+
+  function chime() {
+    if (!A.running || A.muted || !A.ctx || A.ctx.state !== 'running') return;
+    var ctx = A.ctx, now = ctx.currentTime;
+    var env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.08, now + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+    env.connect(A.g.chime);
+    [523.25, 783.99].forEach(function (f, i) {
+      var o = osc(ctx, 'sine', f), og = ctx.createGain();
+      og.gain.value = i ? 0.7 : 1; o.connect(og); og.connect(env);
+      o.start(now); o.stop(now + 3);
+      o.onended = function () { try { og.disconnect(); } catch (e) { /* ignore */ } };
+    });
+    return true;
+  }
+
+  /* ------------------------------------------------------- derived UI */
+  function levelKey(v) {
+    var w = C.LEVEL_WORDS;
+    for (var i = 0; i < w.length; i++) if (v <= w[i].max) return w[i].key;
+    return w[w.length - 1].key;
+  }
+
+  function paintLayer(id) {
+    var ui = L[id], v = state.layers[id], r = Math.round(v);
+    if (ui.slider) ui.slider.style.setProperty('--fill', v + '%');
+    if (ui.out && ui.out.textContent !== String(r)) ui.out.textContent = r;
+    if (ui.input && Number(ui.input.value) !== r) ui.input.value = r;
+    var key = levelKey(r);
+    if (ui.word && ui.word.getAttribute('data-copy') !== key) {
+      ui.word.setAttribute('data-copy', key);
+      ui.word.textContent = t(key);
+      if (!state.reducedMotion) {
+        ui.word.classList.remove('is-swapped');
+        void ui.word.offsetWidth;
+        ui.word.classList.add('is-swapped');
+      }
+    }
+    if (ui.input) ui.input.setAttribute('aria-valuetext', r + ', ' + t(key));
+    if (ui.nudge) ui.nudge.style.setProperty('--level', v + '%');
+  }
+
+  function renderLayers() { C.LAYERS.forEach(paintLayer); }
+
+  function renderAudio() {
+    var a = state.audio, on = a.running && !a.muted;
+    if (el.pill) { el.pill.setAttribute('data-state', on ? 'on' : 'off'); setCopy(el.pillText, on ? 'header.sound.on' : 'header.sound.off'); }
+    if (el.preview) {
+      var playing = a.previewing && a.running;
+      el.preview.setAttribute('data-state', playing ? 'playing' : 'idle');
+      el.preview.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      setCopy(qs('.btn__label', el.preview), playing ? 'mix.preview.stop' : 'mix.preview.start');
+      setCopy(el.previewStatus, playing ? 'mix.preview.status.playing' : 'mix.preview.status.idle');
+    }
+    if (el.mute) {
+      var ms = !a.running ? 'off' : a.muted ? 'muted' : 'on';
+      el.mute.setAttribute('data-state', ms);
+      el.mute.setAttribute('aria-pressed', ms === 'muted' ? 'true' : 'false');
+      setCopy(qs('.ctl__label', el.mute), ms === 'off' ? 'session.sound-start' : ms === 'muted' ? 'session.unmute' : 'session.mute');
+    }
+  }
+
+  function fmt(totalSec) {
+    totalSec = Math.max(0, totalSec);
+    var m = Math.floor(totalSec / 60), s = totalSec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  var lastRingOffset = -1, lastTimerText = '', lastTimerState = '', lastStatusKey = '';
+  function renderTimer() {
+    var secs = Math.ceil(S.remainingMs / 1000);
+    var text = fmt(secs);
+    if (text !== lastTimerText) {
+      lastTimerText = text;
+      if (el.timerText) el.timerText.textContent = text;
+      if (S.status === 'running' || S.status === 'paused') doc.title = text + ' \u00b7 ' + (t('brand.name') || 'Cadence');
+    }
+    var progress = S.totalMs > 0 ? clamp(S.elapsedMs / S.totalMs, 0, 1) : 0;
+    var off = 1 - progress;
+    if (el.ring && Math.abs(off - lastRingOffset) > 0.0002) { lastRingOffset = off; el.ring.style.strokeDashoffset = String(off); }
+    var finishing = (S.status === 'running' || S.status === 'paused') && S.remainingMs <= 60000;
+    var ts = S.status === 'paused' ? 'paused' : finishing ? 'finishing' : 'running';
+    if (ts !== lastTimerState) { lastTimerState = ts; if (el.timer) el.timer.setAttribute('data-state', ts); }
+    var sk = 'session.status.' + ts;
+    if (sk !== lastStatusKey) { lastStatusKey = sk; setCopy(el.status, sk); }
+  }
+
+  function renderControls() {
+    if (!el.pause) return;
+    var paused = S.status === 'paused';
+    el.pause.setAttribute('data-state', paused ? 'paused' : 'running');
+    setCopy(qs('.ctl__label', el.pause), paused ? 'session.resume' : 'session.pause');
+  }
+
+  function renderStepper() {
+    var cur = C.STEP_OF_VIEW[state.view], refl = state.view === 'reflection';
+    for (var i = 1; i <= 3; i++) {
+      var item = qs('.stepper__item[data-step="' + i + '"]');
+      var btn = $('stepper-' + i);
+      if (item) item.setAttribute('data-state', refl ? 'done' : i < cur ? 'done' : i === cur ? 'current' : 'todo');
+      if (btn) {
+        if (i === cur) btn.setAttribute('aria-current', 'step'); else btn.removeAttribute('aria-current');
+        if (i === 3) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
+      }
+    }
+    if (el.stepper) el.stepper.style.setProperty('--stepper-progress', String(refl ? 1 : (cur - 1) / 2));
+  }
+
+  function syncChecked(container) {
+    if (!container) return;
+    qsa('input[type="radio"]', container).forEach(function (inp) {
+      var lab = inp.closest('label');
+      if (lab) lab.classList.toggle('is-checked', inp.checked);
+    });
+  }
+
+  function syncInputs() {
+    var m = $('mode-' + state.mode), l = $('length-' + state.length);
+    if (m) m.checked = true;
+    if (l) l.checked = true;
+    syncChecked($('mode-group')); syncChecked(el.lengthGroup);
+  }
+
+  function updateIndicator(instant) {
+    var g = el.lengthGroup, ind = el.lengthInd, inp = $('length-' + state.length);
+    if (!g || !ind || !inp) return;
+    var lab = inp.closest('label');
+    if (!lab || !lab.offsetWidth) return;
+    if (instant) g.classList.add('is-instant');
+    g.style.setProperty('--ind-x', lab.offsetLeft + 'px');
+    g.style.setProperty('--ind-w', lab.offsetWidth + 'px');
+    if (instant) { void ind.offsetWidth; g.classList.remove('is-instant'); }
+  }
+
+  function renderSessionIdle() {
+    if (S.status === 'idle') {
+      S.totalMs = state.length * 60000; S.remainingMs = S.totalMs; S.elapsedMs = 0;
+    }
+  }
+
+  function renderAll() {
+    renderStepper(); renderLayers(); renderAudio(); renderControls(); renderTemplates(); renderTimer();
+    syncInputs();
+  }
+
+  /* ------------------------------------------------------------- toast */
+  var toastT1 = 0, toastT2 = 0;
+  function showToast(text) {
+    var tEl = el.toast;
+    if (!tEl || !text) return;
+    clearTimeout(toastT1); clearTimeout(toastT2);
+    tEl.textContent = text;
+    tEl.hidden = false;
+    void tEl.offsetWidth;
+    tEl.classList.add('is-visible');
+    toastT1 = setTimeout(function () {
+      tEl.classList.remove('is-visible');
+      toastT2 = setTimeout(function () { tEl.hidden = true; }, state.reducedMotion ? 30 : 260);
+    }, T.toastMs);
+  }
+
+  /* --------------------------------------------------------- mix logic */
+  var glide = null;
+  function cancelGlide(snap) {
+    if (!glide) return;
+    cancelAnimationFrame(glide.raf);
+    if (snap) {
+      C.LAYERS.forEach(function (id) { state.layers[id] = glide.to[id]; paintLayer(id); applyLayerGain(id); });
+    }
+    glide = null;
+  }
+
+  function glideTo(target, ms) {
+    cancelGlide(false);
+    if (state.reducedMotion || !ms) {
+      C.LAYERS.forEach(function (id) { state.layers[id] = target[id]; paintLayer(id); applyLayerGain(id); });
+      return;
+    }
+    var g = glide = { from: copyOf(state.layers), to: copyOf(target), t0: performance.now(), raf: 0 };
+    function step(now) {
+      if (glide !== g) return;
+      var p = clamp((now - g.t0) / ms, 0, 1), e = 1 - Math.pow(1 - p, 3);
+      C.LAYERS.forEach(function (id) {
+        state.layers[id] = p >= 1 ? g.to[id] : g.from[id] + (g.to[id] - g.from[id]) * e;
+        paintLayer(id); applyLayerGain(id);
+      });
+      if (p < 1) g.raf = requestAnimationFrame(step); else glide = null;
+    }
+    g.raf = requestAnimationFrame(step);
+  }
+
+  function markTouched(id) {
+    var ui = L[id];
+    if (!ui || !ui.row) return;
+    ui.row.classList.add('is-touched');
+    clearTimeout(ui.touchTimer);
+    ui.touchTimer = setTimeout(function () { ui.row.classList.remove('is-touched'); }, 600);
+  }
+
+  function setLayer(id, value, source) {
+    if (!L[id]) return;
+    var v = clamp(Math.round(Number(value) || 0), 0, 100);
+    cancelGlide(true);
+    state.layers[id] = v;
+    state.mixes[state.mode][id] = v;
+    paintLayer(id); applyLayerGain(id); markTouched(id);
+    V('touch', id);
+    emitEvent('cadence:layer', { layer: id, value: v, source: source || 'slider' });
+    emit(['layers']);
+  }
+
+  function setMode(id) {
+    if (!C.MODES[id] || id === state.mode) return;
+    state.mode = id;
+    body.setAttribute('data-mode', id);
+    state.modeChangedSinceMix = true;
+    syncInputs();
+    glideTo(state.mixes[id], T.sliderTweenMs);
+    applyPulseMode(false);
+    renderTemplates();
+    C.LAYERS.forEach(function (l) { emitEvent('cadence:layer', { layer: l, value: state.mixes[id][l], source: 'mode' }); });
+    emit(['mode', 'layers']);
+  }
+
+  function setLength(n) {
+    n = Number(n);
+    if (C.LENGTHS.indexOf(n) < 0 || n === state.length) { syncInputs(); return; }
+    state.length = n;
+    renderSessionIdle();
+    syncInputs(); updateIndicator(false); renderTemplates(); renderTimer();
+    emit(['length']);
+  }
+
+  function resetMix() {
+    state.mixes[state.mode] = copyOf(C.MODES[state.mode].defaults);
+    glideTo(state.mixes[state.mode], T.sliderTweenMs);
+    C.LAYERS.forEach(function (l) {
+      markTouched(l); V('touch', l);
+      emitEvent('cadence:layer', { layer: l, value: state.mixes[state.mode][l], source: 'reset' });
+    });
+    emit(['layers']);
+    Cadence.toast('toast.reset', { mode: modeName(state.mode) });
+  }
+
+  /* ------------------------------------------------------------ views */
+  var enterTimer = 0, leaveTimer = 0, fromElPinned = null;
+
+  function resetViewClasses() {
+    clearTimeout(enterTimer); clearTimeout(leaveTimer);
+    C.VIEWS.forEach(function (v) {
+      var n = views[v];
+      n.classList.remove('is-leaving', 'is-entering', 'is-boot');
+      n.style.left = ''; n.style.top = ''; n.style.width = ''; n.style.right = '';
+    });
+  }
+
+  function focusHeading(view) {
+    var h = qs('[tabindex="-1"]', view);
+    if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+
+  function showView(view, opts) {
+    opts = opts || {};
+    var from = state.view, boot = !!opts.boot;
+    var order = C.VIEWS.indexOf(view) < C.VIEWS.indexOf(from) ? 'back' : 'forward';
+    var dir = boot ? 'forward' : order;
+    var toEl = views[view], fromEl = views[from];
+    var rm = state.reducedMotion;
+
+    state.dir = dir;
+    if (stage) stage.setAttribute('data-dir', dir);
+    resetViewClasses();
+
+    if (!boot && from !== view) {
+      emitEvent('cadence:view', { from: from, to: view, dir: dir });
+      if (!rm) {
+        /* pin the leaving view where it stands so it can float without jumping */
+        var l = fromEl.offsetLeft, tp = fromEl.offsetTop, w = fromEl.offsetWidth;
+        fromEl.style.left = l + 'px'; fromEl.style.top = tp + 'px';
+        fromEl.style.width = w + 'px'; fromEl.style.right = 'auto';
+        fromEl.classList.add('is-leaving');
+        leaveTimer = setTimeout(function () {
+          fromEl.classList.remove('is-leaving');
+          fromEl.style.left = ''; fromEl.style.top = ''; fromEl.style.width = ''; fromEl.style.right = '';
+        }, T.viewLeaveMs + 80);
+      }
+      fromEl.classList.remove('is-active');
+    }
+
+    C.VIEWS.forEach(function (v) {
+      if (v !== view && v !== from) views[v].classList.remove('is-active');
+      views[v].inert = v !== view;
+    });
+    if (from !== view) fromEl.classList.remove('is-active');
+
+    state.view = view;
+    body.setAttribute('data-view', view);
+    toEl.classList.add('is-active');
+    var idx = 0;
+    qsa('[data-motion~="rise"]', toEl).forEach(function (n) { n.style.setProperty('--i', String(idx++)); });
+    qsa('.signature__path', toEl).forEach(function (n, i) { n.style.setProperty('--k', String(i)); });
+    void toEl.offsetWidth;
+    toEl.classList.add('is-entering');
+    if (boot) toEl.classList.add('is-boot');
+    enterTimer = setTimeout(function () { toEl.classList.remove('is-entering', 'is-boot'); }, 1400);
+
+    if (!boot) {
+      try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+      if (!opts.noFocus) focusHeading(toEl);
+    }
+    try { history.replaceState(null, '', '#' + view); } catch (e) { /* file:// or sandboxed: ignore */ }
+
+    V('setView', view);
+    renderStepper();
+    if (view === 'intent') updateIndicator(true);
+    emit(['view']);
+  }
+
+  stage && stage.addEventListener('animationend', function (e) {
+    var v = e.target && e.target.closest ? e.target.closest('.view') : null;
+    if (!v || !v.classList.contains('is-entering')) return;
+    clearTimeout(v._cdEnd);
+    v._cdEnd = setTimeout(function () {
+      var busy = false;
+      if (v.getAnimations) {
+        busy = v.getAnimations({ subtree: true }).some(function (a) {
+          return a.playState === 'running' || a.playState === 'pending';
+        });
+      }
+      if (!busy) { clearTimeout(enterTimer); v.classList.remove('is-entering', 'is-boot'); }
+    }, 40);
+  });
+
+  /* public goto: always lands in a coherent state */
+  function goto(view) {
+    if (C.VIEWS.indexOf(view) < 0) return;
+    if (view === state.view) return;
+    if (view === 'session') { startSession(); return; }
+    if (view === 'reflection') {
+      if (S.status === 'running' || S.status === 'paused') { finish({ early: true }); return; }
+      fillReflection('early'); enter('reflection'); return;
+    }
+    if (state.view === 'session') endSession(false);
+    enter(view);
+  }
+
+  /* every route into a view goes through here */
+  function enter(view, opts) {
+    var from = state.view;
+    if (view !== 'session' && A.running) audioStop();
+    if (from === 'reflection' && view !== 'reflection' && S.status === 'complete') {
+      S.status = 'idle'; S.outcome = null; S.totalMs = state.length * 60000; S.remainingMs = S.totalMs; S.elapsedMs = 0;
+      lastTimerText = ''; lastTimerState = ''; lastStatusKey = ''; renderTimer();
+    }
+    showView(view, opts);
+    if (view === 'mix' && from !== 'mix' && state.modeChangedSinceMix) {
+      state.modeChangedSinceMix = false;
+      setTimeout(function () { if (state.view === 'mix') Cadence.toast('toast.mode-applied', { mode: modeName(state.mode) }); }, 520);
+    }
+    if (view === 'session') renderTimer();
+  }
+
+  /* user-initiated navigation (buttons, stepper) */
+  function navigate(target) {
+    if (target === state.view || C.VIEWS.indexOf(target) < 0 || target === 'session') return;
+    if (state.view === 'session') {
+      endSession(true, target);
+      return;
+    }
+    enter(target);
+  }
+
+  /* ----------------------------------------------------------- session */
+  var ticker = 0, lastNow = 0, milestones = [], mPtr = 0;
+
+  function buildMilestones() {
+    var totalSec = Math.round(S.totalMs / 1000), list = [], s;
+    for (s = Math.floor((totalSec - 1) / 300) * 300; s >= 300; s -= 300) list.push(s);
+    if (list.indexOf(120) < 0) list.push(120);
+    if (list.indexOf(60) < 0) list.push(60);
+    milestones = list.filter(function (x) { return x < totalSec; }).sort(function (a, b) { return b - a; });
+    mPtr = 0;
+    var rem = Math.ceil(S.remainingMs / 1000);
+    while (mPtr < milestones.length && milestones[mPtr] > rem) mPtr++;
+  }
+
+  function checkMilestones() {
+    var rem = Math.ceil(S.remainingMs / 1000);
+    while (mPtr < milestones.length && milestones[mPtr] >= rem) {
+      var m = milestones[mPtr++];
+      if (m - rem <= 2 && el.live) {
+        el.live.textContent = m === 60 ? t('session.milestone.one') : t('session.milestone', { n: m / 60 });
+      }
+    }
+  }
+
+  function startTicker() {
+    clearInterval(ticker);
+    lastNow = performance.now();
+    ticker = setInterval(tick, T.tickMs);
+  }
+  function stopTicker() { clearInterval(ticker); ticker = 0; }
+
+  function tick() {
+    var now = performance.now(), dt = now - lastNow;
+    lastNow = now;
+    if (S.status !== 'running') return;
+    S.elapsedMs = Math.min(S.totalMs, S.elapsedMs + dt);
+    S.remainingMs = S.totalMs - S.elapsedMs;
+    renderTimer(); checkMilestones();
+    emitEvent('cadence:tick', { remainingMs: S.remainingMs, elapsedMs: S.elapsedMs });
+    if (S.remainingMs <= 0) finish({ early: false });
+  }
+
+  function beginClock() {
+    S.status = 'running'; S.outcome = null;
+    S.totalMs = state.length * 60000; S.remainingMs = S.totalMs; S.elapsedMs = 0;
+    lastTimerText = ''; lastTimerState = ''; lastStatusKey = '';
+    /* restart the ring from empty without sweeping backwards */
+    if (el.ring) {
+      el.ring.style.transition = 'none';
+      el.ring.style.strokeDashoffset = '1'; lastRingOffset = 1;
+      void el.ring.getBoundingClientRect();
+      el.ring.style.transition = '';
+    }
+    buildMilestones(); renderControls(); renderTimer(); startTicker();
+  }
+
+  function startSession(opts) {
+    opts = opts || {};
+    if (S.status === 'running' || S.status === 'paused') { if (state.view !== 'session') enter('session'); return; }
+    /* audio first, synchronously, so the AudioContext is born inside the user's click */
+    var audioP = null;
+    if (!opts.silent && !A.running) audioP = audioStart();
+    else if (A.running) state.audio.previewing = false;
+    beginClock();
+    enter('session');
+    emit(['session', 'audio']);
+    renderAudio();
+    return audioP;
+  }
+
+  function endSession(withToast, thenView) {
+    stopTicker();
+    S.status = 'idle'; S.outcome = null;
+    S.totalMs = state.length * 60000; S.remainingMs = S.totalMs; S.elapsedMs = 0;
+    lastTimerText = ''; lastTimerState = ''; lastStatusKey = '';
+    doc.title = baseTitle;
+    if (A.running) audioStop();
+    renderControls(); renderTimer();
+    if (withToast) Cadence.toast('toast.session-ended-back');
+    if (thenView !== undefined) enter(thenView || 'mix');
+    emit(['session']);
+  }
+
+  function togglePause() {
+    if (S.status === 'running') {
+      S.status = 'paused';
+    } else if (S.status === 'paused') {
+      S.status = 'running'; lastNow = performance.now();
+    } else return;
+    renderControls(); renderTimer();
+    emit(['session']);
+  }
+
+  function toggleMute() {
+    if (!A.running) { audioStart(); return; }
+    audioSetMuted(!A.muted);
+  }
+
+  function fillReflection(outcome) {
+    var card = $('reflect-card');
+    if (card) card.setAttribute('data-outcome', outcome);
+    setCopy($('reflect-eyebrow'), 'reflect.eyebrow.' + outcome);
+    setCopy($('reflect-title'), 'reflect.title.' + outcome);
+    setCopy($('reflect-body'), 'reflect.body.' + outcome);
+    var secs = Math.floor(S.elapsedMs / 1000);
+    var f = $('reflect-stat-focused'); if (f) f.textContent = fmt(secs);
+    var m = $('reflect-stat-mode'); if (m) m.textContent = modeName(state.mode);
+    var mx = $('reflect-stat-mix');
+    if (mx) {
+      mx.textContent = C.LAYERS.map(function (id) { return t('layer.' + id + '.short') + ' ' + Math.round(state.layers[id]); }).join(' \u00b7 ');
+    }
+    var sig = $('reflect-signature');
+    if (sig) {
+      var snap = {}; C.LAYERS.forEach(function (id) { snap[id] = Math.round(state.layers[id]); });
+      V('renderSignature', sig, snap);
+    }
+    /* fresh slate for feel + note */
+    qsa('input[name="feel"]').forEach(function (i) { i.checked = false; });
+    syncChecked($('reflect-feel'));
+    var note = $('reflect-note'); if (note) note.value = '';
+    var saved = $('reflect-saved'); if (saved) saved.hidden = true;
+    clearTimeout(savedTimer);
+    renderTemplates();
+    hydrateEl($('reflect-body'));
+  }
+
+  function finish(opts) {
+    var early = !opts || opts.early !== false;
+    if (S.status === 'complete') return;
+    stopTicker();
+    if (!early) { S.elapsedMs = S.totalMs; S.remainingMs = 0; }
+    S.status = 'complete'; S.outcome = early ? 'early' : 'complete';
+    var chimed = !!chime();
+    audioStop(chimed ? 3000 : 0);
+    doc.title = baseTitle;
+    lastTimerText = ''; lastTimerState = ''; lastStatusKey = '';
+    renderTimer(); renderControls();
+    fillReflection(S.outcome);
+    enter('reflection');
+    if (el.live) el.live.textContent = t('session.complete.announce');
+    emit(['session']);
+  }
+
+  function fastForward(ms) {
+    if (S.status !== 'running' && S.status !== 'paused') return;
+    S.remainingMs = Math.max(0, S.remainingMs - (Number(ms) || 0));
+    S.elapsedMs = S.totalMs - S.remainingMs;
+    renderTimer(); checkMilestones();
+    if (S.remainingMs <= 0) finish({ early: false });
+    else emit(['session']);
+  }
+
+  function previewEnding() {
+    if (S.status !== 'running' && S.status !== 'paused') return;
+    S.remainingMs = Math.min(S.remainingMs, T.previewCompleteMs);
+    S.elapsedMs = S.totalMs - S.remainingMs;
+    if (S.status === 'paused') { S.status = 'running'; lastNow = performance.now(); renderControls(); }
+    renderTimer(); checkMilestones();
+    emit(['session']);
+  }
+
+  /* ----------------------------------------------------- reflection notes */
+  var savedTimer = 0;
+  function saveReflection() {
+    var feelEl = qs('input[name="feel"]:checked');
+    var noteEl = $('reflect-note');
+    var rec = {
+      ts: Date.now(), mode: state.mode, length: state.length, elapsedMs: Math.round(S.elapsedMs),
+      feel: feelEl ? feelEl.value : null, note: noteEl ? noteEl.value.trim() : ''
+    };
+    var ok = false;
+    try {
+      var key = C.STORAGE.notes, arr = JSON.parse(window.localStorage.getItem(key) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      arr.unshift(rec);
+      window.localStorage.setItem(key, JSON.stringify(arr.slice(0, 50)));
+      ok = true;
+    } catch (e) { ok = false; }
+    var saved = $('reflect-saved');
+    if (ok && saved) {
+      saved.hidden = false;
+      clearTimeout(savedTimer);
+      savedTimer = setTimeout(function () { saved.hidden = true; }, 3000);
+    }
+  }
+
+  /* -------------------------------------------------------------- events */
+  function bind() {
+    doc.addEventListener('change', function (e) {
+      var tg = e.target;
+      if (!tg || tg.tagName !== 'INPUT') return;
+      if (tg.name === 'mode') setMode(tg.value);
+      else if (tg.name === 'length') setLength(tg.value);
+      else if (tg.name === 'feel') syncChecked($('reflect-feel'));
+      if (tg.name === 'mode' || tg.name === 'length') syncChecked(tg.closest('fieldset'));
+    });
+
+    qsa('.slider__input').forEach(function (inp) {
+      inp.addEventListener('input', function () { setLayer(inp.getAttribute('data-layer'), inp.value, 'slider'); });
+    });
+
+    doc.addEventListener('click', function (e) {
+      var tg = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!tg) return;
+      var id = tg.id;
+      if (tg.hasAttribute('data-nudge-layer')) {
+        var lid = tg.getAttribute('data-nudge-layer'), dir = Number(tg.getAttribute('data-nudge-dir')) || 0;
+        setLayer(lid, clamp(Math.round(state.layers[lid]) + dir * T.nudgeStep, 0, 100), 'nudge');
+        return;
+      }
+      if (tg.getAttribute('aria-disabled') === 'true') return;
+      switch (id) {
+        case 'intent-next': navigate('mix'); break;
+        case 'mix-reset': resetMix(); break;
+        case 'mix-preview':
+          if (state.audio.previewing && A.running) audioStop();
+          else audioStart().then(function (ok) { if (ok) { state.audio.previewing = true; renderAudio(); emit(['audio']); } });
+          break;
+        case 'mix-begin': startSession(); break;
+        case 'session-pause': togglePause(); break;
+        case 'session-mute': toggleMute(); break;
+        case 'session-back': endSession(true, 'mix'); break;
+        case 'session-preview-complete': previewEnding(); break;
+        case 'session-finish': finish({ early: true }); break;
+        case 'reflect-save': saveReflection(); break;
+        case 'reflect-again': endSession(false, 'mix'); break;
+        case 'reflect-restart': endSession(false, 'intent'); break;
+        default:
+          if (tg.hasAttribute('data-goto')) navigate(tg.getAttribute('data-goto'));
+      }
+    });
+
+    doc.addEventListener('keydown', function (e) {
+      if (state.view !== 'session' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      var tg = e.target, tag = tg && tg.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tg && tg.isContentEditable)) return;
+      var k = e.key, onCtl = tag === 'BUTTON' || tag === 'A'; /* Space/Enter keep their native job on a focused control */
+      if ((k === ' ' || k === 'Spacebar') && !onCtl) { e.preventDefault(); togglePause(); }
+      else if (k === 'p' || k === 'P') { e.preventDefault(); togglePause(); }
+      else if (k === 'm' || k === 'M') { e.preventDefault(); toggleMute(); }
+    });
+
+    if (rmq) {
+      var onRm = function () {
+        state.reducedMotion = !!rmq.matches;
+        if (state.reducedMotion) { cancelGlide(true); resetViewClasses(); }
+        V('setReducedMotion', state.reducedMotion);
+        emit(['reducedMotion']);
+      };
+      if (rmq.addEventListener) rmq.addEventListener('change', onRm); else if (rmq.addListener) rmq.addListener(onRm);
+    }
+
+    if (window.ResizeObserver && el.lengthGroup) {
+      new ResizeObserver(function () { updateIndicator(true); }).observe(el.lengthGroup);
+    } else {
+      window.addEventListener('resize', function () { updateIndicator(true); });
+    }
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { updateIndicator(true); });
+
+    window.addEventListener('hashchange', function () {
+      var h = (location.hash || '').replace('#', '');
+      if (C.VIEWS.indexOf(h) < 0 || h === state.view) return;
+      if (h === 'intent' || h === 'mix') navigate(h);
+    });
+    doc.addEventListener('visibilitychange', function () { if (!doc.hidden) tick(); });
+  }
+
+  /* ----------------------------------------------------------- public API */
+  var Cadence = window.Cadence = {
+    getState: function () { return state; },
+    goto: goto,
+    setMode: setMode,
+    setLength: setLength,
+    setLayer: setLayer,
+    startSession: startSession,
+    finish: finish,
+    fastForward: fastForward,
+    t: t,
+    toast: function (key, tokens) { showToast(t(key, tokens)); },
+    getAnalyser: function () { return A.g ? A.g.analyser : null; },
+    audio: {
+      start: audioStart,
+      stop: function () { audioStop(); },
+      setMuted: audioSetMuted,
+      isRunning: function () { return A.running; },
+      get ctx() { return A.ctx; },
+      get limiter() { return A.g ? A.g.comp : null; },
+      get master() { return A.g ? A.g.master : null; }
+    }
+  };
+
+  /* ------------------------------------------------------------------ boot */
+  function boot() {
+    /* 1. hydrate copy */
+    hydrate(doc);
+    templateEls = qsa('[data-copy-tokens]');
+    qsa('[data-copy]').forEach(function (n) { n.setAttribute('data-copy-done', '1'); });
+    if (COPY['meta.title']) doc.title = COPY['meta.title'];
+    baseTitle = doc.title;
+    var md = qs('meta[name="description"]');
+    if (md && COPY['meta.description']) md.setAttribute('content', COPY['meta.description']);
+    /* 2. glyphs */
+    V('injectGlyphs', doc);
+    /* 3. bind, 4. visuals */
+    bind();
+    V('init', { ambient: $('ambient-canvas'), field: $('field-canvas'), session: $('session-canvas') });
+    V('setReducedMotion', state.reducedMotion);
+    /* 5. initial render + route from hash */
+    body.setAttribute('data-mode', state.mode);
+    C.VIEWS.forEach(function (v) { views[v].classList.remove('is-active'); views[v].inert = true; });
+    var start = (location.hash || '').replace('#', '');
+    renderAll();
+    if (start === 'session') {
+      beginClock();
+      showView('session', { boot: true });
+    } else if (start === 'reflection') {
+      S.status = 'complete'; S.outcome = 'early'; S.elapsedMs = 0;
+      fillReflection('early');
+      showView('reflection', { boot: true });
+    } else if (start === 'mix') {
+      showView('mix', { boot: true });
+    } else {
+      showView('intent', { boot: true });
+    }
+    updateIndicator(true);
+    renderAll();
+    body.setAttribute('data-ready', 'true');
+  }
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+</script>
+</body>
+</html>

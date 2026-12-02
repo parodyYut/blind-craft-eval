@@ -1,0 +1,3332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taktil R-01 — A field recorder you listen with</title>
+<meta name="description" content="Taktil R-01: a 148 g milled-aluminum field recorder with a brass gain wheel, e-ink strip and 32-bit float. First run of 500, $490, Autumn 2026.">
+<meta name="theme-color" content="#EEEBE4">
+<link rel="icon" href="data:,">
+<style>
+/* Taktil R-01 — styles.css
+   Static look only: tokens, type, layout, components. All motion lives in motion.css.
+   Warm paper, ink, one red accent. Hairline rules, mono metadata, serif display. */
+
+/* ------------------------------------------------------------------ tokens */
+
+:root {
+  --paper: #EEEBE4;
+  --paper-2: #E4E0D6;
+  --paper-3: #D8D3C6;
+  --ink: #15140F;
+  --ink-2: #4A4740;
+  --ink-3: #77736A;
+  --rule: rgba(21, 20, 15, .18);
+  --rule-inv: rgba(238, 235, 228, .22);
+  --signal: #BF2D1A;
+  --signal-lit: #F0553C;
+  --alu-hi: #DADCDC;
+  --alu-mid: #B4B7B8;
+  --alu-lo: #8A8E90;
+  --alu-deep: #5E6264;
+  --brass-hi: #D3B26A;
+  --brass: #B08A3E;
+  --brass-lo: #7C5F25;
+  --eink-bg: #CFCFC6;
+  --eink-ink: #1A1A17;
+  --ease-detent: cubic-bezier(.22, 1, .36, 1);
+  --ease-settle: cubic-bezier(.3, 0, .2, 1);
+  --dur-1: 140ms;
+  --dur-2: 240ms;
+  --dur-3: 520ms;
+
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Charter, Georgia, serif;
+  --font-sans: "Helvetica Neue", Helvetica, "Inter", "Segoe UI", Arial, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --paper-soft: rgba(238, 235, 228, .74);   /* secondary text on --ink, 8:1 */
+  --header-h: 64px;
+  --gutter: 20px;
+}
+
+@media (min-width: 600px) { :root { --gutter: 24px; } }
+@media (min-width: 1024px) { :root { --gutter: 40px; } }
+
+/* ------------------------------------------------------------------ base */
+@media (min-width: 900px) { html { scroll-padding-top: var(--header-h); } }
+
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 56px;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, p, figure, blockquote, dl, dd, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+img, svg { max-width: 100%; }
+svg { display: block; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+[hidden] { display: none !important; }
+
+::selection { background: var(--signal); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.section--inverse :focus-visible { outline-color: var(--paper); }
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 300;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 .8125rem/1 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* ------------------------------------------------------------------ type */
+
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, 5.6vw, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.h-section {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.4vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.lede {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  max-width: 40ch;
+}
+@media (min-width: 600px) { .lede { font-size: 1.25rem; } }
+
+.body {
+  font-size: 1rem;
+  line-height: 1.65;
+  max-width: 62ch;
+}
+@media (min-width: 600px) { .body { font-size: 1.0625rem; } }
+.body + .body { margin-top: 1.1em; }
+
+.eyebrow, .mono {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.eyebrow { color: var(--ink-2); }
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  margin-right: 12px;
+  vertical-align: .28em;
+  background: currentColor;
+}
+.h-label {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.caption {
+  margin-top: 14px;
+  max-width: 62ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: .9375rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------------------ layout */
+
+.wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: clamp(72px, 10vw, 144px);
+}
+.section--paper2 { background: var(--paper-2); }
+.section--inverse {
+  background: var(--ink);
+  color: var(--paper);
+}
+.section--inverse .eyebrow,
+.section--inverse .h-label { color: var(--paper-soft); }
+.section--inverse .lede { color: rgba(238, 235, 228, .86); }
+
+.section__head {
+  display: grid;
+  gap: 20px;
+  max-width: 780px;
+  margin-bottom: clamp(40px, 5vw, 72px);
+}
+.section__head .lede { max-width: 52ch; }
+
+/* ------------------------------------------------------------------ header */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--paper);
+  border-bottom: 1px solid transparent;
+}
+.site-header__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 56px;
+}
+@media (min-width: 900px) { .site-header__row { min-height: var(--header-h); } }
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: -.01em;
+  line-height: 1;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.site-nav {
+  display: none;
+  gap: clamp(20px, 3vw, 40px);
+  margin-inline: auto;
+}
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink-2);
+  border-bottom: 1px solid transparent;
+}
+.site-nav a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+.site-nav a[aria-current="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--signal);
+}
+@media (min-width: 900px) { .site-nav { display: flex; } }
+
+/* ------------------------------------------------------------------ buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn--primary {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--paper);
+}
+.btn--primary:hover { background: #A22616; border-color: #A22616; }
+.btn--ghost:hover { background: var(--ink); color: var(--paper); }
+.btn--small { min-height: 44px; padding: 0 16px; font-size: .75rem; }
+.btn--large { min-height: 60px; padding: 0 32px; font-size: .875rem; width: 100%; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.section--inverse .btn--ghost { border-color: var(--paper); color: var(--paper); }
+.section--inverse .btn--ghost:hover { background: var(--paper); color: var(--ink); }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  line-height: 1;
+  padding-bottom: 3px;
+}
+.icon-btn:hover { background: var(--ink); color: var(--paper); }
+
+/* ------------------------------------------------------------------ devices (shared) */
+
+.device-mount { position: relative; width: 100%; }
+.device-mount > svg.device {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dev-hit { fill: transparent; }
+.device-mount--hero .dev-hits { pointer-events: none; }
+.device-mount--live .dev-hit--wheel { cursor: grab; touch-action: none; }
+.device-mount--live .dev-hit--stop,
+.device-mount--live .dev-hit--record { cursor: pointer; }
+.eink-bar[data-on="true"] { fill-opacity: 1; }
+
+/* ------------------------------------------------------------------ hero */
+
+.hero {
+  padding-top: clamp(28px, 4vw, 56px);
+  padding-bottom: clamp(48px, 6vw, 88px);
+}
+.hero__grid {
+  display: grid;
+  gap: 40px;
+  align-items: center;
+}
+.hero__text { display: grid; gap: 24px; justify-items: start; }
+.hero__text .h-display { max-width: 12ch; }
+.hero__text .lede { max-width: 36ch; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.hero__figure { position: relative; }
+.device-mount--hero {
+  padding: clamp(24px, 5vw, 64px);
+  background: var(--paper-3);
+  border: 1px solid var(--rule);
+}
+.device-mount--hero > svg.device { max-width: 600px; margin-inline: auto; }
+.device-mount--hero::before,
+.device-mount--hero::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--ink);
+  pointer-events: none;
+}
+.device-mount--hero::before { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+.device-mount--hero::after { right: 10px; bottom: 10px; border-width: 0 1px 1px 0; }
+
+.stat-row {
+  display: grid;
+  margin-top: clamp(32px, 4vw, 56px);
+  border-top: 1px solid var(--ink);
+}
+.stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.stat__value {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+}
+
+@media (min-width: 700px) {
+  .stat-row { grid-template-columns: repeat(3, 1fr); column-gap: 40px; }
+  .stat {
+    display: grid;
+    gap: 6px;
+    padding: 18px 0 0;
+    border-bottom: 0;
+  }
+  .stat__value { font-size: clamp(1.5rem, 2.2vw, 2rem); }
+}
+@media (min-width: 900px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 4vw, 64px);
+  }
+}
+@media (max-width: 599px) {
+  .hero__actions .btn { flex: 1 1 100%; }
+}
+
+/* ------------------------------------------------------------------ problem */
+
+.problem__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 28px;
+  align-items: start;
+}
+.problem__grid > * { grid-column: 1 / -1; }
+.problem .h-section { max-width: 16ch; }
+.problem__body { max-width: 62ch; }
+.pull {
+  margin-top: clamp(16px, 3vw, 40px);
+  padding-left: clamp(18px, 2.4vw, 32px);
+  border-left: 2px solid var(--signal);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.6vw, 3.5rem);
+  line-height: 1.12;
+  letter-spacing: -.015em;
+  max-width: 24ch;
+  text-wrap: balance;
+}
+.pull p { margin: 0; }
+.hair {
+  height: 1px;
+  margin: clamp(12px, 2vw, 24px) 0 0;
+  border: 0;
+  background: var(--rule);
+}
+.turn {
+  max-width: 34ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2.2vw, 2rem);
+  line-height: 1.25;
+  letter-spacing: -.005em;
+}
+@media (min-width: 900px) {
+  .problem__grid > .eyebrow { grid-column: 1 / span 5; grid-row: 1; }
+  .problem__grid > .h-section { grid-column: 1 / span 5; grid-row: 2; margin-top: -8px; }
+  .problem__body { grid-column: 7 / span 6; grid-row: 1 / span 2; align-self: end; }
+  .pull { grid-column: 1 / span 10; margin-top: clamp(32px, 4vw, 64px); }
+  .turn { grid-column: 7 / span 6; }
+}
+
+/* ------------------------------------------------------------------ instrument (inverse) */
+
+.instrument { overflow: hidden; }
+.explorer {
+  display: grid;
+  gap: 40px;
+}
+.explorer__stage { display: grid; gap: 20px; align-content: start; }
+.device-mount--live {
+  padding: clamp(14px, 3vw, 40px);
+  background: rgba(238, 235, 228, .06);
+  border: 1px solid var(--rule-inv);
+}
+.explorer__hint {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--paper);
+}
+.explorer__hint::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--signal-lit);
+  transform: translateY(-1px);
+}
+.explorer__note {
+  max-width: 58ch;
+  font-size: .9375rem;
+  line-height: 1.55;
+  color: var(--paper-soft);
+}
+.explorer__side { display: grid; gap: 40px; align-content: start; }
+
+.polar { display: grid; gap: 14px; max-width: 460px; }
+.polar__mount { width: 100%; max-width: 360px; aspect-ratio: 1; }
+.polar__mount > svg { width: 100%; height: auto; }
+.polar__desc {
+  min-height: 7.5em;
+  max-width: 46ch;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgba(238, 235, 228, .92);
+}
+
+.rail { display: grid; gap: 0; border-top: 1px solid var(--rule-inv); }
+.ctl {
+  display: grid;
+  gap: 6px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule-inv);
+}
+.ctl__label { color: var(--paper); }
+.ctl__detail {
+  font-size: .875rem;
+  line-height: 1.4;
+  color: var(--paper-soft);
+}
+.ctl__row { display: flex; align-items: center; gap: 16px; margin-top: 6px; }
+.ctl__readout {
+  flex: none;
+  min-width: 14ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+}
+.ctl__note {
+  padding-top: 20px;
+  font-size: .6875rem;
+  line-height: 1.6;
+  letter-spacing: .08em;
+  color: var(--paper-soft);
+}
+
+/* detent range: ticks drawn on the control itself */
+.detent-range {
+  --steps: 23;
+  --rail: var(--ink-3);
+  --tick: var(--ink-3);
+  --thumb: var(--ink);
+  --groove: var(--paper);
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  background-image:
+    linear-gradient(var(--tick), var(--tick)),
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px calc(100% / var(--steps)));
+  background-repeat: no-repeat;
+  background-size: 1px 12px, calc(100% - 17px) 12px;
+  background-position: right 9px center, 9px 50%;
+  cursor: pointer;
+}
+#float-level { --steps: 10; }
+.instrument .detent-range {
+  --rail: rgba(238, 235, 228, .55);
+  --tick: rgba(238, 235, 228, .5);
+  --thumb: var(--paper);
+  --groove: var(--ink);
+}
+.detent-range:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.instrument .detent-range:focus-visible { outline-color: var(--paper); }
+
+.detent-range::-webkit-slider-runnable-track {
+  height: 44px;
+  background: linear-gradient(var(--rail), var(--rail)) 9px 50% / calc(100% - 18px) 2px no-repeat;
+}
+.detent-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 30px;
+  margin-top: 7px;
+  border: 0;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, transparent 8px, var(--groove) 8px 10px, transparent 10px),
+    var(--thumb);
+}
+.detent-range::-moz-range-track {
+  height: 44px;
+  background: linear-gradient(var(--rail), var(--rail)) 9px 50% / calc(100% - 18px) 2px no-repeat;
+}
+.detent-range::-moz-range-thumb {
+  width: 18px;
+  height: 30px;
+  border: 0;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, transparent 8px, var(--groove) 8px 10px, transparent 10px),
+    var(--thumb);
+}
+
+/* segmented control: one thumb, three detents */
+.seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  margin-top: 6px;
+  border: 1px solid var(--rule-inv);
+  border-radius: 4px;
+}
+.seg__thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 2px;
+  background: var(--paper);
+  transform: translateX(calc(var(--seg-index, 0) * 100%));
+}
+.seg__btn {
+  position: relative;
+  z-index: 1;
+  min-height: 46px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.seg__btn[aria-checked="true"] { color: var(--ink); }
+.seg__btn:focus-visible { outline-offset: -2px; outline-color: var(--signal-lit); }
+
+/* record */
+.rec-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 6px;
+  padding: 0 16px;
+  border: 1px solid var(--rule-inv);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-align: left;
+}
+.rec-btn__dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--signal-lit);
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 4px var(--rule-inv);
+}
+.rec-btn[aria-pressed="true"] {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--paper);
+}
+.rec-btn[aria-pressed="true"] .rec-btn__dot { background: var(--paper); }
+.rec-btn:focus-visible { outline-color: var(--paper); }
+
+@media (min-width: 900px) {
+  .explorer {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(40px, 5vw, 72px);
+    align-items: start;
+  }
+  .explorer__stage { position: sticky; top: calc(var(--header-h) + 24px); }
+}
+
+/* ------------------------------------------------------------------ float */
+
+.float__grid {
+  display: grid;
+  gap: clamp(36px, 5vw, 56px);
+  align-items: start;
+}
+.float__text { display: grid; gap: 20px; align-content: start; }
+.float__text .body + .body { margin-top: 0; }
+.float__fig { display: grid; gap: 14px; }
+.float__viz { width: 100%; }
+.float__viz > svg { width: 100%; height: auto; }
+
+.float__status { display: grid; gap: 8px; }
+.float__line {
+  margin: 0;
+  padding: 10px 0 10px 14px;
+  border-left: 3px solid var(--ink-3);
+  font-size: .9375rem;
+  line-height: 1.4;
+  color: var(--ink);
+  min-height: 3.2em;
+}
+.float__line--float { border-left-color: var(--ink); }
+.float__fig[data-fixed-clipped="true"] .float__line--fixed {
+  border-left-color: var(--signal);
+  color: var(--signal);
+}
+.float__fig[data-recovered="true"] .float__line--float { border-left-color: var(--ink-2); }
+
+.float__controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.float__ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-2);
+  font-size: .6875rem;
+}
+.float__controls .btn { justify-self: start; margin-top: 12px; }
+
+@media (min-width: 900px) {
+  .float__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(48px, 6vw, 96px); }
+  .float__fig { position: sticky; top: calc(var(--header-h) + 24px); }
+}
+
+/* ------------------------------------------------------------------ material */
+
+.material__grid {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+}
+.material__head { display: grid; gap: 20px; }
+.material__fig .ortho { width: 100%; max-width: 760px; }
+.ortho > svg { width: 100%; height: auto; }
+.material__text { max-width: 62ch; }
+.notes { display: grid; gap: 0; counter-reset: note; border-top: 1px solid var(--ink); }
+.note {
+  position: relative;
+  padding: 20px 8px 20px 52px;
+  border-bottom: 1px solid var(--rule);
+  counter-increment: note;
+  min-height: 44px;
+}
+.note::before {
+  content: counter(note);
+  position: absolute;
+  top: 20px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  font-weight: 700;
+}
+.note:hover, .note:focus-visible { background: rgba(21, 20, 15, .05); }
+.note:focus-visible { outline-offset: -2px; }
+.note__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.note__body {
+  margin-top: 6px;
+  max-width: 52ch;
+  font-size: .9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.ortho__marker[data-active="true"] .ortho__ring { fill: var(--signal); stroke: var(--signal); }
+.ortho__marker[data-active="true"] text { fill: #fff; }
+.ortho__marker[data-active="true"] .ortho__dot { fill: var(--signal); }
+
+@media (min-width: 900px) {
+  .material__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      "head fig"
+      "text fig"
+      "notes fig";
+    column-gap: clamp(48px, 6vw, 96px);
+    row-gap: 40px;
+    grid-template-rows: auto auto 1fr;
+  }
+  .material__head { grid-area: head; }
+  .material__fig {
+    grid-area: fig;
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+  .material__text { grid-area: text; }
+  .notes { grid-area: notes; }
+}
+
+/* ------------------------------------------------------------------ specs */
+
+.specs__grid { display: grid; gap: 40px; align-items: start; }
+.specs__head { display: grid; gap: 20px; align-content: start; }
+.specs__head .body { color: var(--ink-2); max-width: 40ch; }
+.spec-table { border-top: 1px solid var(--ink); }
+.spec-row {
+  display: grid;
+  gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.spec-row dt { padding-top: 3px; }
+.spec-row dd { font-size: 1.0625rem; line-height: 1.4; }
+@media (min-width: 700px) {
+  .spec-row { grid-template-columns: 200px 1fr; column-gap: 24px; align-items: baseline; padding: 16px 0; }
+}
+@media (min-width: 900px) {
+  .specs__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(48px, 6vw, 96px); }
+  .specs__head { position: sticky; top: calc(var(--header-h) + 24px); }
+}
+
+/* ------------------------------------------------------------------ logs */
+
+.logs__list { display: grid; gap: 48px; }
+.log {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding-top: 20px;
+  border-top: 1px solid var(--ink);
+}
+.log__meta { color: var(--ink-2); }
+@media (min-width: 900px) { .log__meta { min-height: 3em; } }
+.log__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.625rem;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+}
+.log__wave { width: 100%; max-width: 520px; padding: 6px 0; }
+.log__wave .wave { display: block; width: 100%; height: auto; }
+.log__body { font-size: 1rem; line-height: 1.6; max-width: 46ch; }
+.log__setting {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: .6875rem;
+  line-height: 1.6;
+  letter-spacing: .1em;
+  color: var(--ink-2);
+}
+.logs__note {
+  margin-top: clamp(40px, 5vw, 64px);
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  max-width: 60ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+@media (min-width: 900px) {
+  .logs__list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(32px, 4vw, 64px); }
+}
+
+/* ------------------------------------------------------------------ reserve */
+
+.reserve__grid { display: grid; gap: clamp(36px, 5vw, 64px); align-items: start; }
+.reserve__text { display: grid; gap: 20px; align-content: start; }
+.reserve__facts { margin-top: 12px; border-top: 1px solid var(--ink); }
+.fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.fact__value {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -.015em;
+}
+.fact .h-label { text-align: right; }
+
+.reserve__panel {
+  position: relative;
+  padding: clamp(20px, 3vw, 40px);
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+}
+.reserve__form { display: grid; gap: 28px; }
+.serial { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.serial legend { padding: 0; margin-bottom: 8px; color: var(--ink); font-weight: 700; }
+.serial__hint { font-size: .9375rem; line-height: 1.5; color: var(--ink-2); max-width: 56ch; }
+.serial__grid { width: 100%; max-width: 640px; }
+.serial__grid > svg { width: 100%; height: auto; }
+.serial__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.serial__input {
+  width: 96px;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  font-size: 1rem;
+  letter-spacing: .06em;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.serial__input::-webkit-outer-spin-button,
+.serial__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.serial__readout {
+  min-height: 2.6em;
+  padding: 10px 12px;
+  border: 1px dashed var(--ink-3);
+  color: var(--ink);
+  font-size: .75rem;
+  letter-spacing: .1em;
+}
+.field { display: grid; gap: 8px; }
+.field__input {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.field__input::placeholder { color: var(--ink-2); opacity: 1; }
+.reserve__error {
+  padding: 12px 14px;
+  border-left: 3px solid var(--signal);
+  background: rgba(191, 45, 26, .09);
+  color: #8E1E10;
+  font-size: .9375rem;
+  line-height: 1.4;
+}
+.fine { font-size: .875rem; line-height: 1.55; color: var(--ink-2); max-width: 56ch; }
+
+.reserve__success { display: grid; gap: 16px; justify-items: start; padding: 8px 0; }
+.reserve__success:focus-visible { outline-offset: 8px; }
+.reserve__success-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  line-height: 1.1;
+}
+
+@media (min-width: 900px) {
+  .reserve__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(48px, 6vw, 96px); }
+  .reserve__text { position: sticky; top: calc(var(--header-h) + 24px); }
+}
+
+/* ------------------------------------------------------------------ footer */
+
+.footer {
+  padding-block: 48px 56px;
+  border-top: 1px solid var(--ink);
+  background: var(--paper);
+}
+.footer__row {
+  display: grid;
+  gap: 16px;
+  align-items: baseline;
+}
+.footer__tag {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.footer__note { max-width: 56ch; font-size: .875rem; line-height: 1.55; color: var(--ink-2); }
+.footer__top {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+@media (min-width: 900px) {
+  .footer__row { grid-template-columns: auto 1fr auto; column-gap: 48px; }
+  .footer__note { justify-self: start; }
+}
+
+/* ------------------------------------------------------------------ svg label sizes on small screens
+   The drawings keep one viewBox, so labels are enlarged in user units below 600px. */
+@media (max-width: 599px) {
+  .ortho__dim { font-size: 21px; }
+  .ortho__num { font-size: 18px; }
+  .float__track { font-size: 18px; }
+  .float__ceil { font-size: 15px; }
+}
+
+/* Taktil R-01 — motion.css
+   Every transition, animation and keyframe lives here. Only transform, opacity,
+   clip-path and stroke-dashoffset are animated (plus the marker fill the contract asks for).
+   Nothing is hidden by default: reveal hiding only exists under html.motion-ready,
+   which motion.js adds (never when reduced motion is requested). */
+
+:root {
+  --m-ease: var(--ease-detent, cubic-bezier(.22, 1, .36, 1));
+  --m-ease-settle: var(--ease-settle, cubic-bezier(.3, 0, .2, 1));
+  --m-dur-1: var(--dur-1, 140ms);
+  --m-dur-2: var(--dur-2, 240ms);
+  --m-dur-3: var(--dur-3, 520ms);
+}
+
+/* ---------- page level ---------- */
+
+/* scroll progress: a 2px hairline, scroll-linked (JS writes transform), no transition */
+[data-motion="progress"] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--signal, #BF2D1A);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  z-index: 200;
+  will-change: transform;
+}
+
+/* header hairline fades in once the page has moved 8px */
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--rule, rgba(21, 20, 15, .18));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--m-dur-2) var(--m-ease-settle);
+}
+.site-header[data-stuck="true"]::after { opacity: 1; }
+
+/* smooth anchor scrolling only when motion is welcome */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* button press: 1px down, no scale pop */
+.btn,
+.icon-btn,
+.rec-btn {
+  transition: transform var(--m-dur-1) var(--m-ease);
+}
+.btn:active,
+.icon-btn:active,
+.rec-btn:active {
+  transform: translateY(1px);
+}
+
+/* ---------- hero load (never starts at opacity 0) ---------- */
+
+@keyframes hero-load {
+  from {
+    transform: translateY(10px);
+    clip-path: inset(0 0 45% 0);
+  }
+  to {
+    transform: translateY(0);
+    clip-path: inset(-10% -3% -14% -3%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion~="hero-load"] {
+    animation: hero-load 480ms var(--m-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+}
+
+/* ---------- reveal choreography ---------- */
+
+/* Hiding exists only under .motion-ready and only until .is-in lands. */
+.motion-ready [data-motion~="reveal"] {
+  transition: opacity 600ms var(--m-ease), transform 600ms var(--m-ease);
+}
+.motion-ready [data-motion~="reveal"]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* staggered children: JS writes --i (0..7) */
+.motion-ready [data-motion~="reveal-stagger"] > * {
+  transition: opacity 600ms var(--m-ease), transform 600ms var(--m-ease);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+.motion-ready [data-motion~="reveal-stagger"]:not(.is-in) > * {
+  opacity: 0;
+  transform: translateY(12px);
+  transition-delay: 0ms;
+}
+
+/* hairline rules draw left to right */
+.motion-ready [data-motion~="rule-draw"] {
+  transform-origin: 0 50%;
+  transition: transform 700ms var(--m-ease);
+}
+.motion-ready [data-motion~="rule-draw"]:not(.is-in) {
+  transform: scaleX(0);
+}
+
+/* log waveforms draw themselves through stroke-dashoffset (pathLength = 1) */
+.motion-ready [data-motion~="wave-draw"] .wave__path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 900ms var(--m-ease-settle);
+}
+.motion-ready [data-motion~="wave-draw"]:not(.is-in) .wave__path {
+  stroke-dashoffset: 1;
+}
+
+/* ---------- live device ---------- */
+
+[data-motion="device-live"] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-motion="device-live"] [id="dev-wheel"] {
+  cursor: grab;
+  touch-action: none;
+}
+[data-motion="device-live"] [id="toggle-lever"] {
+  cursor: grab;
+  touch-action: none;
+}
+[data-motion="device-live"] [id^="toggle-stop-"],
+[data-motion="device-live"] [id="dev-record"] {
+  cursor: pointer;
+}
+[data-motion="device-live"].is-dragging,
+[data-motion="device-live"].is-dragging * {
+  cursor: grabbing;
+}
+
+/* detent tick that just passed under the pointer: lit by JS for 120ms, no tween */
+[id$="wheel-ticks"] .is-lit,
+[id$="wheel-ticks"].is-lit {
+  stroke: var(--signal-lit, #F0553C) !important;
+}
+
+/* segmented control: the thumb slides one detent */
+[data-motion="pattern-seg"] .seg__thumb {
+  transition: transform var(--m-dur-2) var(--m-ease);
+}
+
+/* mic-pattern description cross-fade (JS swaps the text while it's at 0) */
+#pattern-desc {
+  transition: opacity var(--m-dur-1) var(--m-ease-settle);
+}
+#pattern-desc.is-swapping {
+  opacity: 0;
+}
+
+/* record button: the dot sinks a little when armed */
+[data-motion="record-btn"] .rec-btn__dot {
+  transition: transform 90ms var(--m-ease);
+}
+[data-motion="record-btn"][aria-pressed="true"] .rec-btn__dot {
+  transform: scale(.82);
+}
+
+/* detent rails: thumb gets a 1px press */
+.detent-range::-webkit-slider-thumb {
+  transition: transform var(--m-dur-1) var(--m-ease);
+}
+.detent-range:active::-webkit-slider-thumb {
+  transform: translateY(1px);
+}
+.detent-range::-moz-range-thumb {
+  transition: transform var(--m-dur-1) var(--m-ease);
+}
+.detent-range:active::-moz-range-thumb {
+  transform: translateY(1px);
+}
+
+/* float visualisation: the waveform is redrawn by JS, nothing to tween in CSS */
+[data-motion="float-viz"] {
+  contain: layout paint;
+}
+
+/* serial grid: dots restyle instantly (a detent either holds or it doesn't) */
+[data-motion="serial"] .serial__dot {
+  cursor: pointer;
+}
+
+/* ---------- material notes <-> ortho markers ---------- */
+
+[id^="ortho-marker-"] circle {
+  transition: fill var(--m-dur-1) var(--m-ease-settle);
+}
+[id^="ortho-marker-"] text {
+  transition: fill var(--m-dur-1) var(--m-ease-settle);
+}
+
+/* ---------- reserve: form -> confirmation ---------- */
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.reserve__form,
+.reserve__success {
+  transition: opacity 120ms var(--m-ease-settle);
+}
+.reserve__form.is-leaving,
+.reserve__success.is-leaving {
+  opacity: 0;
+}
+.reserve__form.is-entering,
+.reserve__success.is-entering {
+  animation: panel-in var(--m-dur-2) var(--m-ease) both;
+}
+
+/* ---------- reduced motion: everything lands at once, everything still works ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  html:focus-within {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  [data-motion="progress"] {
+    display: none !important;
+  }
+  /* belt and braces: even if .motion-ready were present, nothing stays hidden */
+  .motion-ready [data-motion~="reveal"],
+  .motion-ready [data-motion~="reveal"]:not(.is-in),
+  .motion-ready [data-motion~="reveal-stagger"] > *,
+  .motion-ready [data-motion~="reveal-stagger"]:not(.is-in) > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .motion-ready [data-motion~="rule-draw"],
+  .motion-ready [data-motion~="rule-draw"]:not(.is-in) {
+    transform: none !important;
+  }
+  [data-motion~="wave-draw"] .wave__path,
+  .motion-ready [data-motion~="wave-draw"] .wave__path,
+  .motion-ready [data-motion~="wave-draw"]:not(.is-in) .wave__path {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  #pattern-desc.is-swapping,
+  .reserve__form.is-leaving,
+  .reserve__success.is-leaving {
+    opacity: 1 !important;
+  }
+}
+
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#main" data-copy="nav.skip">Skip to content</a>
+<div id="scroll-progress" data-motion="progress" aria-hidden="true"></div>
+<header id="site-header" class="site-header">
+  <div class="wrap site-header__row">
+    <a class="brand" href="#top" data-copy="nav.brand">Taktil</a>
+    <nav id="site-nav" class="site-nav" data-copy-aria="a11y.nav" aria-label="Primary">
+      <a href="#instrument" data-copy="nav.link.instrument">Instrument</a>
+      <a href="#float" data-copy="nav.link.float">32-bit float</a>
+      <a href="#material" data-copy="nav.link.material">Material</a>
+      <a href="#specs" data-copy="nav.link.specs">Specs</a>
+    </nav>
+    <a class="btn btn--primary btn--small" href="#reserve" data-copy="nav.cta">Reserve a number</a>
+  </div>
+</header>
+
+<main id="main">
+
+<section id="hero" class="section hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <p class="eyebrow" style="--i:0" data-motion="hero-load" data-copy="hero.eyebrow">Designed in Zurich · First numbered run of 500</p>
+      <h1 id="hero-title" class="h-display" style="--i:1" data-motion="hero-load" data-copy="hero.h1">Eyes up. Ears open.</h1>
+      <p class="lede" style="--i:2" data-motion="hero-load" data-copy="hero.sub">Taktil R-01 is a pocket field recorder with a brass gain wheel, a three-way mic toggle and no touchscreen, for people who would rather listen than watch a meter.</p>
+      <div class="hero__actions" style="--i:3" data-motion="hero-load">
+        <a class="btn btn--primary" href="#reserve" data-copy="hero.cta.primary">Reserve a number</a>
+        <a class="btn btn--ghost" href="#instrument" data-copy="hero.cta.secondary">Try the controls</a>
+      </div>
+    </div>
+    <figure class="hero__figure">
+      <div id="hero-device" class="device-mount device-mount--hero" data-motion="hero-device" role="img" data-copy-aria="a11y.hero_device" aria-label="Illustration of the R-01 front face: e-ink strip, two capsule ports, brass gain wheel, three-position toggle, recessed red record switch."></div>
+      <figcaption class="caption" data-copy="hero.caption">Illustration of the front face. Everything on it is something you turn, throw or press.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap">
+    <dl id="hero-stats" class="stat-row" data-motion="reveal-stagger">
+      <div class="stat"><dt class="h-label" data-copy="hero.stat.1.label">Mass</dt><dd class="stat__value" data-copy="hero.stat.1.value">148 g</dd></div>
+      <div class="stat"><dt class="h-label" data-copy="hero.stat.2.label">Size</dt><dd class="stat__value" data-copy="hero.stat.2.value">92 × 58 × 14 mm</dd></div>
+      <div class="stat"><dt class="h-label" data-copy="hero.stat.3.label">Battery</dt><dd class="stat__value" data-copy="hero.stat.3.value">18 hours</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="problem" class="section section--paper2 problem" aria-labelledby="problem-title">
+  <div class="wrap problem__grid">
+    <p class="eyebrow" data-motion="reveal" data-copy="problem.eyebrow">Recording on a phone</p>
+    <h2 id="problem-title" class="h-section" data-motion="reveal" data-copy="problem.h2">You end up watching a meter, not the room</h2>
+    <div class="problem__body" data-motion="reveal-stagger">
+      <p class="body" data-copy="problem.p1">The phone is a bright rectangle in your hand. You tilt it out of the sun, find a glass slider with a cold thumb, and look up to see the moment has moved on. The bird has gone. The person has stopped mid-sentence.</p>
+      <p class="body" data-copy="problem.p2">Then there is the level. You set it, hope, and learn in the edit whether the loud part clipped. Set it low to be safe and the quiet part is mostly hiss. Either way your attention was on a number.</p>
+    </div>
+    <blockquote class="pull" data-motion="reveal"><p data-copy="problem.pull">Every glance at the screen is a second you were not listening.</p></blockquote>
+    <hr class="hair" data-motion="rule-draw">
+    <p class="turn" data-motion="reveal" data-copy="problem.turn">Taktil R-01 has no touchscreen. You set it with your hands, then look up.</p>
+  </div>
+</section>
+
+<section id="instrument" class="section section--inverse instrument" aria-labelledby="instrument-title">
+  <div class="wrap">
+    <header class="section__head">
+      <p class="eyebrow" data-motion="reveal" data-copy="instrument.eyebrow">The instrument</p>
+      <h2 id="instrument-title" class="h-section" data-motion="reveal" data-copy="instrument.h2">Turn it. Throw it. Press it.</h2>
+      <p class="lede" data-motion="reveal" data-copy="instrument.lede">A working model of the front face. Turn the brass wheel through its 24 detents, throw the toggle between three patterns, press the red switch.</p>
+    </header>
+    <div id="explorer" class="explorer" data-pattern="cardioid" data-recording="false" data-gain="12">
+      <div id="device-stage" class="explorer__stage">
+        <div id="device-mount" class="device-mount device-mount--live" data-motion="device-live" role="group" data-copy-aria="a11y.device" aria-label="Working model of the R-01. Drag the brass wheel, move the toggle, or press the red record switch."></div>
+        <p id="explorer-hint" class="explorer__hint mono" data-copy="instrument.hint">Turn the wheel. Throw the toggle. Press record.</p>
+        <p class="explorer__note" data-copy="instrument.eink_note">The e-ink strip shows level and timecode, and refreshes in steps. Here it is simulated; nothing is recorded.</p>
+      </div>
+      <div class="explorer__side">
+        <div id="polar-panel" class="polar">
+          <h3 class="h-label" data-copy="polar.title">Pickup pattern</h3>
+          <div id="polar-mount" class="polar__mount" data-motion="polar" role="img" data-copy-aria="a11y.polar" aria-label="Polar plot of the selected mic pattern, front at the top, rear at the bottom."></div>
+          <p id="pattern-desc" class="polar__desc" aria-live="polite"></p>
+        </div>
+        <div id="control-rail" class="rail">
+          <div id="ctl-gain" class="ctl">
+            <label class="h-label ctl__label" for="gain-range" data-copy="ctl.gain.label">Gain wheel</label>
+            <p class="ctl__detail" data-copy="ctl.gain.detail">Weighted brass, 24 detents</p>
+            <div class="ctl__row">
+              <input id="gain-range" class="detent-range" type="range" min="1" max="24" step="1" value="12" data-motion="gain-range">
+              <output id="gain-readout" class="mono ctl__readout" for="gain-range"></output>
+            </div>
+          </div>
+          <div id="ctl-pattern" class="ctl">
+            <span id="pattern-label" class="h-label ctl__label" data-copy="ctl.pattern.label">Mic pattern</span>
+            <p class="ctl__detail" data-copy="ctl.pattern.detail">Three-position toggle</p>
+            <div id="pattern-seg" class="seg" role="radiogroup" aria-labelledby="pattern-label" data-motion="pattern-seg" style="--seg-index:0">
+              <span class="seg__thumb" aria-hidden="true"></span>
+              <button id="pat-cardioid" class="seg__btn" type="button" role="radio" aria-checked="true" tabindex="0" data-pattern="cardioid" data-copy="pattern.cardioid.name">Cardioid</button>
+              <button id="pat-xy" class="seg__btn" type="button" role="radio" aria-checked="false" tabindex="-1" data-pattern="xy" data-copy="pattern.xy.name">Stereo XY</button>
+              <button id="pat-omni" class="seg__btn" type="button" role="radio" aria-checked="false" tabindex="-1" data-pattern="omni" data-copy="pattern.omni.name">Omni</button>
+            </div>
+          </div>
+          <div id="ctl-record" class="ctl">
+            <span class="h-label ctl__label" data-copy="ctl.record.label">Record</span>
+            <p class="ctl__detail" data-copy="ctl.record.detail">Recessed, red anodized</p>
+            <button id="record-btn" class="rec-btn" type="button" aria-pressed="false" data-motion="record-btn">
+              <span class="rec-btn__dot" aria-hidden="true"></span><span id="record-state" class="rec-btn__state"></span>
+            </button>
+          </div>
+          <p class="ctl__note mono" data-copy="instrument.keyboard_note">Keyboard: once focused, ← → step the wheel and the toggle one position. Space or Enter presses record.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="float" class="section float" aria-labelledby="float-title">
+  <div class="wrap float__grid">
+    <div class="float__text">
+      <p class="eyebrow" data-motion="reveal" data-copy="float.eyebrow">32-bit float / 96 kHz</p>
+      <h2 id="float-title" class="h-section" data-motion="reveal" data-copy="float.h2">Clip-proof without gain anxiety</h2>
+      <p class="body" data-motion="reveal" data-copy="float.p1">A conventional recorder stores level against a hard ceiling, and past it the waveform is cut flat. 32-bit float at 96 kHz has headroom beyond anything a microphone can hand it, so a shout over the ceiling is still whole in the file. You lower it in the edit.</p>
+      <p class="body" data-motion="reveal" data-copy="float.p2">Float fixes the loud end. The quiet end depends on the front: dual matched MEMS and condenser hybrid capsules feed −128 dBu EIN preamps, so room tone stays room tone and not hiss.</p>
+    </div>
+    <figure id="float-fig" class="float__fig" data-recovered="false" data-fixed-clipped="false">
+      <p class="h-label" data-copy="float.viz.title">Same burst, two recorders</p>
+      <div id="float-viz-mount" class="float__viz" data-motion="float-viz" role="img" data-copy-aria="a11y.float_viz" aria-label="Two waveform strips of one loud burst. The fixed-point track is cut flat at the ceiling; the 32-bit float track stays whole."></div>
+      <div class="float__status">
+        <p id="float-status-fixed" class="float__line float__line--fixed" aria-live="polite"></p>
+        <p id="float-status-float" class="float__line float__line--float" aria-live="polite"></p>
+      </div>
+      <div class="float__controls">
+        <label class="h-label" for="float-level" data-copy="float.slider.label">Source level</label>
+        <input id="float-level" class="detent-range" type="range" min="0" max="100" step="1" value="30" data-motion="float-range">
+        <div class="float__ends mono"><span data-copy="float.slider.min">Quiet</span><span data-copy="float.slider.max">Very loud</span></div>
+        <button id="float-recover" class="btn btn--ghost btn--small" type="button" aria-pressed="false"></button>
+      </div>
+      <figcaption class="caption" data-copy="float.footnote">Schematic illustration, not a measurement. The burst is synthetic; the clipping and the recovery behave as described.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="material" class="section section--paper2 material" aria-labelledby="material-title">
+  <div class="wrap material__grid">
+    <div class="material__head">
+      <p class="eyebrow" data-motion="reveal" data-copy="material.eyebrow">Material</p>
+      <h2 id="material-title" class="h-section" data-motion="reveal" data-copy="material.h2">Aluminum, brass, one red switch</h2>
+    </div>
+    <figure class="material__fig" data-motion="reveal">
+      <div id="ortho-mount" class="ortho" role="img" data-copy-aria="a11y.ortho" aria-label="Orthographic drawing of the R-01, front and side, 92 × 58 × 14 mm, 148 g, with numbered markers on the wheel, body and record switch."></div>
+      <figcaption class="caption" data-copy="material.caption">Orthographic drawing, front and side, with the three parts that matter marked.</figcaption>
+    </figure>
+    <div class="material__text" data-motion="reveal-stagger">
+      <p class="body" data-copy="material.p1">The enclosure is machined from 6061 aluminum, then bead-blasted to a fine matte grain. It is cool when you pick it up and it does not glare under a lamp or a low winter sun. The brass wheel is the only warm thing on it.</p>
+      <p class="body" data-copy="material.p2">It weighs 148 g and measures 92 × 58 × 14 mm. It fits a jacket pocket and you know it is there: enough weight to feel, not enough to tire a hand.</p>
+    </div>
+    <ol id="material-notes" class="notes" data-motion="note-list">
+      <li class="note" tabindex="0" data-note="1"><h3 class="note__title" data-copy="material.note.1.title">Brass gain wheel</h3><p class="note__body" data-copy="material.note.1.body">Weighted, with 24 detents. It resists a little, then clicks to the next step, so you can set gain with a glove on and your eyes on the scene.</p></li>
+      <li class="note" tabindex="0" data-note="2"><h3 class="note__title" data-copy="material.note.2.title">Bead-blasted aluminum</h3><p class="note__body" data-copy="material.note.2.body">Machined 6061 with a matte grain. It gives your fingers a surface to read and keeps the body from throwing a reflection into the shot.</p></li>
+      <li class="note" tabindex="0" data-note="3"><h3 class="note__title" data-copy="material.note.3.title">Recessed red record switch</h3><p class="note__body" data-copy="material.note.3.body">Red anodized and sunk below the surrounding metal, so it takes a deliberate press. It is the only red on the body.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="specs" class="section specs" aria-labelledby="specs-title">
+  <div class="wrap specs__grid">
+    <div class="specs__head">
+      <p class="eyebrow" data-motion="reveal" data-copy="specs.eyebrow">Specifications</p>
+      <h2 id="specs-title" class="h-section" data-motion="reveal" data-copy="specs.h2">The whole spec sheet</h2>
+      <p class="body" data-motion="reveal" data-copy="specs.note">Thirteen rows. If a number is not here, we have not promised it.</p>
+    </div>
+    <dl id="spec-table" class="spec-table" data-motion="reveal-stagger">
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.enclosure.label">Enclosure</dt><dd data-copy="specs.row.enclosure.value">Machined 6061 aluminum, bead-blasted</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.weight.label">Weight</dt><dd data-copy="specs.row.weight.value">148 g</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.size.label">Size</dt><dd data-copy="specs.row.size.value">92 × 58 × 14 mm</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.wheel.label">Gain</dt><dd data-copy="specs.row.wheel.value">Weighted brass wheel, 24 detents</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.toggle.label">Mic pattern</dt><dd data-copy="specs.row.toggle.value">3-position toggle: Cardioid / Stereo XY / Omni</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.display.label">Display</dt><dd data-copy="specs.row.display.value">E-ink level and timecode strip. No touchscreen.</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.record.label">Record</dt><dd data-copy="specs.row.record.value">Recessed red anodized switch</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.capsules.label">Capsules</dt><dd data-copy="specs.row.capsules.value">Dual matched MEMS + condenser hybrid</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.format.label">Format</dt><dd data-copy="specs.row.format.value">32-bit float / 96 kHz</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.preamp.label">Preamps</dt><dd data-copy="specs.row.preamp.value">−128 dBu EIN</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.battery.label">Battery</dt><dd data-copy="specs.row.battery.value">18 hours, removable</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.storage.label">Storage</dt><dd data-copy="specs.row.storage.value">128 GB internal</dd></div>
+      <div class="spec-row"><dt class="h-label" data-copy="specs.row.usb.label">USB</dt><dd data-copy="specs.row.usb.value">USB-C audio interface mode</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="logs" class="section section--paper2 logs" aria-labelledby="logs-title">
+  <div class="wrap">
+    <header class="section__head">
+      <p class="eyebrow" data-motion="reveal" data-copy="logs.eyebrow">Field logs</p>
+      <h2 id="logs-title" class="h-section" data-motion="reveal" data-copy="logs.h2">Notes from the prototype units</h2>
+      <p class="lede" data-motion="reveal" data-copy="logs.intro">Written by our design team while carrying prototype units. Lightly edited, signed with initials only.</p>
+    </header>
+    <div class="logs__list" data-motion="reveal-stagger">
+      <article class="log">
+        <p class="mono log__meta" data-copy="logs.1.meta">Lake Sils, Switzerland · January 2025 · M.K.</p>
+        <h3 class="log__title" data-copy="logs.1.title">Gloves, wind, no screen</h3>
+        <div class="log__wave" data-motion="wave-draw" data-wave-seed="1" aria-hidden="true"></div>
+        <p class="body log__body" data-copy="logs.1.body">Ice on the lake was singing, wind coming off the ridge, mitts on. I found the toggle by its throw and the wheel by counting clicks from the stop. I did not take a glove off or look down once. Nine clicks, cardioid, pointed at the ice.</p>
+        <p class="mono log__setting" data-copy="logs.1.setting">Cardioid · detent 09 · 96 kHz / 32-bit float</p>
+      </article>
+      <article class="log">
+        <p class="mono log__meta" data-copy="logs.2.meta">Zurich, a disused print shop · March 2025 · A.R.</p>
+        <h3 class="log__title" data-copy="logs.2.title">Room tone, set by feel</h3>
+        <div class="log__wave" data-motion="wave-draw" data-wave-seed="2" aria-hidden="true"></div>
+        <p class="body log__body" data-copy="logs.2.body">Forty seconds of room tone before the interview began. I brought the wheel down by ear while watching the speaker’s hands, not the unit. The file is quiet in the right way: the radiator, the street through the glass, and no hiss to speak of.</p>
+        <p class="mono log__setting" data-copy="logs.2.setting">Omni · detent 16 · 96 kHz / 32-bit float</p>
+      </article>
+      <article class="log">
+        <p class="mono log__meta" data-copy="logs.3.meta">Basel, a tram depot · November 2025 · J.B.</p>
+        <h3 class="log__title" data-copy="logs.3.title">A peak I did not see coming</h3>
+        <div class="log__wave" data-motion="wave-draw" data-wave-seed="3" aria-hidden="true"></div>
+        <p class="body log__body" data-copy="logs.3.body">Gain was set for a quiet platform and a bell at close range. Then a tram hit the buffer stop beside me, far louder than anything I had planned for. On the edit the whole bang was there, with the bell still ringing on the tail. I only had to pull it down.</p>
+        <p class="mono log__setting" data-copy="logs.3.setting">Stereo XY · detent 08 · 96 kHz / 32-bit float</p>
+      </article>
+    </div>
+    <p class="logs__note" data-motion="reveal" data-copy="logs.note">Prototype units, not production ones. Initials are the only attribution.</p>
+  </div>
+</section>
+
+<section id="reserve" class="section reserve" aria-labelledby="reserve-title">
+  <div class="wrap reserve__grid">
+    <div class="reserve__text">
+      <p class="eyebrow" data-motion="reveal" data-copy="reserve.eyebrow">First numbered run</p>
+      <h2 id="reserve-title" class="h-section" data-motion="reveal" data-copy="reserve.h2">Five hundred units. Choose yours.</h2>
+      <p class="lede" data-motion="reveal" data-copy="reserve.lede">The first run is 500 units, each numbered on the front plate. Pick the number you want to hold and leave an email. We will write when your unit is ready to ship.</p>
+      <dl class="reserve__facts" data-motion="reveal-stagger">
+        <div class="fact"><dd class="fact__value" data-copy="reserve.price.value">$490</dd><dt class="h-label" data-copy="reserve.price.label">Price per unit</dt></div>
+        <div class="fact"><dd class="fact__value" data-copy="reserve.batch.value">500 units</dd><dt class="h-label" data-copy="reserve.batch.label">First numbered run</dt></div>
+        <div class="fact"><dd class="fact__value" data-copy="reserve.ship.value">Autumn 2026</dd><dt class="h-label" data-copy="reserve.ship.label">Shipping</dt></div>
+      </dl>
+    </div>
+    <div class="reserve__panel">
+      <form id="reserve-form" class="reserve__form" novalidate>
+        <fieldset class="serial">
+          <legend class="h-label" data-copy="reserve.serial.label">Choose your number</legend>
+          <p class="serial__hint" data-copy="reserve.serial.hint">Each dot is one unit, numbered 1 to 500, left to right, row by row. Tap one, or type a number below.</p>
+          <div id="serial-mount" class="serial__grid" data-motion="serial" data-selected="none" role="group" data-copy-aria="a11y.serial_grid" aria-label="Grid of 500 serial numbers, 25 across and 20 down. Choose one for your unit."></div>
+          <div class="serial__row">
+            <button id="serial-prev" class="icon-btn" type="button" data-copy-aria="a11y.serial_prev" aria-label="Previous number"><span aria-hidden="true">‹</span></button>
+            <label class="h-label" for="serial-input" data-copy="reserve.serial.input_label">Number</label>
+            <input id="serial-input" class="serial__input mono" type="number" min="1" max="500" inputmode="numeric">
+            <button id="serial-next" class="icon-btn" type="button" data-copy-aria="a11y.serial_next" aria-label="Next number"><span aria-hidden="true">›</span></button>
+            <button id="serial-random" class="btn btn--ghost btn--small" type="button" data-copy="reserve.serial.random">Pick for me</button>
+          </div>
+          <p id="serial-readout" class="serial__readout mono" aria-live="polite"></p>
+        </fieldset>
+        <div class="field">
+          <label class="h-label" for="reserve-email" data-copy="reserve.email.label">Email</label>
+          <input id="reserve-email" class="field__input" type="email" autocomplete="email" data-copy-placeholder="reserve.email.placeholder" placeholder="name@studio.com">
+        </div>
+        <p id="reserve-error" class="reserve__error" role="alert" hidden></p>
+        <button id="reserve-submit" class="btn btn--primary btn--large" type="submit" data-copy="reserve.submit">Hold my number</button>
+        <p class="fine" data-copy="reserve.fine">No payment is taken today. We will email you before the run ships in Autumn 2026 to confirm your number and arrange the $490.</p>
+      </form>
+      <div id="reserve-success" class="reserve__success" data-motion="reserve-success" role="status" tabindex="-1" hidden>
+        <h3 class="reserve__success-title" data-copy="reserve.success.title">Your number is held</h3>
+        <p id="reserve-success-body" class="body"></p>
+        <button id="reserve-edit" class="btn btn--ghost btn--small" type="button" data-copy="reserve.success.edit">Change my number</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer id="footer" class="footer">
+  <div class="wrap footer__row">
+    <p class="footer__tag" data-copy="footer.tag">Designed in Zurich.</p>
+    <p class="footer__note" data-copy="footer.note">Taktil R-01. First numbered run of 500, $490, shipping Autumn 2026. No payment is taken at reservation.</p>
+    <a class="footer__top" href="#top" data-copy="footer.top">Back to top</a>
+  </div>
+</footer>
+
+<script type="application/json" id="taktil-copy">{"meta.title":"Taktil R-01 — A field recorder you listen with","meta.description":"Taktil R-01: a 148 g milled-aluminum field recorder with a brass gain wheel, e-ink strip and 32-bit float. First run of 500, $490, Autumn 2026.","nav.skip":"Skip to content","nav.brand":"Taktil","nav.link.instrument":"Instrument","nav.link.float":"32-bit float","nav.link.material":"Material","nav.link.specs":"Specs","nav.cta":"Reserve a number","a11y.nav":"Primary","a11y.hero_device":"Illustration of the R-01 front face: e-ink strip, two capsule ports, brass gain wheel, three-position toggle, recessed red record switch.","a11y.device":"Working model of the R-01. Drag the brass wheel, move the toggle, or press the red record switch.","a11y.polar":"Polar plot of the selected mic pattern, front at the top, rear at the bottom.","a11y.float_viz":"Two waveform strips of one loud burst. The fixed-point track is cut flat at the ceiling; the 32-bit float track stays whole.","a11y.ortho":"Orthographic drawing of the R-01, front and side, 92 × 58 × 14 mm, 148 g, with numbered markers on the wheel, body and record switch.","a11y.serial_grid":"Grid of 500 serial numbers, 25 across and 20 down. Choose one for your unit.","a11y.serial_prev":"Previous number","a11y.serial_next":"Next number","hero.eyebrow":"Designed in Zurich · First numbered run of 500","hero.h1":"Eyes up. Ears open.","hero.sub":"Taktil R-01 is a pocket field recorder with a brass gain wheel, a three-way mic toggle and no touchscreen, for people who would rather listen than watch a meter.","hero.cta.primary":"Reserve a number","hero.cta.secondary":"Try the controls","hero.stat.1.label":"Mass","hero.stat.1.value":"148 g","hero.stat.2.label":"Size","hero.stat.2.value":"92 × 58 × 14 mm","hero.stat.3.label":"Battery","hero.stat.3.value":"18 hours","hero.caption":"Illustration of the front face. Everything on it is something you turn, throw or press.","problem.eyebrow":"Recording on a phone","problem.h2":"You end up watching a meter, not the room","problem.p1":"The phone is a bright rectangle in your hand. You tilt it out of the sun, find a glass slider with a cold thumb, and look up to see the moment has moved on. The bird has gone. The person has stopped mid-sentence.","problem.p2":"Then there is the level. You set it, hope, and learn in the edit whether the loud part clipped. Set it low to be safe and the quiet part is mostly hiss. Either way your attention was on a number.","problem.pull":"Every glance at the screen is a second you were not listening.","problem.turn":"Taktil R-01 has no touchscreen. You set it with your hands, then look up.","instrument.eyebrow":"The instrument","instrument.h2":"Turn it. Throw it. Press it.","instrument.lede":"A working model of the front face. Turn the brass wheel through its 24 detents, throw the toggle between three patterns, press the red switch.","instrument.hint":"Turn the wheel. Throw the toggle. Press record.","instrument.keyboard_note":"Keyboard: once focused, ← → step the wheel and the toggle one position. Space or Enter presses record.","instrument.eink_note":"The e-ink strip shows level and timecode, and refreshes in steps. Here it is simulated; nothing is recorded.","polar.title":"Pickup pattern","polar.front":"Front","polar.rear":"Rear","pattern.cardioid.name":"Cardioid","pattern.cardioid.desc":"Hears what you point it at and turns its back on the rest. For an interview, a single voice, or one instrument in a room you would rather not record.","pattern.xy.name":"Stereo XY","pattern.xy.desc":"Two lobes crossed, one left and one right. Keeps a street, a choir or a workshop in place, with width and depth you can point to.","pattern.omni.name":"Omni","pattern.omni.desc":"Hears every direction equally. For room tone, wind in leaves, and any place where the whole space is the subject.","ctl.gain.label":"Gain wheel","ctl.gain.detail":"Weighted brass, 24 detents","ctl.gain.readout":"Detent {n} of 24","ctl.pattern.label":"Mic pattern","ctl.pattern.detail":"Three-position toggle","ctl.record.label":"Record","ctl.record.detail":"Recessed, red anodized","ctl.record.state.off":"Standby","ctl.record.state.on":"Recording","eink.standby":"STBY","eink.recording":"REC","eink.cardioid":"CARD","eink.xy":"XY","eink.omni":"OMNI","eink.gain":"G","float.eyebrow":"32-bit float / 96 kHz","float.h2":"Clip-proof without gain anxiety","float.p1":"A conventional recorder stores level against a hard ceiling, and past it the waveform is cut flat. 32-bit float at 96 kHz has headroom beyond anything a microphone can hand it, so a shout over the ceiling is still whole in the file. You lower it in the edit.","float.p2":"Float fixes the loud end. The quiet end depends on the front: dual matched MEMS and condenser hybrid capsules feed −128 dBu EIN preamps, so room tone stays room tone and not hiss.","float.viz.title":"Same burst, two recorders","float.slider.label":"Source level","float.slider.min":"Quiet","float.slider.max":"Very loud","float.track.fixed.label":"Fixed-point recorder","float.track.float.label":"R-01, 32-bit float","float.ceiling":"Ceiling","float.status.fixed.ok":"Fixed-point: under the ceiling. Nothing lost yet.","float.status.fixed.clipped":"Fixed-point: past the ceiling. The flattened part is gone for good.","float.status.float.ok":"R-01: under the ceiling, as recorded.","float.status.float.over":"R-01: past the ceiling, and every peak is still intact.","float.status.float.recovered":"R-01: pulled down in the edit. Nothing was lost.","float.recover.off":"Pull it down in the edit","float.recover.on":"Back to as recorded","float.footnote":"Schematic illustration, not a measurement. The burst is synthetic; the clipping and the recovery behave as described.","material.eyebrow":"Material","material.h2":"Aluminum, brass, one red switch","material.p1":"The enclosure is machined from 6061 aluminum, then bead-blasted to a fine matte grain. It is cool when you pick it up and it does not glare under a lamp or a low winter sun. The brass wheel is the only warm thing on it.","material.p2":"It weighs 148 g and measures 92 × 58 × 14 mm. It fits a jacket pocket and you know it is there: enough weight to feel, not enough to tire a hand.","material.caption":"Orthographic drawing, front and side, with the three parts that matter marked.","material.note.1.title":"Brass gain wheel","material.note.1.body":"Weighted, with 24 detents. It resists a little, then clicks to the next step, so you can set gain with a glove on and your eyes on the scene.","material.note.2.title":"Bead-blasted aluminum","material.note.2.body":"Machined 6061 with a matte grain. It gives your fingers a surface to read and keeps the body from throwing a reflection into the shot.","material.note.3.title":"Recessed red record switch","material.note.3.body":"Red anodized and sunk below the surrounding metal, so it takes a deliberate press. It is the only red on the body.","specs.eyebrow":"Specifications","specs.h2":"The whole spec sheet","specs.note":"Thirteen rows. If a number is not here, we have not promised it.","specs.row.enclosure.label":"Enclosure","specs.row.enclosure.value":"Machined 6061 aluminum, bead-blasted","specs.row.weight.label":"Weight","specs.row.weight.value":"148 g","specs.row.size.label":"Size","specs.row.size.value":"92 × 58 × 14 mm","specs.row.wheel.label":"Gain","specs.row.wheel.value":"Weighted brass wheel, 24 detents","specs.row.toggle.label":"Mic pattern","specs.row.toggle.value":"3-position toggle: Cardioid / Stereo XY / Omni","specs.row.display.label":"Display","specs.row.display.value":"E-ink level and timecode strip. No touchscreen.","specs.row.record.label":"Record","specs.row.record.value":"Recessed red anodized switch","specs.row.capsules.label":"Capsules","specs.row.capsules.value":"Dual matched MEMS + condenser hybrid","specs.row.format.label":"Format","specs.row.format.value":"32-bit float / 96 kHz","specs.row.preamp.label":"Preamps","specs.row.preamp.value":"−128 dBu EIN","specs.row.battery.label":"Battery","specs.row.battery.value":"18 hours, removable","specs.row.storage.label":"Storage","specs.row.storage.value":"128 GB internal","specs.row.usb.label":"USB","specs.row.usb.value":"USB-C audio interface mode","logs.eyebrow":"Field logs","logs.h2":"Notes from the prototype units","logs.intro":"Written by our design team while carrying prototype units. Lightly edited, signed with initials only.","logs.1.title":"Gloves, wind, no screen","logs.1.meta":"Lake Sils, Switzerland · January 2025 · M.K.","logs.1.body":"Ice on the lake was singing, wind coming off the ridge, mitts on. I found the toggle by its throw and the wheel by counting clicks from the stop. I did not take a glove off or look down once. Nine clicks, cardioid, pointed at the ice.","logs.1.setting":"Cardioid · detent 09 · 96 kHz / 32-bit float","logs.2.title":"Room tone, set by feel","logs.2.meta":"Zurich, a disused print shop · March 2025 · A.R.","logs.2.body":"Forty seconds of room tone before the interview began. I brought the wheel down by ear while watching the speaker’s hands, not the unit. The file is quiet in the right way: the radiator, the street through the glass, and no hiss to speak of.","logs.2.setting":"Omni · detent 16 · 96 kHz / 32-bit float","logs.3.title":"A peak I did not see coming","logs.3.meta":"Basel, a tram depot · November 2025 · J.B.","logs.3.body":"Gain was set for a quiet platform and a bell at close range. Then a tram hit the buffer stop beside me, far louder than anything I had planned for. On the edit the whole bang was there, with the bell still ringing on the tail. I only had to pull it down.","logs.3.setting":"Stereo XY · detent 08 · 96 kHz / 32-bit float","logs.note":"Prototype units, not production ones. Initials are the only attribution.","reserve.eyebrow":"First numbered run","reserve.h2":"Five hundred units. Choose yours.","reserve.lede":"The first run is 500 units, each numbered on the front plate. Pick the number you want to hold and leave an email. We will write when your unit is ready to ship.","reserve.price.value":"$490","reserve.price.label":"Price per unit","reserve.batch.value":"500 units","reserve.batch.label":"First numbered run","reserve.ship.value":"Autumn 2026","reserve.ship.label":"Shipping","reserve.serial.label":"Choose your number","reserve.serial.hint":"Each dot is one unit, numbered 1 to 500, left to right, row by row. Tap one, or type a number below.","reserve.serial.input_label":"Number","reserve.serial.random":"Pick for me","reserve.serial.empty":"No number chosen yet","reserve.serial.selected":"No. {n} of 500 is yours to hold","reserve.email.label":"Email","reserve.email.placeholder":"name@studio.com","reserve.error.email":"That email looks incomplete. Check the part after the @.","reserve.error.serial":"Choose a number between 1 and 500 first.","reserve.submit":"Hold my number","reserve.fine":"No payment is taken today. We will email you before the run ships in Autumn 2026 to confirm your number and arrange the $490.","reserve.success.title":"Your number is held","reserve.success.body":"No. {n} of 500 is held in your name. We will write before the run ships in Autumn 2026. No payment has been taken.","reserve.success.edit":"Change my number","footer.tag":"Designed in Zurich.","footer.note":"Taktil R-01. First numbered run of 500, $490, shipping Autumn 2026. No payment is taken at reservation.","footer.top":"Back to top"}</script>
+<script>window.TAKTIL_COPY = JSON.parse(document.getElementById('taktil-copy').textContent);</script>
+<script>
+/* Taktil R-01 — visuals.js
+   Draws geometry and exposes setters. No timers, no frame loops, no listeners
+   except the pointer hooks on the serial dots. Motion lives in motion.js.
+   Everything is inline SVG: no images, no network. */
+(function () {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var COPY = (typeof window !== 'undefined' && window.TAKTIL_COPY) || {};
+  var MONO = 'ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace';
+  var SERIF = '"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Charter,Georgia,serif';
+
+  /* ------------------------------------------------------------------ helpers */
+
+  function T(key, fallback) {
+    var v = COPY[key];
+    return typeof v === 'string' && v ? v : (fallback !== undefined ? fallback : key);
+  }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function num(v) { return Math.round(v * 100) / 100; }
+  function pad(n, w) { var s = String(Math.round(n)); while (s.length < w) s = '0' + s; return s; }
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) if (attrs[k] !== null && attrs[k] !== undefined) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function text(parent, str, attrs) {
+    var t = el('text', attrs, parent);
+    t.textContent = str;
+    return t;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function hostFor(id, cls) {
+    var m = document.getElementById(id);
+    if (!m) { m = document.createElement('div'); if (cls) m.className = cls; }
+    clear(m);
+    return m;
+  }
+  function stops(parent, list) {
+    list.forEach(function (s) {
+      el('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] === undefined ? 1 : s[2] }, parent);
+    });
+  }
+  function linear(defs, id, list, x1, y1, x2, y2) {
+    var g = el('linearGradient', { id: id, x1: x1, y1: y1, x2: x2, y2: y2 }, defs);
+    stops(g, list);
+    return g;
+  }
+  function radial(defs, id, list, cx, cy, r) {
+    var g = el('radialGradient', { id: id, cx: cx, cy: cy, r: r }, defs);
+    stops(g, list);
+    return g;
+  }
+  /* mulberry32: small seeded PRNG so every drawing is the same on every load */
+  function prng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* wheel angle model: clockwise degrees from 12 o'clock; detent 1 = -172.5, 24 = +172.5 */
+  function detentAngle(n) { return (n - 12.5) * 15; }
+  function nearestDetent(angle) { return clamp(Math.round(angle / 15 + 12.5), 1, 24); }
+
+  /* ------------------------------------------------------------------ device (hero + live) */
+
+  var WCX = 100, WCY = 195, WR = 62;     /* gain wheel */
+  var RCX = 380, RCY = 195;              /* record switch */
+  var TX = 250, TY0 = 150, TSTEP = 45;   /* toggle: stops at 150 / 195 / 240 */
+
+  function etched(parent, str, x, y, anchor, size, weight, idAttr) {
+    var base = { x: x, y: y, 'text-anchor': anchor, 'font-family': MONO, 'font-size': size, 'font-weight': weight || 600, 'letter-spacing': '.14em' };
+    var hi = text(parent, str, {
+      x: x, y: y + 0.8, 'text-anchor': anchor, 'font-family': MONO, 'font-size': size,
+      'font-weight': weight || 600, 'letter-spacing': '.14em', fill: 'rgba(255,255,255,.62)'
+    });
+    base.fill = '#44484A';
+    if (idAttr) base.id = idAttr;
+    var lo = text(parent, str, base);
+    return {
+      lo: lo,
+      set: function (s) { hi.textContent = s; lo.textContent = s; }
+    };
+  }
+
+  function buildDevice(mount, P, init) {
+    var id = function (s) { return P + s; };
+    var gid = function (s) { return P + 'g-' + s; };
+    var ref = function (s) { return 'url(#' + gid(s) + ')'; };
+
+    var svg = el('svg', {
+      'class': 'device', viewBox: '0 0 460 290', width: 460, height: 290,
+      'aria-hidden': 'true', focusable: 'false'
+    }, mount);
+    var defs = el('defs', null, svg);
+
+    linear(defs, gid('body'), [[0, '#D8DADA'], [0.42, '#BFC2C3'], [1, '#A5A9AA']], 0, 0, 0, 1);
+    linear(defs, gid('bevel'), [[0, '#FFFFFF', 0.9], [0.22, '#FFFFFF', 0], [0.78, '#000000', 0], [1, '#000000', 0.32]], 0, 0, 0, 1);
+    radial(defs, gid('brass'), [[0, '#D9BC78'], [0.6, '#B08A3E'], [1, '#7C5F25']], 0.5, 0.5, 0.5);
+    linear(defs, gid('lever'), [[0, '#EEF0F0'], [0.55, '#C4C7C8'], [1, '#8E9293']], 0, 0, 0, 1);
+    linear(defs, gid('well'), [[0, '#1B1D1E'], [1, '#3C3F41']], 0, 0, 0, 1);
+    radial(defs, gid('cap'), [[0, '#E9644D'], [0.55, '#BF2D1A'], [1, '#86190D']], 0.5, 0.34, 0.68);
+    linear(defs, gid('screen'), [[0, '#D5D5CC'], [1, '#CACAC1']], 0, 0, 0, 1);
+
+    /* static grain: bead-blast texture, applied to dev-body only */
+    var fd = el('filter', { id: gid('grain-d'), x: 0, y: 0, width: 1, height: 1, 'color-interpolation-filters': 'sRGB' }, defs);
+    el('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.92', numOctaves: 2, seed: 7, result: 'n' }, fd);
+    el('feColorMatrix', { 'in': 'n', type: 'matrix', values: '0 0 0 0 0.10  0 0 0 0 0.11  0 0 0 0 0.11  1.2 0 0 0 -0.42', result: 'm' }, fd);
+    el('feComposite', { 'in': 'm', in2: 'SourceGraphic', operator: 'in' }, fd);
+    var fl = el('filter', { id: gid('grain-l'), x: 0, y: 0, width: 1, height: 1, 'color-interpolation-filters': 'sRGB' }, defs);
+    el('feTurbulence', { type: 'fractalNoise', baseFrequency: '1.1', numOctaves: 2, seed: 19, result: 'n' }, fl);
+    el('feColorMatrix', { 'in': 'n', type: 'matrix', values: '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 1.2 0 0 -0.5', result: 'm' }, fl);
+    el('feComposite', { 'in': 'm', in2: 'SourceGraphic', operator: 'in' }, fl);
+    var fs = el('filter', { id: gid('shadow'), x: '-20%', y: '-20%', width: '140%', height: '170%' }, defs);
+    el('feGaussianBlur', { stdDeviation: 13 }, fs);
+
+    /* soft contact shadow (static) */
+    var sh = el('g', { 'class': 'dev-shadow', 'aria-hidden': 'true' }, svg);
+    el('rect', { x: 8, y: 22, width: 444, height: 282, rx: 24, fill: '#15140F', 'fill-opacity': 0.34, filter: 'url(#' + gid('shadow') + ')' }, sh);
+
+    /* body */
+    var body = el('g', { id: id('dev-body') }, svg);
+    el('rect', { x: 0, y: 0, width: 460, height: 290, rx: 22, fill: ref('body') }, body);
+    el('rect', { x: 0, y: 0, width: 460, height: 290, rx: 22, fill: '#000', 'fill-opacity': 0.55, filter: 'url(#' + gid('grain-d') + ')' }, body);
+    el('rect', { x: 0, y: 0, width: 460, height: 290, rx: 22, fill: '#fff', 'fill-opacity': 0.6, filter: 'url(#' + gid('grain-l') + ')' }, body);
+    el('rect', { x: 0.75, y: 0.75, width: 458.5, height: 288.5, rx: 21.5, fill: 'none', stroke: ref('bevel'), 'stroke-width': 1.5 }, body);
+    el('rect', { x: 6, y: 6, width: 448, height: 278, rx: 17, fill: 'none', stroke: '#000', 'stroke-opacity': 0.08, 'stroke-width': 0.8 }, body);
+
+    /* e-ink strip */
+    var eink = el('g', { id: id('dev-eink') }, svg);
+    el('rect', { x: 24, y: 24, width: 298, height: 72, rx: 9, fill: '#7E8284', stroke: 'rgba(0,0,0,.3)', 'stroke-width': 1 }, eink);
+    el('rect', { x: 24.5, y: 25.5, width: 297, height: 71, rx: 8.5, fill: 'none', stroke: 'rgba(255,255,255,.35)', 'stroke-width': 0.8 }, eink);
+    el('rect', { x: 28, y: 28, width: 290, height: 64, rx: 6, fill: ref('screen') }, eink);
+    el('rect', { x: 28.5, y: 28.5, width: 289, height: 63, rx: 5.5, fill: 'none', stroke: 'rgba(0,0,0,.22)', 'stroke-width': 1 }, eink);
+    var INK = '#1A1A17';
+    var tState = text(eink, 'STBY', { id: id('eink-state'), x: 38, y: 46, fill: INK, 'font-family': MONO, 'font-size': 11, 'font-weight': 700, 'letter-spacing': '.08em' });
+    var tPattern = text(eink, 'CARD', { id: id('eink-pattern'), x: 38, y: 60, fill: INK, 'fill-opacity': 0.78, 'font-family': MONO, 'font-size': 9, 'font-weight': 600, 'letter-spacing': '.1em' });
+    var tTime = text(eink, '00:00:00:00', { id: id('eink-timecode'), x: 173, y: 53, fill: INK, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 17, 'font-weight': 600 });
+    var tGain = text(eink, 'G 12', { id: id('eink-gain'), x: 308, y: 46, fill: INK, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 12, 'font-weight': 700, 'letter-spacing': '.06em' });
+    var meter = el('g', { id: id('eink-meter') }, eink);
+    text(meter, 'L', { x: 36, y: 74, fill: INK, 'fill-opacity': 0.6, 'font-family': MONO, 'font-size': 6.5, 'font-weight': 700 });
+    text(meter, 'R', { x: 36, y: 85, fill: INK, 'fill-opacity': 0.6, 'font-family': MONO, 'font-size': 6.5, 'font-weight': 700 });
+    var bars = [[], []];
+    for (var ch = 0; ch < 2; ch++) {
+      var base = ch === 0 ? 74 : 85;
+      for (var i = 0; i < 16; i++) {
+        var h = 3 + i * 0.32;
+        bars[ch].push(el('rect', {
+          'class': 'eink-bar', 'data-ch': ch === 0 ? 'L' : 'R', 'data-i': i,
+          x: num(46 + i * 16.3), y: num(base - h), width: 11.6, height: num(h), fill: INK, 'fill-opacity': 0.16
+        }, meter));
+      }
+    }
+
+    /* capsule ports: two perforated circles */
+    function capsule(cx, cy, cid) {
+      var g = el('g', { id: id(cid) }, svg);
+      el('circle', { cx: cx, cy: cy, r: 18.5, fill: 'none', stroke: 'rgba(255,255,255,.5)', 'stroke-width': 1 }, g);
+      el('circle', { cx: cx, cy: cy, r: 17, fill: '#6A6E70', stroke: 'rgba(0,0,0,.35)', 'stroke-width': 1 }, g);
+      el('circle', { cx: cx, cy: cy, r: 16, fill: '#202223' }, g);
+      var d = '';
+      var pitch = 5.2;
+      for (var row = -3; row <= 3; row++) {
+        for (var col = -3; col <= 3; col++) {
+          var px = col * pitch + (Math.abs(row) % 2 ? pitch / 2 : 0);
+          var py = row * pitch * 0.866;
+          if (Math.sqrt(px * px + py * py) > 12.4) continue;
+          d += 'M' + num(cx + px - 1.3) + ' ' + num(cy + py) + 'a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0';
+        }
+      }
+      el('path', { d: d, fill: '#8C9092', 'fill-opacity': 0.9 }, g);
+      el('circle', { cx: cx, cy: cy, r: 16, fill: 'none', stroke: 'rgba(255,255,255,.18)', 'stroke-width': 0.8 }, g);
+      return g;
+    }
+    capsule(358, 60, 'capsule-l');
+    capsule(404, 60, 'capsule-r');
+
+    /* plate labels */
+    etched(svg, 'GAIN', WCX, 112, 'middle', 9);
+    etched(svg, 'PATTERN', TX, 112, 'middle', 9);
+    etched(svg, 'REC', RCX, 112, 'middle', 9);
+
+    /* gain wheel: well, ticks, rotor, static light */
+    el('circle', { cx: WCX, cy: WCY, r: 66, fill: ref('well'), stroke: 'rgba(255,255,255,.45)', 'stroke-width': 1 }, svg);
+    el('circle', { cx: WCX, cy: WCY, r: 64.5, fill: 'none', stroke: 'rgba(0,0,0,.45)', 'stroke-width': 1 }, svg);
+    var ticks = el('g', { id: id('wheel-ticks'), stroke: '#4A4E50', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, svg);
+    for (var n = 1; n <= 24; n++) {
+      var a = detentAngle(n) * Math.PI / 180;
+      var s = Math.sin(a), c = -Math.cos(a);
+      el('line', {
+        'class': 'wheel-tick', 'data-n': n,
+        x1: num(WCX + s * 67.5), y1: num(WCY + c * 67.5), x2: num(WCX + s * 73), y2: num(WCY + c * 73)
+      }, ticks);
+    }
+    var rotor = el('g', { id: id('wheel-rotor') }, svg);
+    el('circle', { cx: WCX, cy: WCY, r: WR, fill: ref('brass') }, rotor);
+    el('circle', { cx: WCX, cy: WCY, r: WR - 0.5, fill: 'none', stroke: '#E8D29A', 'stroke-opacity': 0.8, 'stroke-width': 1 }, rotor);
+    [50, 40, 30, 22].forEach(function (rr, k) {
+      el('circle', { cx: WCX, cy: WCY, r: rr, fill: 'none', stroke: '#6B5120', 'stroke-opacity': 0.26 - k * 0.03, 'stroke-width': 0.9 }, rotor);
+    });
+    /* fine knurl, 96 hairlines, then 24 deeper notches */
+    var knurl = '', notch = '';
+    for (var k2 = 0; k2 < 96; k2++) {
+      var ak = (k2 * 3.75 + 1.875) * Math.PI / 180;
+      knurl += 'M' + num(WCX + Math.sin(ak) * 58.6) + ' ' + num(WCY - Math.cos(ak) * 58.6) + 'L' + num(WCX + Math.sin(ak) * 61.4) + ' ' + num(WCY - Math.cos(ak) * 61.4);
+    }
+    for (var m = 1; m <= 24; m++) {
+      var an = detentAngle(m) * Math.PI / 180;
+      notch += 'M' + num(WCX + Math.sin(an) * 54.5) + ' ' + num(WCY - Math.cos(an) * 54.5) + 'L' + num(WCX + Math.sin(an) * 60.5) + ' ' + num(WCY - Math.cos(an) * 60.5);
+    }
+    el('path', { d: knurl, stroke: '#5E4519', 'stroke-opacity': 0.42, 'stroke-width': 0.7, fill: 'none' }, rotor);
+    el('path', { d: notch, stroke: '#4F3A14', 'stroke-opacity': 0.9, 'stroke-width': 3.1, 'stroke-linecap': 'round', fill: 'none' }, rotor);
+    /* indicator at 12 o'clock when angle = 0 */
+    el('line', { x1: WCX, y1: WCY - 46, x2: WCX, y2: WCY - 35, stroke: '#3A2A0E', 'stroke-width': 3.2, 'stroke-linecap': 'round' }, rotor);
+    el('circle', { cx: WCX, cy: WCY - 30, r: 2.4, fill: '#3A2A0E' }, rotor);
+    el('circle', { cx: WCX, cy: WCY, r: 12, fill: '#8C6B2B', stroke: '#E1C98C', 'stroke-opacity': 0.7, 'stroke-width': 0.8 }, rotor);
+    el('circle', { cx: WCX, cy: WCY, r: 7, fill: '#6C521F' }, rotor);
+    /* fixed highlight and shade, do not rotate with the wheel */
+    var light = el('g', { 'pointer-events': 'none', fill: 'none', 'stroke-linecap': 'round' }, svg);
+    function wcxPoint(r, a) { return [WCX + r * Math.sin(a * Math.PI / 180), WCY - r * Math.cos(a * Math.PI / 180)]; }
+    function arcPath(r, a0, a1) {
+      var p0 = wcxPoint(r, a0), p1 = wcxPoint(r, a1);
+      return 'M' + num(p0[0]) + ' ' + num(p0[1]) + 'A' + r + ' ' + r + ' 0 0 1 ' + num(p1[0]) + ' ' + num(p1[1]);
+    }
+    el('path', { d: arcPath(57, -150, -48), stroke: '#FFF6DC', 'stroke-opacity': 0.55, 'stroke-width': 3.5 }, light);
+    el('path', { d: arcPath(45, -140, -70), stroke: '#FFF6DC', 'stroke-opacity': 0.25, 'stroke-width': 2 }, light);
+    el('path', { d: arcPath(57, 40, 150), stroke: '#2B1E06', 'stroke-opacity': 0.3, 'stroke-width': 4 }, light);
+
+    /* toggle: slot, stop marks, lever */
+    var tog = el('g', { id: id('dev-toggle') }, svg);
+    el('rect', { x: 232, y: 140, width: 36, height: 110, rx: 18, fill: ref('well'), stroke: 'rgba(255,255,255,.45)', 'stroke-width': 1 }, tog);
+    el('rect', { x: 234, y: 142, width: 32, height: 106, rx: 16, fill: 'none', stroke: 'rgba(0,0,0,.5)', 'stroke-width': 1 }, tog);
+    var marks = '';
+    [0, 1, 2].forEach(function (p) {
+      var y = TY0 + p * TSTEP;
+      marks += 'M221 ' + y + 'L228 ' + y;
+    });
+    el('path', { d: marks, stroke: '#4A4E50', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, tog);
+    var labels = [];
+    ['CARD', 'XY', 'OMNI'].forEach(function (s, p) {
+      var t = text(tog, s, { x: 276, y: TY0 + p * TSTEP + 3.2, fill: '#575B5D', 'font-family': MONO, 'font-size': 9, 'font-weight': 600, 'letter-spacing': '.14em' });
+      labels.push(t);
+    });
+    var lever = el('g', { id: id('toggle-lever'), 'class': 'dev-lever' }, tog);
+    el('rect', { x: TX - 15, y: TY0 - 8, width: 30, height: 22, rx: 7, fill: '#000', 'fill-opacity': 0.3 }, lever);
+    el('rect', { x: TX - 15, y: TY0 - 10, width: 30, height: 20, rx: 6, fill: ref('lever'), stroke: 'rgba(0,0,0,.4)', 'stroke-width': 0.8 }, lever);
+    el('path', { d: 'M' + (TX - 9) + ' ' + (TY0 - 4) + 'h18M' + (TX - 9) + ' ' + TY0 + 'h18M' + (TX - 9) + ' ' + (TY0 + 4) + 'h18', stroke: '#3C4042', 'stroke-opacity': 0.55, 'stroke-width': 1, 'stroke-linecap': 'round' }, lever);
+    el('rect', { x: TX - 14.5, y: TY0 - 9.5, width: 29, height: 5, rx: 2.5, fill: '#fff', 'fill-opacity': 0.35 }, lever);
+
+    /* record: recessed square-circle well and the red anodized cap */
+    el('rect', { x: RCX - 36, y: RCY - 36, width: 72, height: 72, rx: 30, fill: ref('well'), stroke: 'rgba(255,255,255,.45)', 'stroke-width': 1 }, svg);
+    el('rect', { x: RCX - 34, y: RCY - 34, width: 68, height: 68, rx: 28, fill: 'none', stroke: 'rgba(0,0,0,.55)', 'stroke-width': 1 }, svg);
+    el('circle', { cx: RCX, cy: RCY + 3, r: 29, fill: '#000', 'fill-opacity': 0.5 }, svg);
+    var rec = el('g', { id: id('dev-record-stack') }, svg);
+    var cap = el('g', { id: id('record-cap') }, rec);
+    el('circle', { cx: RCX, cy: RCY, r: 27, fill: ref('cap') }, cap);
+    el('circle', { cx: RCX, cy: RCY, r: 26.5, fill: 'none', stroke: '#FFB4A6', 'stroke-opacity': 0.45, 'stroke-width': 0.8 }, cap);
+    el('circle', { cx: RCX, cy: RCY, r: 17, fill: 'none', stroke: '#5E0F06', 'stroke-opacity': 0.28, 'stroke-width': 0.8 }, cap);
+    el('path', { d: 'M' + num(RCX - 17) + ' ' + num(RCY - 10) + 'A19.5 19.5 0 0 1 ' + num(RCX + 6) + ' ' + num(RCY - 18.5), stroke: '#FFD2C8', 'stroke-opacity': 0.5, 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none' }, cap);
+
+    /* serial and model */
+    var serial = etched(svg, 'No. 001/500', 28, 278, 'start', 10, 600, id('dev-serial'));
+    etched(svg, 'R-01', 432, 278, 'end', 11, 700);
+
+    /* hit layer: transparent, on top */
+    var hits = el('g', { 'class': 'dev-hits' }, svg);
+    el('circle', { id: id('dev-wheel'), 'class': 'dev-hit dev-hit--wheel', cx: WCX, cy: WCY, r: 74, fill: 'transparent' }, hits);
+    [0, 1, 2].forEach(function (p) {
+      el('rect', { id: id('toggle-stop-' + p), 'class': 'dev-hit dev-hit--stop', 'data-pos': p, x: TX - 20, y: TY0 + p * TSTEP - 20, width: 40, height: 40, fill: 'transparent' }, hits);
+    });
+    el('circle', { id: id('dev-record'), 'class': 'dev-hit dev-hit--record', cx: RCX, cy: RCY, r: 40, fill: 'transparent' }, hits);
+
+    /* ---- state ---- */
+    var state = { pattern: 'cardioid', detent: 12, recording: false, timecode: '00:00:00:00', lit: [0, 0] };
+    var currentTick = null;
+
+    function setWheelAngle(deg) {
+      if (typeof deg !== 'number' || !isFinite(deg)) return;
+      rotor.setAttribute('transform', 'rotate(' + num(deg) + ' ' + WCX + ' ' + WCY + ')');
+      var nd = nearestDetent(deg);
+      var kids = ticks.children;
+      if (currentTick !== nd) {
+        if (currentTick) kids[currentTick - 1].removeAttribute('stroke-width');
+        kids[nd - 1].setAttribute('stroke-width', 2.8);
+        currentTick = nd;
+      }
+    }
+    function setToggle(pos) {
+      if (typeof pos !== 'number' || !isFinite(pos)) return;
+      var p = clamp(pos, 0, 2);
+      lever.setAttribute('transform', 'translate(0 ' + num(p * TSTEP) + ')');
+      var active = Math.round(p);
+      for (var i = 0; i < 3; i++) {
+        labels[i].setAttribute('fill', i === active ? '#15140F' : '#575B5D');
+        labels[i].setAttribute('font-weight', i === active ? 800 : 600);
+      }
+    }
+    function setRecord(depth) {
+      if (typeof depth !== 'number' || !isFinite(depth)) return;
+      var d = clamp(depth, 0, 1);
+      cap.setAttribute('transform', 'translate(' + RCX + ' ' + num(RCY + d * 2.6) + ') scale(' + num(1 - d * 0.07) + ') translate(' + (-RCX) + ' ' + (-RCY) + ')');
+    }
+    function setEink(o) {
+      if (!o) return;
+      if (o.pattern === 'cardioid' || o.pattern === 'xy' || o.pattern === 'omni') state.pattern = o.pattern;
+      if (typeof o.detent === 'number' && isFinite(o.detent)) state.detent = clamp(Math.round(o.detent), 1, 24);
+      if (typeof o.recording === 'boolean') state.recording = o.recording;
+      if (typeof o.timecode === 'string') state.timecode = o.timecode;
+      var s1 = state.recording ? T('eink.recording', 'REC') : T('eink.standby', 'STBY');
+      var defaults = { cardioid: 'CARD', xy: 'XY', omni: 'OMNI' };
+      var s2 = T('eink.' + state.pattern, defaults[state.pattern]);
+      var s3 = T('eink.gain', 'G') + ' ' + pad(state.detent, 2);
+      if (tState.textContent !== s1) tState.textContent = s1;
+      if (tPattern.textContent !== s2) tPattern.textContent = s2;
+      if (tGain.textContent !== s3) tGain.textContent = s3;
+      if (tTime.textContent !== state.timecode) tTime.textContent = state.timecode;
+      if (o.level && o.level.length >= 2) {
+        for (var c2 = 0; c2 < 2; c2++) {
+          var v = typeof o.level[c2] === 'number' && isFinite(o.level[c2]) ? clamp(o.level[c2], 0, 1) : 0;
+          var lit = Math.round(v * 16);
+          if (state.lit[c2] === lit && bars[c2][0].hasAttribute('data-init')) continue;
+          state.lit[c2] = lit;
+          for (var b = 0; b < 16; b++) {
+            var on = b < lit;
+            bars[c2][b].setAttribute('fill-opacity', on ? 1 : 0.16);
+            bars[c2][b].setAttribute('data-on', on ? 'true' : 'false');
+          }
+          bars[c2][0].setAttribute('data-init', '1');
+        }
+      }
+    }
+    function setSerial(n) {
+      var v = typeof n === 'number' && isFinite(n) && n >= 1 && n <= 500 ? Math.round(n) : 1;
+      serial.set('No. ' + pad(v, 3) + '/500');
+    }
+
+    /* initial look */
+    var d0 = init.detent;
+    setWheelAngle(detentAngle(d0));
+    setToggle(0);
+    setRecord(0);
+    setEink({ pattern: 'cardioid', detent: d0, recording: false, timecode: '00:00:00:00', level: init.level });
+    setSerial(null);
+
+    return {
+      root: svg,
+      setWheelAngle: setWheelAngle,
+      setToggle: setToggle,
+      setRecord: setRecord,
+      setEink: setEink,
+      setSerial: setSerial
+    };
+  }
+
+  /* ------------------------------------------------------------------ polar plot */
+
+  function buildPolar(mount) {
+    var CX = 160, CY = 160, R = 118;
+    var svg = el('svg', { 'class': 'polar-svg', viewBox: '0 0 320 320', width: 320, height: 320, 'aria-hidden': 'true', focusable: 'false' }, mount);
+    var PAPER = '#EEEBE4', LIT = '#F0553C';
+    [0.25, 0.5, 0.75, 1].forEach(function (f) {
+      el('circle', { cx: CX, cy: CY, r: num(R * f), fill: 'none', stroke: PAPER, 'stroke-opacity': f === 1 ? 0.5 : 0.2, 'stroke-width': 1 }, svg);
+    });
+    /* outer ruler ticks every 15 degrees, longer every 90 */
+    var tk = '';
+    for (var d = 0; d < 360; d += 15) {
+      var a = d * Math.PI / 180, len = d % 90 === 0 ? 8 : d % 45 === 0 ? 6 : 3.5;
+      tk += 'M' + num(CX + Math.sin(a) * R) + ' ' + num(CY - Math.cos(a) * R) + 'L' + num(CX + Math.sin(a) * (R + len)) + ' ' + num(CY - Math.cos(a) * (R + len));
+    }
+    el('path', { d: tk, stroke: PAPER, 'stroke-opacity': 0.5, 'stroke-width': 1, fill: 'none' }, svg);
+    /* axes at 0 / 90 / 180 / 270 */
+    el('path', { d: 'M' + CX + ' ' + (CY - R) + 'V' + (CY + R) + 'M' + (CX - R) + ' ' + CY + 'H' + (CX + R), stroke: PAPER, 'stroke-opacity': 0.34, 'stroke-width': 1, fill: 'none' }, svg);
+    /* ring values, numerals only */
+    [25, 50, 75, 100].forEach(function (p) {
+      text(svg, String(p), { x: CX + 4, y: num(CY + R * p / 100 - 3), 'text-anchor': 'start', fill: PAPER, 'fill-opacity': 0.62, 'font-family': MONO, 'font-size': 8 });
+    });
+    text(svg, T('polar.front', 'Front').toUpperCase(), { x: CX, y: 18, 'text-anchor': 'middle', fill: PAPER, 'fill-opacity': 0.86, 'font-family': MONO, 'font-size': 11, 'font-weight': 600, 'letter-spacing': '.14em' });
+    text(svg, T('polar.rear', 'Rear').toUpperCase(), { x: CX, y: 312, 'text-anchor': 'middle', fill: PAPER, 'fill-opacity': 0.86, 'font-family': MONO, 'font-size': 11, 'font-weight': 600, 'letter-spacing': '.14em' });
+
+    /* lobe 2 (dashed) is under lobe 1 (solid), so a coincident pair reads as one solid line */
+    var lobe2 = el('path', { id: 'polar-lobe-2', 'class': 'polar-lobe polar-lobe--b', d: 'M0 0', fill: PAPER, 'fill-opacity': 0.1, stroke: PAPER, 'stroke-width': 2, 'stroke-dasharray': '6 5', 'stroke-linejoin': 'round' }, svg);
+    var lobe1 = el('path', { id: 'polar-lobe-1', 'class': 'polar-lobe polar-lobe--a', d: 'M0 0', fill: LIT, 'fill-opacity': 0.24, stroke: LIT, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg);
+    el('circle', { cx: CX, cy: CY, r: 3.2, fill: PAPER }, svg);
+
+    var N = 120;
+    function path(a, phi, sign) {
+      var dd = '';
+      for (var i = 0; i <= N; i++) {
+        var th = i * 2 * Math.PI / N;
+        var r = a + (1 - a) * Math.cos(th - sign * phi);
+        dd += (i ? 'L' : 'M') + num(CX + R * r * Math.sin(th)) + ' ' + num(CY - R * r * Math.cos(th));
+      }
+      return dd + 'Z';
+    }
+    var handle = {
+      shapes: { cardioid: { a: 0.5, split: 0 }, xy: { a: 0.5, split: 1 }, omni: { a: 1, split: 0 } },
+      root: svg,
+      current: { a: 0.5, split: 0 },
+      set: function (o) {
+        if (!o || typeof o.a !== 'number' || typeof o.split !== 'number' || !isFinite(o.a) || !isFinite(o.split)) return;
+        var a = clamp(o.a, 0, 1), s = clamp(o.split, 0, 1);
+        var phi = s * Math.PI / 4;
+        handle.current.a = a;
+        handle.current.split = s;
+        lobe1.setAttribute('d', path(a, phi, 1));
+        lobe2.setAttribute('d', path(a, phi, -1));
+      }
+    };
+    handle.set(handle.shapes.cardioid);
+    return handle;
+  }
+
+  /* ------------------------------------------------------------------ float comparison */
+
+  function buildFloat(mount) {
+    var W = 640, H = 440, X0 = 16, X1 = 624, N = 152;
+    var CA = 116, CB = 332, HALF = 88, CEIL = HALF / 3.2;
+    var INKC = '#15140F', INK2 = '#4A4740', INK3 = '#77736A', SIG = '#BF2D1A';
+    var svg = el('svg', { 'class': 'float-svg', viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'aria-hidden': 'true', focusable: 'false' }, mount);
+
+    /* the same burst on both tracks: normalised so its largest sample is 1 */
+    var rnd = prng(2026);
+    var up = [], dn = [], xs = [], mx = 0, i;
+    for (i = 0; i < N; i++) {
+      var t = i / (N - 1);
+      var burst = t < 0.38 ? Math.exp(-Math.pow((t - 0.38) / 0.05, 2)) : Math.exp(-(t - 0.38) / 0.17);
+      var tail = 0.34 * Math.exp(-Math.pow((t - 0.7) / 0.07, 2));
+      var env = 0.07 + burst + tail;
+      var u = env * (0.5 + 0.5 * rnd());
+      up.push(u);
+      dn.push(env * (0.4 + 0.5 * rnd()));
+      xs.push(X0 + i * (X1 - X0) / (N - 1));
+      if (u > mx) mx = u;
+    }
+    for (i = 0; i < N; i++) { up[i] /= mx; dn[i] = Math.min(dn[i] / mx, 1); }
+
+    function strip(cy, label, labelY) {
+      el('rect', { x: X0 - 8, y: cy - HALF - 8, width: X1 - X0 + 16, height: HALF * 2 + 16, fill: INKC, 'fill-opacity': 0.035, stroke: INKC, 'stroke-opacity': 0.18, 'stroke-width': 1 }, svg);
+      el('line', { x1: X0 - 8, x2: X1 + 8, y1: cy, y2: cy, stroke: INK3, 'stroke-opacity': 0.5, 'stroke-width': 0.8 }, svg);
+      el('line', { x1: X0 - 8, x2: X1 + 8, y1: cy - CEIL, y2: cy - CEIL, stroke: INK2, 'stroke-width': 1, 'stroke-dasharray': '5 4' }, svg);
+      el('line', { x1: X0 - 8, x2: X1 + 8, y1: cy + CEIL, y2: cy + CEIL, stroke: INK2, 'stroke-width': 1, 'stroke-dasharray': '5 4' }, svg);
+      text(svg, T('float.ceiling', 'Ceiling').toUpperCase(), { 'class': 'float__ceil', x: X0 + 2, y: cy - CEIL - 5, fill: INK2, 'font-family': MONO, 'font-size': 9.5, 'font-weight': 600, 'letter-spacing': '.12em' });
+      text(svg, String(label).toUpperCase(), { 'class': 'float__track', x: X0 - 8, y: labelY, fill: INKC, 'font-family': MONO, 'font-size': 11.5, 'font-weight': 700, 'letter-spacing': '.12em' });
+    }
+    strip(CA, T('float.track.fixed.label', 'Fixed-point'), 13);
+    strip(CB, T('float.track.float.label', '32-bit float'), 229);
+
+    var BARW = 2.3;
+    var fixedIn = el('path', { 'class': 'float-path float-path--fixed', d: 'M0 0', fill: 'none', stroke: INKC, 'stroke-width': BARW }, svg);
+    var fixedClip = el('path', { 'class': 'float-path float-path--clip', d: 'M0 0', fill: 'none', stroke: SIG, 'stroke-width': BARW + 0.4 }, svg);
+    var floatOver = el('path', { 'class': 'float-path float-path--over', d: 'M0 0', fill: 'none', stroke: INK3, 'stroke-width': BARW, 'stroke-dasharray': '2 2' }, svg);
+    var floatIn = el('path', { 'class': 'float-path float-path--float', d: 'M0 0', fill: 'none', stroke: INKC, 'stroke-width': BARW }, svg);
+
+    return {
+      root: svg,
+      set: function (o) {
+        var level = clamp(o && typeof o.level === 'number' && isFinite(o.level) ? o.level : 0, 0, 1);
+        var recovered = !!(o && o.recovered);
+        var peak = level * 3.2;
+        var fixedClipped = peak > 1;
+        var floatOverFlag = peak > 1 && !recovered;
+        var fac = recovered && peak > 1 ? 1 / peak : 1;
+        var dFixed = '', dClip = '', dIn = '', dOver = '';
+        for (var j = 0; j < N; j++) {
+          var x = num(xs[j]);
+          var a = up[j] * peak * CEIL, b = dn[j] * peak * CEIL;
+          /* fixed-point: hard ceiling */
+          var fa = Math.min(a, CEIL), fb = Math.min(b, CEIL);
+          if (fa + fb > 0.4) dFixed += 'M' + x + ' ' + num(CA - fa) + 'V' + num(CA + fb);
+          if (a > CEIL) dClip += 'M' + x + ' ' + num(CA - CEIL) + 'V' + num(CA - CEIL * 0.5);
+          if (b > CEIL) dClip += 'M' + x + ' ' + num(CA + CEIL * 0.5) + 'V' + num(CA + CEIL);
+          /* float: the whole burst, recovered or not */
+          var ga = a * fac, gb = b * fac;
+          var ia = Math.min(ga, CEIL), ib = Math.min(gb, CEIL);
+          if (ia + ib > 0.4) dIn += 'M' + x + ' ' + num(CB - ia) + 'V' + num(CB + ib);
+          if (ga > CEIL) dOver += 'M' + x + ' ' + num(CB - ga) + 'V' + num(CB - CEIL);
+          if (gb > CEIL) dOver += 'M' + x + ' ' + num(CB + CEIL) + 'V' + num(CB + gb);
+        }
+        fixedIn.setAttribute('d', dFixed || 'M0 0');
+        fixedClip.setAttribute('d', dClip || 'M0 0');
+        floatIn.setAttribute('d', dIn || 'M0 0');
+        floatOver.setAttribute('d', dOver || 'M0 0');
+        return { fixedClipped: fixedClipped, floatOver: floatOverFlag };
+      }
+    };
+  }
+
+  /* ------------------------------------------------------------------ serial grid */
+
+  function buildSerial(mount) {
+    var COLS = 25, ROWS = 20, P = 16, OX = 20, OY = 32;
+    var svg = el('svg', { 'class': 'serial-svg', viewBox: '0 0 416 ' + (OY + ROWS * P - 4), width: 416, height: OY + ROWS * P - 4, 'aria-hidden': 'true', focusable: 'false' }, mount);
+    var INKC = '#15140F', INK3 = '#77736A', SIG = '#BF2D1A';
+
+    /* ruler along the top: a tick per column, longer every fifth */
+    var ruler = 'M12 16H412';
+    for (var c = 0; c < COLS; c++) {
+      var x = OX + c * P;
+      var long = (c + 1) % 5 === 0;
+      ruler += 'M' + x + ' 16V' + (long ? 24 : 20);
+      if (long) text(svg, String(c + 1), { x: x, y: 11, 'text-anchor': 'middle', fill: INK3, 'font-family': MONO, 'font-size': 7.5 });
+    }
+    el('path', { d: ruler, stroke: INK3, 'stroke-width': 1, fill: 'none' }, svg);
+
+    var dotsLayer = el('g', { 'class': 'serial__dots' }, svg);
+    var ring = el('circle', { 'class': 'serial__ring', cx: -20, cy: -20, r: 9.5, fill: 'none', stroke: INKC, 'stroke-width': 1.4, 'pointer-events': 'none', visibility: 'hidden' }, svg);
+    var pickHalo = el('circle', { 'class': 'serial__halo', cx: -20, cy: -20, r: 9.5, fill: 'none', stroke: SIG, 'stroke-width': 1.4, 'pointer-events': 'none', visibility: 'hidden' }, svg);
+    var hitLayer = el('g', { 'class': 'serial__hits' }, svg);
+
+    var dots = [null];
+    var pos = [null];
+    var pickCbs = [], hoverCbs = [];
+    var selected = null, hovered = null;
+
+    for (var n = 1; n <= COLS * ROWS; n++) {
+      var col = (n - 1) % COLS, row = Math.floor((n - 1) / COLS);
+      var cx = OX + col * P, cy = OY + row * P;
+      pos.push([cx, cy]);
+      var five = n % 5 === 0, end = n % COLS === 0;
+      var r = end ? 5.2 : five ? 4.6 : 3.7;
+      var d = el('circle', {
+        'class': 'serial__dot' + (five ? ' serial__dot--five' : '') + (end ? ' serial__dot--end' : ''),
+        'data-n': n, cx: cx, cy: cy, r: r, fill: INKC, 'fill-opacity': end ? 0.9 : five ? 0.72 : 0.42
+      }, dotsLayer);
+      dots.push(d);
+      var h = el('circle', { 'class': 'serial__hit', 'data-n': n, cx: cx, cy: cy, r: 8, fill: 'transparent' }, hitLayer);
+      (function (nn, hit) {
+        hit.addEventListener('click', function () { pickCbs.forEach(function (f) { f(nn); }); });
+        hit.addEventListener('pointerenter', function () { hoverCbs.forEach(function (f) { f(nn); }); });
+        hit.addEventListener('pointerleave', function () { hoverCbs.forEach(function (f) { f(null); }); });
+      })(n, h);
+    }
+    function valid(n) { return typeof n === 'number' && isFinite(n) && n >= 1 && n <= 500; }
+    function place(node, n) {
+      if (!valid(n)) { node.setAttribute('visibility', 'hidden'); return; }
+      n = Math.round(n);
+      node.setAttribute('cx', pos[n][0]);
+      node.setAttribute('cy', pos[n][1]);
+      node.setAttribute('visibility', 'visible');
+    }
+    return {
+      root: svg,
+      count: 500,
+      set: function (n) {
+        if (selected) {
+          var o = dots[selected];
+          o.removeAttribute('data-selected');
+          var five = selected % 5 === 0, end = selected % COLS === 0;
+          o.setAttribute('fill', INKC);
+          o.setAttribute('fill-opacity', end ? 0.9 : five ? 0.72 : 0.42);
+        }
+        selected = valid(n) ? Math.round(n) : null;
+        if (selected) {
+          var s = dots[selected];
+          s.setAttribute('data-selected', 'true');
+          s.setAttribute('fill', SIG);
+          s.setAttribute('fill-opacity', 1);
+          /* keep the picked dot above its neighbours */
+          dotsLayer.appendChild(s);
+        }
+        place(pickHalo, selected);
+      },
+      hover: function (n) {
+        hovered = valid(n) ? Math.round(n) : null;
+        place(ring, hovered);
+      },
+      onPick: function (fn) { if (typeof fn === 'function') pickCbs.push(fn); },
+      onHover: function (fn) { if (typeof fn === 'function') hoverCbs.push(fn); }
+    };
+  }
+
+  /* ------------------------------------------------------------------ orthographic drawing */
+
+  function buildOrtho(mount) {
+    var INKC = '#15140F', INK2 = '#4A4740', INK3 = '#77736A', PAPER = '#EEEBE4';
+    var S = 0.76;                   /* device units -> drawing units (3.8 u per mm) */
+    var FX = 60, FY = 56;           /* front view origin */
+    var FW = 460 * S, FH = 290 * S; /* 349.6 x 220.4 */
+    var TY = FY + FH + 30;          /* top view origin y */
+    var TH = 14 * 3.8;              /* 53.2 */
+    var svg = el('svg', { 'class': 'ortho-svg', viewBox: '0 0 600 400', width: 600, height: 400, 'aria-hidden': 'true', focusable: 'false' }, mount);
+    var defs = el('defs', null, svg);
+    var pat = el('pattern', { id: 'ortho-hatch', width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+    el('line', { x1: 0, y1: 0, x2: 0, y2: 4, stroke: INKC, 'stroke-width': 0.9 }, pat);
+    function X(v) { return num(FX + v * S); }
+    function Y(v) { return num(FY + v * S); }
+    var line = { fill: 'none', stroke: INKC, 'stroke-width': 1.3 };
+    function L(extra) { var o = {}; for (var k in line) o[k] = line[k]; for (var k2 in extra) o[k2] = extra[k2]; return o; }
+
+    /* ----- front view ----- */
+    var fv = el('g', { 'class': 'ortho__front' }, svg);
+    el('rect', L({ x: FX, y: FY, width: num(FW), height: num(FH), rx: num(22 * S), fill: PAPER, 'stroke-width': 1.6 }), fv);
+    el('rect', L({ x: FX + 5, y: FY + 5, width: num(FW - 10), height: num(FH - 10), rx: num(18 * S), 'stroke-width': 0.6, stroke: INK3 }), fv);
+    /* e-ink */
+    el('rect', L({ x: X(28), y: Y(28), width: num(290 * S), height: num(64 * S), rx: num(6 * S) }), fv);
+    el('rect', L({ x: X(24), y: Y(24), width: num(298 * S), height: num(72 * S), rx: num(9 * S), 'stroke-width': 0.6, stroke: INK3 }), fv);
+    var bars = '';
+    for (var i = 0; i < 16; i++) bars += 'M' + X(46 + i * 16.3) + ' ' + Y(74) + 'v-' + num((3 + i * 0.32) * S) + 'M' + X(46 + i * 16.3) + ' ' + Y(85) + 'v-' + num((3 + i * 0.32) * S);
+    el('path', { d: bars, stroke: INK2, 'stroke-width': 2.4, fill: 'none' }, fv);
+    el('path', { d: 'M' + X(96) + ' ' + Y(53) + 'h' + num(154 * S), stroke: INK2, 'stroke-width': 1, 'stroke-dasharray': '2 2', fill: 'none' }, fv);
+    /* capsules */
+    [358, 404].forEach(function (cx) {
+      el('circle', L({ cx: X(cx), cy: Y(60), r: num(16 * S) }), fv);
+      el('circle', L({ cx: X(cx), cy: Y(60), r: num(10 * S), 'stroke-width': 0.7, 'stroke-dasharray': '1.5 2' }), fv);
+    });
+    /* wheel */
+    var wc = [X(WCX), Y(WCY)];
+    el('circle', L({ cx: wc[0], cy: wc[1], r: num(74 * S), 'stroke-width': 0.6, stroke: INK3, 'stroke-dasharray': '2 3' }), fv);
+    el('circle', L({ cx: wc[0], cy: wc[1], r: num(WR * S), fill: 'rgba(176,138,62,.30)', 'stroke-width': 1.6 }), fv);
+    el('circle', L({ cx: wc[0], cy: wc[1], r: num(50 * S), 'stroke-width': 0.7 }), fv);
+    el('circle', L({ cx: wc[0], cy: wc[1], r: num(12 * S), 'stroke-width': 0.9 }), fv);
+    var nt = '', ot = '';
+    for (var n = 1; n <= 24; n++) {
+      var a = detentAngle(n) * Math.PI / 180, sn = Math.sin(a), cs = -Math.cos(a);
+      nt += 'M' + num(wc[0] + sn * 53 * S) + ' ' + num(wc[1] + cs * 53 * S) + 'L' + num(wc[0] + sn * 60 * S) + ' ' + num(wc[1] + cs * 60 * S);
+      ot += 'M' + num(wc[0] + sn * 67.5 * S) + ' ' + num(wc[1] + cs * 67.5 * S) + 'L' + num(wc[0] + sn * 73 * S) + ' ' + num(wc[1] + cs * 73 * S);
+    }
+    el('path', { d: nt, stroke: INKC, 'stroke-width': 1.4, fill: 'none', 'stroke-linecap': 'round' }, fv);
+    el('path', { d: ot, stroke: INK2, 'stroke-width': 0.8, fill: 'none' }, fv);
+    el('line', { x1: wc[0], y1: num(wc[1] - 46 * S), x2: wc[0], y2: num(wc[1] - 32 * S), stroke: INKC, 'stroke-width': 2, 'stroke-linecap': 'round' }, fv);
+    /* toggle */
+    el('rect', L({ x: X(232), y: Y(140), width: num(36 * S), height: num(110 * S), rx: num(18 * S) }), fv);
+    [150, 195, 240].forEach(function (y) { el('circle', { cx: X(TX), cy: Y(y), r: 2.2, fill: INKC }, fv); });
+    el('rect', L({ x: X(TX - 15), y: Y(TY0 - 10), width: num(30 * S), height: num(20 * S), rx: num(6 * S), fill: PAPER, 'stroke-width': 1.1 }), fv);
+    /* record */
+    var rc = [X(RCX), Y(RCY)];
+    el('rect', L({ x: X(RCX - 36), y: Y(RCY - 36), width: num(72 * S), height: num(72 * S), rx: num(30 * S) }), fv);
+    el('circle', L({ cx: rc[0], cy: rc[1], r: num(27 * S), fill: 'rgba(191,45,26,.82)', 'stroke-width': 1.4 }), fv);
+    el('circle', { cx: rc[0], cy: rc[1], r: num(17 * S), fill: 'none', stroke: PAPER, 'stroke-opacity': 0.55, 'stroke-width': 0.8 }, fv);
+    /* centre lines and projection lines */
+    el('path', {
+      d: 'M' + num(wc[0] - 60 * S) + ' ' + wc[1] + 'H' + num(wc[0] + 60 * S) + 'M' + wc[0] + ' ' + num(wc[1] - 60 * S) + 'V' + num(wc[1] + 60 * S) +
+         'M' + num(rc[0] - 44 * S) + ' ' + rc[1] + 'H' + num(rc[0] + 44 * S) + 'M' + rc[0] + ' ' + num(rc[1] - 44 * S) + 'V' + num(rc[1] + 44 * S),
+      stroke: INKC, 'stroke-width': 0.6, 'stroke-dasharray': '8 2 1.5 2', fill: 'none'
+    }, fv);
+
+    /* ----- top view (below the front view, same x extents) ----- */
+    var tv = el('g', { 'class': 'ortho__top' }, svg);
+    var faceY = TY + TH;
+    el('path', { d: 'M' + wc[0] + ' ' + (FY + FH + 4) + 'V' + (faceY + 8) + 'M' + rc[0] + ' ' + (FY + FH + 4) + 'V' + (faceY + 2), stroke: INK3, 'stroke-width': 0.6, 'stroke-dasharray': '2 3', fill: 'none' }, tv);
+    el('rect', L({ x: FX, y: num(TY), width: num(FW), height: num(TH), rx: 8, fill: PAPER, 'stroke-width': 1.6 }), tv);
+    /* hidden detail: e-ink recess and record well, dashed */
+    el('rect', { x: X(24), y: num(faceY - 4), width: num(298 * S), height: 4, fill: 'none', stroke: INK2, 'stroke-width': 0.8, 'stroke-dasharray': '3 2' }, tv);
+    el('rect', { x: num(rc[0] - 27.4), y: num(faceY - 9), width: num(54.8), height: 9, fill: 'none', stroke: INK2, 'stroke-width': 0.8, 'stroke-dasharray': '3 2' }, tv);
+    /* brass wheel edge proud of the face, hatched */
+    el('rect', L({ x: num(wc[0] - WR * S), y: num(faceY - 12), width: num(2 * WR * S), height: 17, rx: 3, fill: 'url(#ortho-hatch)', 'stroke-width': 1.3 }), tv);
+    /* toggle lever stub */
+    el('rect', L({ x: X(TX - 15), y: num(faceY - 2), width: num(30 * S), height: 6, rx: 2, fill: PAPER, 'stroke-width': 1.1 }), tv);
+
+    /* ----- dimensions ----- */
+    var dim = el('g', { 'class': 'ortho__dims', stroke: INK2, 'stroke-width': 0.9, fill: 'none' }, svg);
+    function arrow(x, y, dx, dy) {
+      /* arrowhead at (x,y) pointing along (dx,dy) */
+      var px = -dy, py = dx;
+      return 'M' + num(x) + ' ' + num(y) + 'L' + num(x - dx * 8 + px * 2.8) + ' ' + num(y - dy * 8 + py * 2.8) + 'L' + num(x - dx * 8 - px * 2.8) + ' ' + num(y - dy * 8 - py * 2.8) + 'Z';
+    }
+    var tAttr = { fill: INKC, 'font-family': MONO, 'font-size': 15, 'font-weight': 600, 'letter-spacing': '.04em' };
+    function label(str, x, y, anchor, rot) {
+      var a = { 'class': 'ortho__dim', x: x, y: y, 'text-anchor': anchor || 'middle' };
+      for (var k in tAttr) a[k] = tAttr[k];
+      if (rot) a.transform = 'rotate(-90 ' + x + ' ' + y + ')';
+      return text(svg, str, a);
+    }
+    /* 92 mm, under the top view */
+    var dyy = 392, x0 = FX, x1 = num(FX + FW);
+    el('path', { d: 'M' + x0 + ' ' + (faceY + 5) + 'V' + (dyy + 4) + 'M' + x1 + ' ' + (faceY + 5) + 'V' + (dyy + 4) + 'M' + x0 + ' ' + dyy + 'H' + x1, stroke: INK2, 'stroke-width': 0.9, fill: 'none' }, dim);
+    el('path', { d: arrow(x0, dyy, -1, 0) + arrow(x1, dyy, 1, 0), fill: INK2, stroke: 'none' }, dim);
+    label('92 mm', num((x0 + x1) / 2), dyy - 8, 'middle');
+    /* 58 mm, left of the front view */
+    var dxx = 34, y0 = FY, y1 = num(FY + FH);
+    el('path', { d: 'M' + (FX - 6) + ' ' + y0 + 'H' + (dxx - 5) + 'M' + (FX - 6) + ' ' + y1 + 'H' + (dxx - 5) + 'M' + dxx + ' ' + y0 + 'V' + y1, stroke: INK2, 'stroke-width': 0.9, fill: 'none' }, dim);
+    el('path', { d: arrow(dxx, y0, 0, -1) + arrow(dxx, y1, 0, 1), fill: INK2, stroke: 'none' }, dim);
+    label('58 mm', 22, num((y0 + y1) / 2), 'middle', true);
+    /* 14 mm, right of the top view */
+    var dx2 = 444, ty0 = num(TY), ty1 = num(TY + TH);
+    el('path', { d: 'M' + (FX + FW + 4) + ' ' + ty0 + 'H' + (dx2 + 6) + 'M' + (FX + FW + 4) + ' ' + ty1 + 'H' + (dx2 + 6) + 'M' + dx2 + ' ' + (ty0 - 10) + 'V' + (ty1 + 10), stroke: INK2, 'stroke-width': 0.9, fill: 'none' }, dim);
+    el('path', { d: arrow(dx2, ty0, 0, 1) + arrow(dx2, ty1, 0, -1), fill: INK2, stroke: 'none' }, dim);
+    label('14 mm', dx2 + 12, num((ty0 + ty1) / 2 + 5), 'start');
+
+    /* ----- weight tag ----- */
+    var tag = el('g', { 'class': 'ortho__tag' }, svg);
+    el('path', { d: 'M' + num(FX + FW + 4) + ' 112Q' + num(FX + FW + 24) + ' 100 452 100', stroke: INK2, 'stroke-width': 0.9, fill: 'none' }, tag);
+    el('path', { d: 'M452 84a8 8 0 0 1 8 -8h104a8 8 0 0 1 8 8v32a8 8 0 0 1 -8 8h-104a8 8 0 0 1 -8 -8z', fill: PAPER, stroke: INKC, 'stroke-width': 1.3 }, tag);
+    el('circle', { cx: 466, cy: 100, r: 4, fill: 'none', stroke: INKC, 'stroke-width': 1.1 }, tag);
+    text(tag, '148 g', { x: 566, y: 109, 'text-anchor': 'end', fill: INKC, 'font-family': SERIF, 'font-size': 26 });
+
+    /* ----- numbered markers ----- */
+    function marker(nn, cx, cy, tx, ty, from) {
+      var g = el('g', { id: 'ortho-marker-' + nn, 'class': 'ortho__marker', 'data-active': 'false' }, svg);
+      /* leader starts at the marker edge */
+      var dx = tx - cx, dy = ty - cy, len = Math.sqrt(dx * dx + dy * dy) || 1;
+      el('line', { x1: num(cx + dx / len * 12), y1: num(cy + dy / len * 12), x2: tx, y2: ty, stroke: INKC, 'stroke-width': 1 }, g);
+      el('circle', { 'class': 'ortho__dot', cx: tx, cy: ty, r: 2.6, fill: INKC }, g);
+      el('circle', { 'class': 'ortho__ring', cx: cx, cy: cy, r: 12, fill: PAPER, stroke: INKC, 'stroke-width': 1.3 }, g);
+      text(g, String(nn), { 'class': 'ortho__num', x: cx, y: cy + 5, 'text-anchor': 'middle', fill: INKC, 'font-family': MONO, 'font-size': 13, 'font-weight': 700 });
+      void from;
+      return g;
+    }
+    marker(1, 50, 26, num(wc[0] - 33.3), num(wc[1] - 33.3));
+    marker(2, 311, 26, 311, num(FY + 98));
+    marker(3, 462, 244, num(rc[0] + 14.5), num(rc[1] + 14.5));
+    return { root: svg };
+  }
+
+  /* ------------------------------------------------------------------ log waveforms */
+
+  function buildWaves() {
+    var hosts = document.querySelectorAll('.log__wave');
+    Array.prototype.forEach.call(hosts, function (host) {
+      var seed = parseInt(host.getAttribute('data-wave-seed'), 10) || 1;
+      var W = 600, H = 120, CY = 60, N = 240, rnd = prng(seed * 7919 + 13);
+      var d = '';
+      for (var i = 0; i < N; i++) {
+        var t = i / (N - 1), x = num(1 + i * 598 / (N - 1)), au, ad;
+        if (seed === 1) {            /* wind: low swells, noisy */
+          var gust = 0.5 + 0.5 * Math.sin(2 * Math.PI * 1.35 * t + 0.8);
+          var base = 7 + 24 * gust * gust;
+          au = base * (0.45 + 0.55 * rnd());
+          ad = base * (0.4 + 0.6 * rnd());
+        } else if (seed === 2) {     /* room tone: near flat with small events */
+          var ev = 0;
+          [[0.2, 0.012, 16], [0.52, 0.02, 26], [0.82, 0.01, 12]].forEach(function (e) { ev += e[2] * Math.exp(-Math.pow((t - e[0]) / e[1], 2)); });
+          au = 2 + 1.6 * rnd() + ev * (0.55 + 0.45 * rnd());
+          ad = 2 + 1.6 * rnd() + ev * (0.5 + 0.5 * rnd());
+        } else {                     /* a burst and its decay */
+          var pre = 3 + 2.4 * rnd();
+          var env = t < 0.28 ? 0 : Math.exp(-(t - 0.28) / 0.1);
+          au = Math.min(56, pre + 54 * env * (0.55 + 0.45 * rnd()));
+          ad = Math.min(56, pre + 54 * env * (0.5 + 0.5 * rnd()));
+        }
+        au = Math.max(au, 0.9); ad = Math.max(ad, 0.9);
+        d += 'M' + x + ' ' + num(CY - au) + 'V' + num(CY + ad);
+      }
+      var svg = el('svg', { 'class': 'wave', viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'aria-hidden': 'true', focusable: 'false', preserveAspectRatio: 'xMidYMid meet' });
+      el('line', { 'class': 'wave__axis', x1: 0, x2: W, y1: CY, y2: CY, stroke: '#15140F', 'stroke-opacity': 0.22, 'stroke-width': 1 }, svg);
+      el('path', { 'class': 'wave__path', d: d, pathLength: 1, fill: 'none', stroke: '#15140F', 'stroke-width': 2, 'stroke-linecap': 'butt' }, svg);
+      clear(host);
+      host.appendChild(svg);
+    });
+  }
+
+  /* ------------------------------------------------------------------ build everything */
+
+  var hero = buildDevice(hostFor('hero-device', 'device-mount device-mount--hero'), 'hero-', { detent: 14, level: [0.56, 0.5] });
+  var live = buildDevice(hostFor('device-mount', 'device-mount device-mount--live'), '', { detent: 12, level: [0.44, 0.38] });
+  var polar = buildPolar(hostFor('polar-mount', 'polar__mount'));
+  var floatViz = buildFloat(hostFor('float-viz-mount', 'float__viz'));
+  floatViz.set({ level: 0.3, recovered: false });
+  var serial = buildSerial(hostFor('serial-mount', 'serial__grid'));
+  buildOrtho(hostFor('ortho-mount', 'ortho'));
+  buildWaves();
+
+  window.TaktilVisuals = {
+    version: 1,
+    detentAngle: detentAngle,
+    devices: { hero: hero, live: live },
+    polar: polar,
+    floatViz: floatViz,
+    serial: serial
+  };
+})();
+
+</script>
+<script>
+/* Taktil R-01 — motion.js
+   Interaction, state and choreography. Never builds geometry: it only calls TaktilVisuals setters.
+   Every module is wrapped so one failure cannot take the page down. */
+(function () {
+  'use strict';
+
+  var doc = document;
+  var root = doc.documentElement;
+  var win = window;
+
+  /* ------------------------------------------------------------------ helpers */
+
+  function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
+  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
+  function byId(id) { return doc.getElementById(id); }
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function pad(n, w) { var s = String(Math.round(n)); while (s.length < w) s = '0' + s; return s; }
+  function safe(fn) { try { return fn(); } catch (e) { return undefined; } }
+
+  function copy(key) {
+    var c = win.TAKTIL_COPY;
+    var v = c && typeof c === 'object' ? c[key] : undefined;
+    return typeof v === 'string' && v.length ? v : key;
+  }
+  function copyN(key, n, width) { return copy(key).replace('{n}', pad(n, width)); }
+  function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
+
+  var V = win.TaktilVisuals || {};
+  var devices = V.devices || {};
+  var live = devices.live || null;
+  var hero = devices.hero || null;
+
+  function call(obj, method) {
+    if (!obj || typeof obj[method] !== 'function') return undefined;
+    var args = Array.prototype.slice.call(arguments, 2);
+    try { return obj[method].apply(obj, args); } catch (e) { return undefined; }
+  }
+
+  /* reduced motion: one flag, kept live */
+  var mq = win.matchMedia ? win.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(mq && mq.matches);
+
+  /* easing */
+  function bezier(x1, y1, x2, y2) {
+    var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    var cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    function sx(t) { return ((ax * t + bx) * t + cx) * t; }
+    function sy(t) { return ((ay * t + by) * t + cy) * t; }
+    function dx(t) { return (3 * ax * t + 2 * bx) * t + cx; }
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var t = x, i, e, d;
+      for (i = 0; i < 8; i++) {
+        e = sx(t) - x;
+        if (Math.abs(e) < 1e-5) return sy(t);
+        d = dx(t);
+        if (Math.abs(d) < 1e-6) break;
+        t -= e / d;
+      }
+      var lo = 0, hi = 1;
+      t = x;
+      while (lo < hi) {
+        e = sx(t);
+        if (Math.abs(e - x) < 1e-5) break;
+        if (x > e) lo = t; else hi = t;
+        t = (hi - lo) / 2 + lo;
+        if (hi - lo < 1e-6) break;
+      }
+      return sy(t);
+    };
+  }
+  var easeDetent = bezier(0.22, 1, 0.36, 1);
+  var easeSettle = bezier(0.3, 0, 0.2, 1);
+
+  /* tiny tween engine: keyed (starting one cancels the previous with that key) */
+  var tweens = {};
+  var tweenCount = 0;
+  var raf = win.requestAnimationFrame ? win.requestAnimationFrame.bind(win) : function (f) { return win.setTimeout(function () { f(Date.now()); }, 16); };
+  var rafId = 0;
+
+  function now() { return win.performance && performance.now ? performance.now() : Date.now(); }
+
+  function loop(t) {
+    rafId = 0;
+    var keys = Object.keys(tweens);
+    for (var i = 0; i < keys.length; i++) {
+      var tw = tweens[keys[i]];
+      if (!tw) continue;
+      var p = tw.dur > 0 ? clamp((t - tw.t0) / tw.dur, 0, 1) : 1;
+      if (p < 0) p = 0;
+      var done = p >= 1;
+      if (done) { delete tweens[keys[i]]; tweenCount--; }
+      safe(function () { tw.step(tw.ease(p)); });
+      if (done && tw.done) safe(tw.done);
+    }
+    if (tweenCount > 0 && !rafId) rafId = raf(loop);
+  }
+
+  /* step(e) receives the eased progress 0..1. Reduced motion or dur 0 => straight to 1. */
+  function tween(key, dur, ease, step, done) {
+    cancelTween(key);
+    if (reduced || dur <= 0) { safe(function () { step(1); }); if (done) safe(done); return; }
+    tweens[key] = { t0: now(), dur: dur, ease: ease || easeDetent, step: step, done: done };
+    tweenCount++;
+    safe(function () { step(0); });
+    if (!rafId) rafId = raf(loop);
+  }
+  function cancelTween(key) {
+    if (tweens[key]) { delete tweens[key]; tweenCount--; }
+  }
+  function finishAllTweens() {
+    var keys = Object.keys(tweens);
+    for (var i = 0; i < keys.length; i++) {
+      var tw = tweens[keys[i]];
+      delete tweens[keys[i]];
+      tweenCount--;
+      if (tw) { safe(function () { tw.step(1); }); if (tw.done) safe(tw.done); }
+    }
+  }
+
+  /* a timer that can be cancelled by key */
+  var timers = {};
+  function later(key, ms, fn) {
+    if (timers[key]) win.clearTimeout(timers[key]);
+    timers[key] = win.setTimeout(function () { delete timers[key]; safe(fn); }, ms);
+  }
+  function cancelLater(key) { if (timers[key]) { win.clearTimeout(timers[key]); delete timers[key]; } }
+
+  function buzz() {
+    var ua = navigator.userActivation;
+    if (typeof navigator.vibrate === 'function' && ua && ua.hasBeenActive) safe(function () { navigator.vibrate(4); });
+  }
+
+  /* ------------------------------------------------------------------ detent math */
+
+  var DETENTS = 24;
+  var PATTERNS = ['cardioid', 'xy', 'omni'];
+  function detentAngle(n) {
+    var f = V.detentAngle;
+    if (typeof f === 'function') { var a = safe(function () { return f(n); }); if (typeof a === 'number' && isFinite(a)) return a; }
+    return (n - 12.5) * 15;
+  }
+  function nearestDetent(angle) { return clamp(Math.round(angle / 15 + 12.5), 1, DETENTS); }
+
+  /* flash the tick at detent n for 120ms (lit, then unlit; no tween) */
+  var litTimers = {};
+  function flashTick(dev, n, tag) {
+    if (reduced || !dev || !dev.root) return;
+    var group = $('[id$="wheel-ticks"]', dev.root);
+    if (!group) return;
+    var kids = group.children;
+    var el = kids && kids.length === DETENTS ? kids[n - 1] : group;
+    if (!el) return;
+    var k = tag + ':' + (el === group ? 'g' : n);
+    el.classList.add('is-lit');
+    if (litTimers[k]) win.clearTimeout(litTimers[k]);
+    litTimers[k] = win.setTimeout(function () { el.classList.remove('is-lit'); delete litTimers[k]; }, 120);
+  }
+
+  /* ------------------------------------------------------------------ page level: progress, header, nav spy, reveals */
+
+  var progressEl = byId('scroll-progress');
+  var headerEl = byId('site-header');
+  var pending = [];            // reveal targets not yet in
+  var io = null;
+  var ioFired = false;
+  var motionOn = false;
+
+  function revealTarget(el) {
+    if (!el.classList.contains('is-in')) el.classList.add('is-in');
+    var i = pending.indexOf(el);
+    if (i > -1) pending.splice(i, 1);
+    if (io) safe(function () { io.unobserve(el); });
+  }
+  function revealAll() { pending.slice().forEach(revealTarget); }
+
+  function vh() { return win.innerHeight || root.clientHeight || 800; }
+
+  /* the safety net: anything in or above the viewport is revealed, however it got there */
+  function sweepPending() {
+    if (!pending.length) return;
+    var h = vh();
+    var atBottom = (win.scrollY || win.pageYOffset || 0) + h >= root.scrollHeight - 4;
+    pending.slice().forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < h * 0.88 || (atBottom && r.top < h)) revealTarget(el);
+    });
+  }
+
+  function initReveals() {
+    var targets = $$('[data-motion~="reveal"], [data-motion~="reveal-stagger"], [data-motion~="rule-draw"], [data-motion~="wave-draw"]');
+    $$('[data-motion~="reveal-stagger"]').forEach(function (parent) {
+      Array.prototype.forEach.call(parent.children, function (child, i) {
+        child.style.setProperty('--i', String(Math.min(i, 7)));
+      });
+    });
+    if (reduced) { targets.forEach(function (el) { el.classList.add('is-in'); }); return; }
+
+    // Measure BEFORE adding motion-ready, so what's already on screen is never hidden.
+    var h = vh();
+    targets.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < h * 0.92) el.classList.add('is-in');
+      else pending.push(el);
+    });
+    root.classList.add('motion-ready');
+    motionOn = true;
+
+    if ('IntersectionObserver' in win) {
+      io = new IntersectionObserver(function (entries) {
+        ioFired = true;
+        entries.forEach(function (en) { if (en.isIntersecting) revealTarget(en.target); });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      pending.forEach(function (el) { io.observe(el); });
+    }
+    // Failsafe: if the observer never reported (missing/broken), don't leave anything hidden.
+    win.setTimeout(function () {
+      if (!io || !ioFired) revealAll();
+      sweepPending();
+    }, 3000);
+  }
+
+  var ticking = false;
+  function onFrameScroll() {
+    ticking = false;
+    var y = win.scrollY || win.pageYOffset || 0;
+    var max = Math.max(1, root.scrollHeight - vh());
+    if (progressEl) progressEl.style.transform = 'scaleX(' + clamp(y / max, 0, 1).toFixed(4) + ')';
+    if (headerEl) {
+      var stuck = y > 8 ? 'true' : 'false';
+      if (headerEl.getAttribute('data-stuck') !== stuck) headerEl.setAttribute('data-stuck', stuck);
+    }
+    sweepPending();
+  }
+  function requestScrollFrame() {
+    if (ticking) return;
+    ticking = true;
+    raf(onFrameScroll);
+  }
+
+  function initPage() {
+    win.addEventListener('scroll', requestScrollFrame, { passive: true });
+    win.addEventListener('resize', requestScrollFrame, { passive: true });
+    win.addEventListener('load', requestScrollFrame);
+    win.addEventListener('hashchange', function () { win.setTimeout(requestScrollFrame, 60); });
+    onFrameScroll();
+
+    // scroll-spy
+    var links = $$('#site-nav a[href^="#"]');
+    if (links.length && 'IntersectionObserver' in win) {
+      var map = {};
+      links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+      var active = null;
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          var id = en.target.id;
+          if (en.isIntersecting) active = id;
+          else if (active === id) active = null;
+        });
+        links.forEach(function (a) {
+          if (map[active] === a) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      }, { threshold: 0, rootMargin: '-45% 0px -50% 0px' });
+      Object.keys(map).forEach(function (id) { var s = byId(id); if (s) spy.observe(s); });
+    }
+  }
+
+  /* ------------------------------------------------------------------ shared e-ink model */
+
+  var explorer = byId('explorer');
+  var state = {
+    detent: 12,
+    pattern: 'cardioid',
+    patternIdx: 0,
+    recording: false,
+    timecode: '00:00:00:00',
+    level: [0.3, 0.26],
+    wheelAngle: detentAngle(12),
+    leverPos: 0,
+    recordDepth: 0,
+    polar: { a: 0.5, split: 0 },
+    serial: null,
+    tick: 0
+  };
+
+  function renderEink() {
+    call(live, 'setEink', {
+      pattern: state.pattern,
+      detent: state.detent,
+      recording: state.recording,
+      timecode: state.timecode,
+      level: [state.level[0], state.level[1]]
+    });
+  }
+
+  /* ------------------------------------------------------------------ live device: gain wheel */
+
+  var gainRange = byId('gain-range');
+  var gainReadout = byId('gain-readout');
+  var mount = byId('device-mount');
+  var wheelToken = 0;           // cancels stepped walks
+  var wheelDetentShown = 12;    // detent the drawn wheel currently rests at (for walks)
+
+  function drawWheel(deg) {
+    state.wheelAngle = deg;
+    call(live, 'setWheelAngle', deg);
+  }
+
+  function commitDetent(n) {
+    state.detent = n;
+    if (gainRange && String(gainRange.value) !== String(n)) gainRange.value = String(n);
+    var text = copyN('ctl.gain.readout', n, 2);
+    setText(gainReadout, text);
+    if (gainRange) gainRange.setAttribute('aria-valuetext', text);
+    if (explorer) explorer.setAttribute('data-gain', String(n));
+    renderEink();
+  }
+
+  /* walk the drawn wheel to detent n: one click per detent, never a glide */
+  function walkWheel(n, announce) {
+    wheelToken++;
+    var token = wheelToken;
+    cancelTween('wheel');
+    var from = nearestDetent(state.wheelAngle);
+    var steps = Math.abs(n - from);
+    if (steps === 0) { drawWheel(detentAngle(n)); wheelDetentShown = n; return; }
+    if (reduced) { drawWheel(detentAngle(n)); wheelDetentShown = n; return; }
+    var dir = n > from ? 1 : -1;
+    var interval = steps === 1 ? 0 : Math.max(24, Math.min(60, Math.floor(420 / steps)));
+    var dur = steps === 1 ? 120 : Math.min(70, interval + 16);
+    var i = 0;
+    (function next() {
+      if (token !== wheelToken) return;
+      i++;
+      var d = from + dir * i;
+      var a0 = state.wheelAngle, a1 = detentAngle(d);
+      tween('wheel', dur, easeDetent, function (e) { drawWheel(a0 + (a1 - a0) * e); }, null);
+      wheelDetentShown = d;
+      if (announce) { flashTick(live, d, 'live'); buzz(); }
+      if (i < steps) later('wheelwalk', interval, next);
+    })();
+  }
+
+  /* set the gain from anywhere except a pointer drag on the wheel itself */
+  function setDetent(n, userInitiated) {
+    n = clamp(Math.round(Number(n) || 1), 1, DETENTS);
+    var changed = n !== state.detent;
+    commitDetent(n);
+    if (changed || nearestDetent(state.wheelAngle) !== n) walkWheel(n, userInitiated && changed);
+  }
+
+  function initWheel() {
+    if (!gainRange) return;
+    commitDetent(12);
+    drawWheel(detentAngle(12));
+    wheelDetentShown = 12;
+
+    gainRange.addEventListener('input', function () { setDetent(parseInt(gainRange.value, 10), true); });
+    gainRange.addEventListener('keydown', function (e) {
+      var d = 0, to = 0;
+      switch (e.key) {
+        case 'ArrowRight': case 'ArrowUp': d = 1; break;
+        case 'ArrowLeft': case 'ArrowDown': d = -1; break;
+        case 'PageUp': d = 4; break;
+        case 'PageDown': d = -4; break;
+        case 'Home': to = 1; break;
+        case 'End': to = DETENTS; break;
+        default: return;
+      }
+      e.preventDefault();
+      setDetent(to || state.detent + d, true);
+    });
+
+    var hit = live && live.root ? $('[id="dev-wheel"]', live.root) : null;
+    if (!hit) return;
+    var svg = live.root;
+    var drag = null;
+
+    function center() {
+      var m = svg.getScreenCTM && svg.getScreenCTM();
+      if (!m || !svg.createSVGPoint) { var r = hit.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+      var p = svg.createSVGPoint(); p.x = 100; p.y = 195;
+      var q = p.matrixTransform(m);
+      return { x: q.x, y: q.y };
+    }
+    function pointerAngle(e) {
+      var c = center();
+      return Math.atan2(e.clientX - c.x, -(e.clientY - c.y)) * 180 / Math.PI;
+    }
+
+    hit.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      wheelToken++; cancelLater('wheelwalk'); cancelTween('wheel');
+      drag = { id: e.pointerId, last: pointerAngle(e), raw: detentAngle(state.detent) };
+      safe(function () { hit.setPointerCapture(e.pointerId); });
+      if (mount) mount.classList.add('is-dragging');
+      e.preventDefault();
+    });
+    hit.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var a = pointerAngle(e);
+      var d = a - drag.last;
+      if (d > 180) d -= 360; else if (d < -180) d += 360;
+      drag.last = a;
+      drag.raw = clamp(drag.raw + d, detentAngle(1), detentAngle(DETENTS));
+      var n = nearestDetent(drag.raw);
+      var base = detentAngle(n);
+      drawWheel(base + 0.55 * (drag.raw - base));      // weight: it resists, then slips to the next detent
+      if (n !== state.detent) {
+        commitDetent(n);
+        wheelDetentShown = n;
+        flashTick(live, n, 'live');
+        buzz();
+      }
+    });
+    function end(e) {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      safe(function () { hit.releasePointerCapture(drag.id); });
+      drag = null;
+      if (mount) mount.classList.remove('is-dragging');
+      var a0 = state.wheelAngle, a1 = detentAngle(state.detent);
+      wheelDetentShown = state.detent;
+      tween('wheel', 160, easeDetent, function (k) { drawWheel(a0 + (a1 - a0) * k); }, null);
+    }
+    hit.addEventListener('pointerup', end);
+    hit.addEventListener('pointercancel', end);
+    hit.addEventListener('lostpointercapture', end);
+    // keep touch scrolling from stealing the drag
+    hit.addEventListener('touchmove', function (e) { if (drag && e.cancelable) e.preventDefault(); }, { passive: false });
+  }
+
+  /* ------------------------------------------------------------------ live device: pattern toggle + polar */
+
+  var seg = byId('pattern-seg');
+  var segBtns = seg ? $$('.seg__btn', seg) : [];
+  var descEl = byId('pattern-desc');
+  var polar = V.polar || null;
+
+  function shapeOf(name) {
+    var s = polar && polar.shapes && polar.shapes[name];
+    if (s && typeof s.a === 'number') return { a: s.a, split: s.split || 0 };
+    return name === 'xy' ? { a: 0.5, split: 1 } : name === 'omni' ? { a: 1, split: 0 } : { a: 0.5, split: 0 };
+  }
+  function drawPolar(a, split) {
+    state.polar.a = a; state.polar.split = split;
+    call(polar, 'set', { a: a, split: split });
+  }
+  function morphPolar(name) {
+    var from = { a: state.polar.a, split: state.polar.split };
+    var to = shapeOf(name);
+    tween('polar', 380, easeDetent, function (e) {
+      drawPolar(from.a + (to.a - from.a) * e, from.split + (to.split - from.split) * e);
+    }, function () { drawPolar(to.a, to.split); });
+  }
+
+  function setDescription(name, instant) {
+    if (!descEl) return;
+    var text = copy('pattern.' + name + '.desc');
+    cancelLater('desc');
+    if (instant || reduced) { descEl.classList.remove('is-swapping'); setText(descEl, text); return; }
+    descEl.classList.add('is-swapping');                                  // fade to 0 over 140ms
+    later('desc', 140, function () {
+      setText(descEl, text);
+      // let the swapped text paint at 0 first, then fade back up
+      raf(function () { raf(function () { descEl.classList.remove('is-swapping'); }); });
+    });
+  }
+
+  function tweenLever(to) {
+    var from = state.leverPos;
+    tween('lever', 180, easeDetent, function (e) {
+      state.leverPos = from + (to - from) * e;
+      call(live, 'setToggle', state.leverPos);
+    }, function () { state.leverPos = to; call(live, 'setToggle', to); });
+  }
+
+  function setPattern(idx, opts) {
+    opts = opts || {};
+    idx = clamp(Math.round(idx), 0, 2);
+    var name = PATTERNS[idx];
+    var changed = name !== state.pattern;
+    state.pattern = name;
+    state.patternIdx = idx;
+    if (explorer) explorer.setAttribute('data-pattern', name);
+    if (seg) seg.style.setProperty('--seg-index', String(idx));
+    segBtns.forEach(function (b, i) {
+      var on = i === idx;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    if (opts.focus && segBtns[idx]) segBtns[idx].focus();
+    if (!opts.lever) tweenLever(idx);
+    if (changed || opts.force) { morphPolar(name); setDescription(name, opts.instant); }
+    renderEink();
+  }
+
+  function initPattern() {
+    // initial state, no animation
+    state.pattern = 'cardioid';
+    if (explorer) explorer.setAttribute('data-pattern', 'cardioid');
+    var s0 = shapeOf('cardioid');
+    drawPolar(s0.a, s0.split);
+    call(live, 'setToggle', 0);
+    setDescription('cardioid', true);
+
+    segBtns.forEach(function (b, i) {
+      b.addEventListener('click', function () { setPattern(i); });
+      b.addEventListener('keydown', function (e) {
+        var to = -1;
+        switch (e.key) {
+          case 'ArrowRight': case 'ArrowDown': to = (i + 1) % 3; break;
+          case 'ArrowLeft': case 'ArrowUp': to = (i + 2) % 3; break;
+          case 'Home': to = 0; break;
+          case 'End': to = 2; break;
+          default: return;
+        }
+        e.preventDefault();
+        setPattern(to, { focus: true });
+      });
+    });
+
+    if (!live || !live.root) return;
+    var svg = live.root;
+    function svgY(e) {
+      var m = svg.getScreenCTM && svg.getScreenCTM();
+      if (!m || !svg.createSVGPoint) return null;
+      var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      return p.matrixTransform(m.inverse()).y;
+    }
+    function rawPos(y) { return clamp((y - 150) / 45, 0, 2); }
+
+    var drag = null;
+    function startDrag(e, el) {
+      var y = svgY(e);
+      if (y === null) return;
+      cancelTween('lever');
+      drag = { id: e.pointerId, el: el, off: state.leverPos - rawPos(y) };
+      safe(function () { el.setPointerCapture(e.pointerId); });
+      if (mount) mount.classList.add('is-dragging');
+      e.preventDefault();
+    }
+    function onMove(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var y = svgY(e);
+      if (y === null) return;
+      state.leverPos = clamp(rawPos(y) + drag.off, 0, 2);
+      call(live, 'setToggle', state.leverPos);
+      var idx = Math.round(state.leverPos);
+      if (idx !== state.patternIdx) { setPattern(idx, { lever: true }); flashFeel(); }
+    }
+    function onEnd(e) {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      safe(function () { drag.el.releasePointerCapture(drag.id); });
+      drag = null;
+      if (mount) mount.classList.remove('is-dragging');
+      tweenLever(state.patternIdx);
+    }
+    function flashFeel() { buzz(); }
+
+    var lever = $('[id="toggle-lever"]', svg);
+    if (lever) {
+      lever.addEventListener('pointerdown', function (e) { if (e.button === 0 || e.button === undefined) startDrag(e, lever); });
+      lever.addEventListener('pointermove', onMove);
+      lever.addEventListener('pointerup', onEnd);
+      lever.addEventListener('pointercancel', onEnd);
+      lever.addEventListener('lostpointercapture', onEnd);
+      lever.addEventListener('touchmove', function (e) { if (drag && e.cancelable) e.preventDefault(); }, { passive: false });
+    }
+    [0, 1, 2].forEach(function (i) {
+      var stop = $('[id="toggle-stop-' + i + '"]', svg);
+      if (!stop) return;
+      // a press on the stop the lever already sits at is a lever grab; anywhere else is a click
+      stop.addEventListener('pointerdown', function (e) {
+        if (!lever && !(i === state.patternIdx)) return;
+        if (i === state.patternIdx && (e.button === 0 || e.button === undefined)) startDrag(e, stop);
+      });
+      stop.addEventListener('pointermove', onMove);
+      stop.addEventListener('pointerup', onEnd);
+      stop.addEventListener('pointercancel', onEnd);
+      stop.addEventListener('lostpointercapture', onEnd);
+      stop.addEventListener('click', function () { if (i !== state.patternIdx) { setPattern(i); buzz(); } });
+    });
+  }
+
+  /* ------------------------------------------------------------------ live device: record */
+
+  var recBtn = byId('record-btn');
+  var recState = byId('record-state');
+  var recStart = 0;
+
+  function timecodeFor(ms) {
+    var frames = Math.floor(ms / 40);                 // 25 fps
+    var f = frames % 25;
+    var s = Math.floor(frames / 25) % 60;
+    var m = Math.floor(frames / 1500) % 60;
+    var h = Math.floor(frames / 90000) % 100;
+    return pad(h, 2) + ':' + pad(m, 2) + ':' + pad(s, 2) + ':' + pad(f, 2);
+  }
+
+  function setRecordDepth(to) {
+    var from = state.recordDepth;
+    // presses in quickly, rebounds a touch slower; neither overshoots
+    tween('record', to > from ? 90 : 160, easeDetent, function (e) {
+      state.recordDepth = from + (to - from) * e;
+      call(live, 'setRecord', state.recordDepth);
+    }, function () { state.recordDepth = to; call(live, 'setRecord', to); });
+  }
+
+  function renderRecordUI() {
+    var on = state.recording;
+    if (recBtn) recBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (explorer) explorer.setAttribute('data-recording', on ? 'true' : 'false');
+    setText(recState, copy(on ? 'ctl.record.state.on' : 'ctl.record.state.off'));
+  }
+
+  var tcTimer = 0;
+  function startTimecode() {
+    stopTimecode();
+    recStart = now();
+    state.timecode = '00:00:00:00';
+    // the e-ink strip refreshes the timecode once a second, in a single step
+    tcTimer = win.setInterval(function () {
+      state.timecode = timecodeFor(now() - recStart);
+      renderEink();
+    }, 1000);
+  }
+  function stopTimecode() {
+    if (tcTimer) { win.clearInterval(tcTimer); tcTimer = 0; }
+    state.timecode = '00:00:00:00';
+  }
+
+  function toggleRecord() {
+    state.recording = !state.recording;
+    if (state.recording) startTimecode(); else stopTimecode();
+    renderRecordUI();
+    setRecordDepth(state.recording ? 1 : 0);
+    renderEink();
+    buzz();
+  }
+
+  function initRecord() {
+    renderRecordUI();
+    call(live, 'setRecord', 0);
+    if (recBtn) recBtn.addEventListener('click', toggleRecord);
+    var hit = live && live.root ? $('[id="dev-record"]', live.root) : null;
+    if (hit) hit.addEventListener('click', toggleRecord);
+  }
+
+  /* ------------------------------------------------------------------ e-ink liveliness: 8 Hz, stepped, only in view */
+
+  var inkTimer = 0;
+  var explorerInView = false;
+
+  function hash01(n) {
+    var x = (n * 2654435761) >>> 0;
+    x = ((x ^ (x >>> 15)) * 2246822519) >>> 0;
+    return (x % 1000) / 1000;
+  }
+  function room(t, phase) {
+    var s = Math.sin(t * 0.0007 + phase) * 0.5 + Math.sin(t * 0.0019 + 1.3 + phase) * 0.3 + Math.sin(t * 0.0043 + 0.4) * 0.2;
+    return 0.5 + 0.5 * s;
+  }
+  function stepLevels() {
+    state.tick++;
+    var t = now();
+    var gain = 0.18 + 0.82 * (state.detent / DETENTS);
+    var spread = state.pattern === 'xy' ? 0.9 : state.pattern === 'omni' ? 0.25 : 0.5;
+    var l = room(t, 0) * gain * (0.55 + 0.45 * hash01(state.tick));
+    var r = room(t, spread) * gain * (0.55 + 0.45 * hash01(state.tick + 7919));
+    state.level = [clamp(l, 0, 1), clamp(r, 0, 1)];
+  }
+  function inkShouldRun() { return explorerInView && !reduced && !doc.hidden; }
+  function syncInk() {
+    if (inkShouldRun()) {
+      if (!inkTimer) inkTimer = win.setInterval(function () { stepLevels(); renderEink(); }, 125);
+    } else if (inkTimer) {
+      win.clearInterval(inkTimer); inkTimer = 0;
+    }
+  }
+  function initInk() {
+    stepLevels();
+    renderEink();            // one static frame; reduced motion stays here until the user acts
+    if (explorer && 'IntersectionObserver' in win) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { explorerInView = en.isIntersecting; });
+        syncInk();
+      }, { threshold: 0 }).observe(explorer);
+    }
+    doc.addEventListener('visibilitychange', syncInk);
+  }
+
+  /* ------------------------------------------------------------------ hero device: one-time detent walk 1 -> 14 */
+
+  function heroLevels(i) {
+    var l = 0.18 + 0.5 * hash01(i + 3);
+    var r = 0.16 + 0.5 * hash01(i + 41);
+    return [l, r];
+  }
+  function heroEink(n, levels) {
+    call(hero, 'setEink', { pattern: 'cardioid', detent: n, recording: false, timecode: '00:00:00:00', level: levels });
+  }
+
+  function initHero() {
+    if (!hero) return;
+    var FINAL = 14;
+    var finalLevels = [0.36, 0.31];
+    var rect = hero.root && hero.root.getBoundingClientRect ? hero.root.getBoundingClientRect() : null;
+    var onScreen = rect ? rect.bottom > 0 && rect.top < vh() : true;
+
+    function finish() {
+      call(hero, 'setWheelAngle', detentAngle(FINAL));
+      heroEink(FINAL, finalLevels);
+    }
+    if (reduced || !onScreen) { finish(); return; }
+
+    call(hero, 'setWheelAngle', detentAngle(1));
+    heroEink(1, [0.12, 0.1]);
+
+    var cancelled = false;
+    var n = 1;
+    var angle = detentAngle(1);
+    function click() {
+      if (cancelled) return;
+      n++;
+      var a0 = angle, a1 = detentAngle(n);
+      var k = n;
+      tween('hero', 70, easeDetent, function (e) { angle = a0 + (a1 - a0) * e; call(hero, 'setWheelAngle', angle); }, null);
+      flashTick(hero, k, 'hero');
+      heroEink(k, k === FINAL ? finalLevels : heroLevels(k));
+      if (k < FINAL) later('hero', 90, click); else later('hero-end', 140, finish);
+    }
+    // let the text unveil first; the wheel starts clicking just after
+    later('hero', 380, click);
+
+    // if motion gets switched off mid-walk, land it
+    heroCancel = function () { cancelled = true; cancelLater('hero'); cancelLater('hero-end'); cancelTween('hero'); finish(); };
+  }
+  var heroCancel = null;
+
+  /* ------------------------------------------------------------------ float comparison */
+
+  var floatFig = byId('float-fig');
+  var floatLevel = byId('float-level');
+  var floatRecover = byId('float-recover');
+  var statusFixed = byId('float-status-fixed');
+  var statusFloat = byId('float-status-float');
+  var floatViz = V.floatViz || null;
+  var fl = { level: 0.3, shown: 0.3, recovered: false, touched: false, swept: false };
+
+  function renderFloat(level) {
+    fl.shown = level;
+    var res = call(floatViz, 'set', { level: level, recovered: fl.recovered }) || {};
+    var peakOver = level * 3.2 > 1;
+    var fixedClipped = typeof res.fixedClipped === 'boolean' ? res.fixedClipped : peakOver;
+    var floatOver = peakOver || res.floatOver === true;
+    if (floatFig) {
+      floatFig.setAttribute('data-fixed-clipped', fixedClipped ? 'true' : 'false');
+      floatFig.setAttribute('data-recovered', fl.recovered ? 'true' : 'false');
+    }
+    setText(statusFixed, copy(fixedClipped ? 'float.status.fixed.clipped' : 'float.status.fixed.ok'));
+    setText(statusFloat, copy(floatOver ? (fl.recovered ? 'float.status.float.recovered' : 'float.status.float.over') : 'float.status.float.ok'));
+  }
+
+  function toLevel(target, dur, ease) {
+    var from = fl.shown;
+    fl.level = target;
+    tween('float', dur, ease || easeSettle, function (e) { renderFloat(from + (target - from) * e); }, function () { renderFloat(target); });
+  }
+
+  function renderRecoverUI() {
+    if (!floatRecover) return;
+    floatRecover.setAttribute('aria-pressed', fl.recovered ? 'true' : 'false');
+    setText(floatRecover, copy(fl.recovered ? 'float.recover.on' : 'float.recover.off'));
+  }
+
+  function userTouchedFloat() {
+    if (fl.touched) return;
+    fl.touched = true;
+    cancelTween('sweep');
+  }
+
+  function initFloat() {
+    fl.level = floatLevel ? clamp(parseFloat(floatLevel.value) / 100, 0, 1) : 0.3;
+    if (isNaN(fl.level)) fl.level = 0.3;
+    fl.shown = fl.level;
+    renderRecoverUI();
+    renderFloat(fl.level);
+
+    if (floatLevel) {
+      ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) {
+        floatLevel.addEventListener(ev, userTouchedFloat, { passive: true });
+      });
+      floatLevel.addEventListener('input', function () {
+        userTouchedFloat();
+        cancelTween('sweep');
+        toLevel(clamp(parseFloat(floatLevel.value) / 100, 0, 1), 160, easeDetent);
+      });
+    }
+    if (floatRecover) {
+      floatRecover.addEventListener('click', function () {
+        userTouchedFloat();
+        fl.recovered = !fl.recovered;
+        renderRecoverUI();
+        renderFloat(fl.shown);
+      });
+    }
+
+    function sweep() {
+      if (fl.touched || fl.swept) return;
+      fl.swept = true;
+      if (reduced) {
+        if (floatLevel) floatLevel.value = '78';
+        fl.level = 0.78;
+        renderFloat(0.78);
+        return;
+      }
+      var a = fl.shown, b = 0.78;
+      tween('sweep', 1600, easeSettle, function (e) {
+        var v = a + (b - a) * e;
+        fl.level = v;
+        if (floatLevel) floatLevel.value = String(Math.round(v * 100));
+        renderFloat(v);
+      }, null);
+    }
+    if (floatFig && 'IntersectionObserver' in win) {
+      var fio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { sweep(); fio.disconnect(); }
+        });
+      }, { threshold: 0.4 });
+      fio.observe(floatFig);
+    }
+  }
+
+  /* ------------------------------------------------------------------ material notes <-> ortho markers */
+
+  function initNotes() {
+    var list = byId('material-notes');
+    if (!list) return;
+    function mark(n, on) {
+      var m = byId('ortho-marker-' + n);
+      if (!m) return;
+      if (on) m.setAttribute('data-active', 'true'); else m.removeAttribute('data-active');
+    }
+    $$('.note', list).forEach(function (note) {
+      var n = note.getAttribute('data-note');
+      note.addEventListener('pointerenter', function () { mark(n, true); });
+      note.addEventListener('pointerleave', function () { if (doc.activeElement !== note) mark(n, false); });
+      note.addEventListener('focus', function () { mark(n, true); });
+      note.addEventListener('blur', function () { mark(n, false); });
+    });
+  }
+
+  /* ------------------------------------------------------------------ serial grid + reservation form */
+
+  var serial = V.serial || null;
+  var serialMount = byId('serial-mount');
+  var serialInput = byId('serial-input');
+  var serialReadout = byId('serial-readout');
+  var form = byId('reserve-form');
+  var emailInput = byId('reserve-email');
+  var errorEl = byId('reserve-error');
+  var successEl = byId('reserve-success');
+  var successBody = byId('reserve-success-body');
+  var SERIAL_COUNT = (serial && serial.count) || 500;
+
+  function hideError() {
+    if (errorEl) { errorEl.hidden = true; setText(errorEl, ''); }
+    if (serialInput) serialInput.removeAttribute('aria-invalid');
+    if (emailInput) emailInput.removeAttribute('aria-invalid');
+  }
+  function showError(key, field) {
+    if (serialInput) serialInput.removeAttribute('aria-invalid');
+    if (emailInput) emailInput.removeAttribute('aria-invalid');
+    if (errorEl) { setText(errorEl, copy(key)); errorEl.hidden = false; }
+    if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
+  }
+
+  function applySerial(n, source) {
+    state.serial = n;
+    if (serialMount) serialMount.setAttribute('data-selected', n === null ? 'none' : String(n));
+    call(serial, 'set', n);
+    setText(serialReadout, n === null ? copy('reserve.serial.empty') : copyN('reserve.serial.selected', n, 3));
+    if (serialInput && source !== 'input') serialInput.value = n === null ? '' : String(n);
+    call(devices.live, 'setSerial', n);
+    call(devices.hero, 'setSerial', n);
+    if (n !== null) hideError();
+  }
+
+  function pickSerial(n, source) {
+    n = Math.round(Number(n));
+    if (!isFinite(n) || n < 1 || n > SERIAL_COUNT) { applySerial(null, source); return; }
+    applySerial(n, source);
+  }
+
+  function swap(from, to, afterHide) {
+    // Cross-fade without a layout jump: the panel keeps the taller height while the swap happens.
+    var panel = from.parentNode;
+    if (panel && panel.getBoundingClientRect) panel.style.minHeight = Math.ceil(panel.getBoundingClientRect().height) + 'px';
+    function show() {
+      from.hidden = true;
+      from.classList.remove('is-leaving');
+      to.hidden = false;
+      if (!reduced) {
+        to.classList.remove('is-entering');
+        void to.offsetWidth;
+        to.classList.add('is-entering');
+        win.setTimeout(function () { to.classList.remove('is-entering'); }, 280);
+      }
+      if (afterHide) afterHide();
+    }
+    if (reduced) { show(); return; }
+    from.classList.add('is-leaving');
+    later('swap', 120, show);
+  }
+
+  function initSerial() {
+    applySerial(null, 'init');
+    if (serial) {
+      call(serial, 'onPick', function (n) { pickSerial(n, 'grid'); });
+      call(serial, 'onHover', function (n) { call(serial, 'hover', n); });
+    }
+    var prev = byId('serial-prev'), next = byId('serial-next'), rnd = byId('serial-random');
+    if (next) next.addEventListener('click', function () { pickSerial(state.serial === null ? 1 : (state.serial % SERIAL_COUNT) + 1, 'step'); });
+    if (prev) prev.addEventListener('click', function () { pickSerial(state.serial === null ? SERIAL_COUNT : ((state.serial - 2 + SERIAL_COUNT) % SERIAL_COUNT) + 1, 'step'); });
+    if (rnd) rnd.addEventListener('click', function () {
+      var n;
+      do { n = 1 + Math.floor(Math.random() * SERIAL_COUNT); } while (n === state.serial && SERIAL_COUNT > 1);
+      pickSerial(n, 'random');
+    });
+    if (serialInput) {
+      serialInput.addEventListener('input', function () {
+        var raw = serialInput.value.trim();
+        if (raw === '' || !/^\d+$/.test(raw)) { applySerial(null, 'input'); return; }
+        pickSerial(parseInt(raw, 10), 'input');
+      });
+      // on leaving the field, normalise whatever is there to the pick (or empty)
+      serialInput.addEventListener('blur', function () { serialInput.value = state.serial === null ? '' : String(state.serial); });
+    }
+    if (emailInput) emailInput.addEventListener('input', function () { if (errorEl && !errorEl.hidden) hideError(); });
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (state.serial === null) { showError('reserve.error.serial', serialInput); return; }
+        var email = emailInput ? emailInput.value.trim() : '';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showError('reserve.error.email', emailInput); return; }
+        setText(successBody, copyN('reserve.success.body', state.serial, 3));
+        if (successEl) {
+          // the panel height is measured while any error line is still showing, so nothing jumps
+          swap(form, successEl, function () { hideError(); if (form.parentNode) form.parentNode.style.minHeight = ''; safe(function () { successEl.focus({ preventScroll: true }); }); });
+        } else hideError();
+      });
+    }
+    var edit = byId('reserve-edit');
+    if (edit && successEl && form) {
+      edit.addEventListener('click', function () {
+        swap(successEl, form, function () {
+          if (form.parentNode) win.setTimeout(function () { form.parentNode.style.minHeight = ''; }, 300);
+          if (serialInput) safe(function () { serialInput.focus({ preventScroll: true }); });
+        });
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------ reduced motion, live */
+
+  function applyReduced() {
+    if (reduced) {
+      root.classList.remove('motion-ready');
+      motionOn = false;
+      revealAll();
+      $$('[data-motion~="reveal"], [data-motion~="reveal-stagger"], [data-motion~="rule-draw"], [data-motion~="wave-draw"]').forEach(function (el) { el.classList.add('is-in'); });
+      finishAllTweens();
+      cancelLater('wheelwalk'); cancelLater('desc'); cancelLater('swap');
+      if (descEl) descEl.classList.remove('is-swapping');
+      if (heroCancel) { var hc = heroCancel; heroCancel = null; hc(); }
+      if (!fl.touched && !fl.swept) { fl.swept = true; if (floatLevel) floatLevel.value = '78'; fl.level = 0.78; renderFloat(0.78); }
+    } else if (!motionOn) {
+      // everything already on screen or above it is marked in, so turning motion back on hides nothing
+      $$('[data-motion~="reveal"], [data-motion~="reveal-stagger"], [data-motion~="rule-draw"], [data-motion~="wave-draw"]').forEach(function (el) { el.classList.add('is-in'); });
+      root.classList.add('motion-ready');
+      motionOn = true;
+    }
+    syncInk();
+  }
+
+  /* ------------------------------------------------------------------ boot */
+
+  function boot() {
+    // Reveal safety first, synchronously: visible by default, hidden only under .motion-ready.
+    safe(initReveals);
+    safe(initPage);
+    safe(initWheel);
+    safe(initPattern);
+    safe(initRecord);
+    safe(initInk);
+    safe(initHero);
+    safe(initFloat);
+    safe(initNotes);
+    safe(initSerial);
+    if (mq) {
+      var onChange = function (e) { reduced = !!e.matches; applyReduced(); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+    syncInk();
+  }
+
+  boot();
+})();
+
+</script>
+</body>
+</html>

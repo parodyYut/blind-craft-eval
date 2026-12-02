@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadence — Focus soundscape studio</title>
+<meta name="description" content="Cadence builds a live, procedural soundscape for one focused session. Pick a mode, tune four layers, and start the clock.">
+<meta name="theme-color" content="#1d1713">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1713'/%3E%3Cpath d='M4 17c3-9 6-9 8 0s5 9 8 0 5-9 8 0' fill='none' stroke='%23e8b270' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-step="mode" data-mode="writing">
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="bar">
+    <a class="brand" href="./" aria-label="Cadence, start over">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 17c3-10 6-10 8.5 0s5.500 10 8.500 0 5-10 9 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>Cadence</span>
+    </a>
+
+    <nav class="stepper" aria-label="Progress">
+      <ol>
+        <li><button type="button" class="stp" data-go="mode"><span class="stp-n">1</span><span class="stp-t">Mode</span></button></li>
+        <li><button type="button" class="stp" data-go="sound"><span class="stp-n">2</span><span class="stp-t">Sound</span></button></li>
+        <li><button type="button" class="stp" data-go="focus"><span class="stp-n">3</span><span class="stp-t">Focus</span></button></li>
+      </ol>
+    </nav>
+
+    <p class="chip" id="chip" data-state="off"><i aria-hidden="true"></i><span id="chip-text">Silent</span></p>
+  </header>
+
+  <main id="main">
+    <!-- 1 · MODE -->
+    <section class="step" id="step-mode" data-step="mode" aria-labelledby="h-mode">
+      <div class="panel">
+        <p class="eyebrow reveal" style="--i:0">Mode · 1 of 3</p>
+        <h1 id="h-mode" class="reveal" style="--i:1" tabindex="-1">What are we making room for?</h1>
+        <p class="lede reveal" style="--i:2">Silence is rarely quiet. Say what you are about to do, and Cadence tunes the light and the sound around it.</p>
+        <p class="last-note reveal" style="--i:2" id="last-note" hidden></p>
+
+        <div class="modes reveal" style="--i:3" id="modes" role="radiogroup" aria-label="Session mode"></div>
+
+        <div class="length reveal" style="--i:4">
+          <div class="length-head"><p class="label" id="length-label">Session length</p><p class="hint" id="length-hint" aria-live="polite"></p></div>
+          <div class="seg" id="seg" role="radiogroup" aria-labelledby="length-label" style="--i:1">
+            <span class="seg-thumb" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="actions reveal" style="--i:5">
+          <button type="button" class="btn primary" id="to-sound">Tune the sound <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11m-4-4.500L15.500 10 11 14.500" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <p class="field-note reveal" style="--i:6"><i aria-hidden="true"></i><span id="field-note-text"></span></p>
+    </section>
+
+    <!-- 2 · SOUND -->
+    <section class="step" id="step-sound" data-step="sound" aria-labelledby="h-sound" hidden>
+      <div class="panel">
+        <div class="head-row reveal" style="--i:0">
+          <p class="eyebrow">Sound · 2 of 3</p>
+          <button type="button" class="link" id="reset-mix">Reset mix</button>
+        </div>
+        <h1 id="h-sound" class="reveal" style="--i:1" tabindex="-1">Build the room.</h1>
+        <p class="lede reveal" style="--i:2">Four layers, generated live in your browser. Nothing plays until you press Preview or Begin.</p>
+
+        <div class="mixer" id="mixer"></div>
+
+        <div class="master reveal" style="--i:6">
+          <label for="s-master">Overall level</label>
+          <output id="o-master" for="s-master">70</output>
+          <input class="slider quiet" id="s-master" type="range" min="0" max="100" step="1" value="70">
+        </div>
+
+        <div class="actions sticky reveal" style="--i:7">
+          <button type="button" class="btn ghost round" id="back-mode" aria-label="Back to mode"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16 10H5m4-4.500L4.500 10 9 14.500" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="btn ghost" id="preview" aria-pressed="false"><span class="ico" aria-hidden="true"></span><span id="preview-label">Preview sound</span></button>
+          <button type="button" class="btn primary" id="begin"></button>
+        </div>
+      </div>
+
+      <aside class="legend reveal" style="--i:5" aria-label="How the field reads your mix">
+        <p class="label">What the field is showing</p>
+        <ul id="legend"></ul>
+      </aside>
+    </section>
+
+    <!-- 3 · FOCUS -->
+    <section class="step" id="step-focus" data-step="focus" aria-labelledby="h-focus" hidden>
+      <div class="focus">
+        <h1 id="h-focus" class="sr-only" tabindex="-1">Focus session</h1>
+        <p class="eyebrow reveal" style="--i:0" id="focus-meta">Deep Writing · 25 min</p>
+
+        <div class="ring reveal" style="--i:1" id="ring" data-state="running">
+          <svg viewBox="0 0 300 300" aria-hidden="true">
+            <circle class="ring-glow" id="ring-glow" cx="150" cy="150" r="140" stroke-dasharray="879.65" stroke-dashoffset="0"/>
+            <circle class="ring-track" cx="150" cy="150" r="140"/>
+            <circle class="ring-prog" id="ring-prog" cx="150" cy="150" r="140" stroke-dasharray="879.65" stroke-dashoffset="0"/>
+          </svg>
+          <div class="ring-core"></div>
+          <div class="ring-text">
+            <div class="time" id="time" role="timer" aria-label="25 minutes remaining"></div>
+            <p class="status" id="status">Settle in. The first minutes are the hardest.</p>
+          </div>
+        </div>
+
+        <div class="controls reveal" style="--i:2">
+          <div class="ctl"><button type="button" class="rbtn" id="to-mixer" aria-label="Back to the mixer (pauses the session)"></button><span>Mixer</span></div>
+          <div class="ctl"><button type="button" class="rbtn primary" id="toggle-pause" aria-label="Pause session"></button><span id="pause-cap">Pause</span></div>
+          <div class="ctl"><button type="button" class="rbtn" id="toggle-mute" aria-pressed="false" aria-label="Mute sound"></button><span id="mute-cap">Mute</span></div>
+        </div>
+
+        <div class="nudges reveal" style="--i:3" id="nudges" role="group" aria-label="Nudge the mix"></div>
+
+        <div class="enders reveal" style="--i:4">
+          <button type="button" class="link" id="finish-early">Finish early</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="link demo" id="preview-complete">Skip to the end</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · REFLECTION -->
+    <section class="step" id="step-reflect" data-step="reflect" aria-labelledby="h-reflect" hidden>
+      <article class="card">
+        <p class="eyebrow reveal" style="--i:0" id="r-eyebrow">Session complete</p>
+        <h1 id="h-reflect" class="reveal" style="--i:1" tabindex="-1">25 minutes, held.</h1>
+        <p class="lede reveal" style="--i:2" id="r-lede"></p>
+
+        <dl class="stats reveal" style="--i:3">
+          <div><dt>Focused</dt><dd id="r-time">25:00</dd></div>
+          <div><dt>Planned</dt><dd id="r-plan">25 min</dd></div>
+          <div><dt>Mode</dt><dd id="r-mode">Deep Writing</dd></div>
+        </dl>
+
+        <div class="mixbars reveal" style="--i:4" id="r-mix" aria-label="The mix you worked in"></div>
+
+        <div class="reflect reveal" style="--i:5">
+          <p class="label" id="feel-label">How did the mix feel?</p>
+          <div class="feel" role="radiogroup" aria-labelledby="feel-label" id="feel"></div>
+          <p class="suggest" id="suggest" aria-live="polite"></p>
+          <button type="button" class="link" id="apply-feel" hidden>Nudge the mix for next time</button>
+
+          <label class="label" for="note">One line for next time</label>
+          <textarea id="note" rows="2" maxlength="240" placeholder="Where did you stop? What comes next?"></textarea>
+        </div>
+
+        <div class="actions reveal" style="--i:6">
+          <button type="button" class="btn primary" id="again">Begin another round</button>
+          <button type="button" class="btn ghost" id="save-note">Save note</button>
+          <span class="actions-links"><button type="button" class="link" id="adjust-mix">Adjust the mix</button><button type="button" class="link" id="change-mode">Change mode</button></span>
+        </div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="position:relative;z-index:5;padding:2rem;color:#f3ece2">Cadence needs JavaScript to draw the field and synthesise sound in your browser.</p></noscript>
+
+<script src="audio.js"></script>
+<script src="field.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

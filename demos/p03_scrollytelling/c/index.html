@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Invisible Counterparty: How Market Makers Keep Markets Liquid</title>
+<meta name="description" content="An interactive visual essay on order books, spreads, inventory risk and toxic flow — ending with a sandbox where you run the market-making desk.">
+<meta name="theme-color" content="#f4efe4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4efe4'/%3E%3Crect x='4' y='9' width='10' height='5' fill='%230e7c6b'/%3E%3Crect x='18' y='18' width='10' height='5' fill='%23d4512a'/%3E%3Crect x='14' y='13.5' width='4' height='5' fill='%2326346b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#story">Skip to the essay</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Back to the top"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">The Invisible Counterparty</span></a>
+  <nav aria-label="Chapters">
+    <ol class="chapters" id="chapterNav">
+      <li><button type="button" data-target="ch1"><b>1</b><span>The price</span></button></li>
+      <li><button type="button" data-target="ch2"><b>2</b><span>The book</span></button></li>
+      <li><button type="button" data-target="ch3"><b>3</b><span>The maker</span></button></li>
+      <li><button type="button" data-target="ch4"><b>4</b><span>Inventory</span></button></li>
+      <li><button type="button" data-target="ch5"><b>5</b><span>Toxic flow</span></button></li>
+      <li><button type="button" data-target="ch6"><b>6</b><span>Sandbox</span></button></li>
+    </ol>
+  </nav>
+  <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-text">
+    <p class="eyebrow">A visual essay on market structure</p>
+    <h1>The Invisible <span class="nowrap">Counterparty</span></h1>
+    <p class="subtitle">How market makers keep markets liquid&mdash;and why informed traders keep running them over.</p>
+    <p class="dek">Every time you tap <em>Buy</em>, someone sells to you in a fraction of a second. Nobody told them you were coming. This is what it costs them to be there.</p>
+    <p class="hero-meta"><span>6 chapters</span><span>~10 min</span><span>every graphic after this is live</span></p>
+    <button class="scroll-cue" type="button" data-target="ch1">Start with the price <span aria-hidden="true">&darr;</span></button>
+  </div>
+  <figure class="hero-art" aria-label="A stylised order book: teal bars of waiting buyers on the left, coral bars of waiting sellers on the right, and an empty gap in the middle marked with a question mark.">
+    <svg id="heroSvg" viewBox="0 0 520 440" role="presentation"></svg>
+    <figcaption>Every buyer on the left. Every seller on the right.<br>Between them: 4&cent; of nothing.</figcaption>
+  </figure>
+</section>
+
+<main class="scrolly" id="story">
+  <!-- The sticky stage. It comes first in the DOM so that on phones it can pin to the top. -->
+  <aside class="stage" id="stage" aria-label="Interactive graphic, changes as you read">
+    <div class="stage-head">
+      <span class="chip" id="stageChip">Chapter 1 &middot; The illusion of &ldquo;the price&rdquo;</span>
+      <span class="stage-step" id="stageStep" aria-hidden="true"></span>
+    </div>
+    <div class="scenes">
+
+      <!-- Scene 1 : time -->
+      <div class="scene on" data-scene="time">
+        <div class="stats" data-show="1b" hidden>
+          <div class="stat"><span class="k">Buyer pays up to</span><span class="v v-bid">$50.20</span></div>
+          <div class="stat"><span class="k">Seller wants at least</span><span class="v v-ask">$49.90</span></div>
+          <div class="stat"><span class="k">Trades</span><span class="v" data-k="trades">0</span></div>
+        </div>
+        <div class="canvas"><svg role="img" aria-label="Timeline of a buyer and a seller who arrive at different times"></svg></div>
+        <div class="controls" data-show="1b" hidden>
+          <button type="button" class="btn" data-act="replay">&#8635; Replay the clock</button>
+          <label class="slider"><span>Buyer&rsquo;s patience</span><input type="range" min="1" max="6" step="0.1" value="2" data-k="patience" aria-label="Buyer's patience in seconds"><output data-k="patienceOut">2.0 s</output></label>
+        </div>
+        <p class="caption" aria-live="polite"></p>
+      </div>
+
+      <!-- Scene 2 : the book -->
+      <div class="scene" data-scene="book">
+        <div class="stats">
+          <div class="stat"><span class="k">Best bid</span><span class="v v-bid" data-k="bid">&mdash;</span></div>
+          <div class="stat"><span class="k">Best ask</span><span class="v v-ask" data-k="ask">&mdash;</span></div>
+          <div class="stat"><span class="k">Spread</span><span class="v" data-k="spread">&mdash;</span></div>
+          <div class="stat"><span class="k">Mid-price</span><span class="v" data-k="mid">&mdash;</span></div>
+        </div>
+        <div class="canvas"><svg role="img" aria-label="Limit order book: bids in teal on the left, asks in coral on the right, by price level"></svg></div>
+        <div class="controls">
+          <button type="button" class="btn bid" data-act="buy">Market buy 500</button>
+          <button type="button" class="btn ask" data-act="sell">Market sell 500</button>
+          <button type="button" class="btn" data-act="narrow">Post a tighter quote</button>
+          <button type="button" class="btn ghost" data-act="reset">Reset</button>
+        </div>
+        <p class="caption" aria-live="polite"></p>
+      </div>
+
+      <!-- Scene 3 : the market maker -->
+      <div class="scene" data-scene="mm">
+        <div class="stats">
+          <div class="stat"><span class="k">Fills</span><span class="v" data-k="fills">0</span></div>
+          <div class="stat"><span class="k">Earned vs mid</span><span class="v v-mm" data-k="earned">$0.00</span></div>
+          <div class="stat"><span class="k">Inventory</span><span class="v" data-k="inv">0 sh</span></div>
+        </div>
+        <div class="canvas"><svg role="img" aria-label="Order book with the market maker's quotes in indigo and random orders arriving"></svg></div>
+        <div class="controls">
+          <button type="button" class="btn bid" data-act="buyer">A buyer arrives</button>
+          <button type="button" class="btn ask" data-act="seller">A seller arrives</button>
+          <button type="button" class="btn" data-act="auto" aria-pressed="false">Resume the crowd</button>
+          <button type="button" class="btn ghost" data-act="reset">Reset</button>
+        </div>
+        <p class="caption" aria-live="polite"></p>
+      </div>
+
+      <!-- Scene 4 : inventory -->
+      <div class="scene" data-scene="inv">
+        <div class="stats">
+          <div class="stat"><span class="k">Inventory (shares)</span><span class="v" data-k="inv">0 sh</span></div>
+          <div class="stat"><span class="k">Quotes shifted</span><span class="v" data-k="shift">0&cent;</span></div>
+          <div class="stat"><span class="k">If sold now</span><span class="v" data-k="pnl">$0.00</span></div>
+        </div>
+        <div class="canvas"><svg role="img" aria-label="Market maker inventory gauge above the order book; quotes shift as inventory grows"></svg></div>
+        <div class="controls">
+          <button type="button" class="btn ask" data-act="wave">Send a sell wave</button>
+          <button type="button" class="btn toggle" data-act="skew" aria-pressed="false"><i aria-hidden="true"></i>Skew quotes</button>
+          <button type="button" class="btn" data-act="slip">Price slips 5&cent;</button>
+          <button type="button" class="btn ghost" data-act="reset">Reset</button>
+        </div>
+        <p class="caption" aria-live="polite"></p>
+      </div>
+
+      <!-- Scene 5 : toxic flow -->
+      <div class="scene" data-scene="tox">
+        <div class="stats">
+          <div class="stat"><span class="k">True value</span><span class="v v-gold" data-k="truth">$50.00</span></div>
+          <div class="stat"><span class="k">MM quotes</span><span class="v v-mm" data-k="quotes">&mdash;</span></div>
+          <div class="stat"><span class="k">Break-even h</span><span class="v" data-k="be">&mdash;</span></div>
+          <div class="stat"><span class="k">Lost to news</span><span class="v v-ask" data-k="loss">$0.00</span></div>
+        </div>
+        <div class="canvas"><svg role="img" aria-label="Market maker's stale quotes being swept by an informed trader after the true value jumps"></svg></div>
+        <div class="controls">
+          <button type="button" class="btn gold" data-act="news">&#9889; Break the news</button>
+          <button type="button" class="btn ghost" data-act="reset">Reset</button>
+          <label class="slider" data-show="5b" hidden><span>Informed orders</span><input type="range" min="0" max="40" step="1" value="10" data-k="p" aria-label="Share of orders that are informed, percent"><output data-k="pOut">10%</output></label>
+          <label class="slider" data-show="5b" hidden><span>News size</span><input type="range" min="4" max="24" step="1" value="10" data-k="J" aria-label="News size in cents"><output data-k="JOut">10&cent;</output></label>
+        </div>
+        <p class="caption" aria-live="polite"></p>
+      </div>
+
+    </div>
+  </aside>
+
+  <div class="steps">
+
+    <article class="step" id="ch1" data-step="1a" data-scene="time" data-chapter="1">
+      <div class="step-body">
+        <p class="eyebrow"><span class="num">01</span> No single price</p>
+        <h2>The Illusion of &ldquo;The&nbsp;Price&rdquo;</h2>
+        <p class="lede">Open any trading app. A number glows at you: <strong>$50.12</strong>. It feels like a fact, the way a thermometer reading is a fact.</p>
+        <p>It isn&rsquo;t. That number is the price of the <em>last trade</em>&mdash;a receipt for something two strangers agreed on a few minutes ago. It tells you what happened. It doesn&rsquo;t tell you what you can do.</p>
+        <p>Can you buy a share at $50.12 right now? Maybe. The only way to find out is to try, and by then the number may have moved.</p>
+      </div>
+    </article>
+
+    <article class="step" data-step="1b" data-scene="time" data-chapter="1">
+      <div class="step-body">
+        <p>Here is the problem in its purest form. At <strong>1 second</strong>, a buyer walks into an empty market. She&rsquo;d pay up to <span class="bid-t">$50.20</span>. Nobody is selling, so she waits&mdash;and at 3 seconds, gives up.</p>
+        <p>At <strong>5 seconds</strong>, a seller walks in. He&rsquo;d accept as little as <span class="ask-t">$49.90</span>. Nobody is buying.</p>
+        <p>They would have shaken hands anywhere between $49.90 and $50.20. They missed each other by two seconds. Drag the slider to see how long she&rsquo;d have to wait for a price to exist at all.</p>
+        <p class="takeaway">A price needs two people in the same place at the same moment. Without someone standing there the whole time, there is no price&mdash;only people who just missed each other.</p>
+      </div>
+    </article>
+
+    <article class="step" id="ch2" data-step="2a" data-scene="book" data-chapter="2">
+      <div class="step-body">
+        <p class="eyebrow"><span class="num">02</span> A waiting room with a ruler</p>
+        <h2>The Limit Order Book</h2>
+        <p class="lede">Markets fix the timing problem with a public waiting room. A <strong>limit order</strong> is a promise with a price on it: <em>I&rsquo;ll buy 300 shares, but only at $49.98 or lower.</em> It doesn&rsquo;t trade. It queues.</p>
+        <p>Pile up thousands of those promises and sort them by price. Buyers&rsquo; <span class="bid-t">bids</span> stack up on the left in teal. Sellers&rsquo; <span class="ask-t">asks</span> stack up on the right in coral. Every bar is shares waiting at that price.</p>
+      </div>
+    </article>
+
+    <article class="step" data-step="2b" data-scene="book" data-chapter="2">
+      <div class="step-body">
+        <p>Look at the middle. The highest bid and the lowest ask don&rsquo;t touch. The gap between them is the <strong>bid-ask spread</strong>&mdash;here, 4&cent; of nothing.</p>
+        <p>Its midpoint is the <strong>mid-price</strong>: the nearest thing to &ldquo;the price&rdquo; that exists, and the one number nobody can actually trade at.</p>
+      </div>
+    </article>
+
+    <article class="step" data-step="2c" data-scene="book" data-chapter="2">
+      <div class="step-body">
+        <p>To trade <em>now</em> instead of waiting, send a <strong>market order</strong>: <em>buy 500, whatever it costs.</em> It doesn&rsquo;t queue. It walks up the ladder eating asks. Press the buttons and watch what happens to the spread afterwards.</p>
+        <p>You just paid a few cents over the mid for the privilege of not waiting. That is what a spread is: <strong>the price of immediacy</strong>.</p>
+        <p class="takeaway">Watch the hole you left fill back in. New orders rush into any gap. Somebody is doing that on purpose.</p>
+      </div>
+    </article>
+
+    <article class="step" id="ch3" data-step="3a" data-scene="mm" data-chapter="3">
+      <div class="step-body">
+        <p class="eyebrow"><span class="num">03</span> The one who is always there</p>
+        <h2>Enter the Market&nbsp;Maker</h2>
+        <p class="lede">A <strong>market maker</strong> is a firm that posts a price to buy and a price to sell at the same time, all day, in every stock it covers&mdash;so whoever arrives next always has someone to trade with.</p>
+        <p>They are the <span class="mm-t">indigo</span> bars. Bid <strong>$49.99</strong>, ask <strong>$50.01</strong>: a 2&cent; spread, tighter than anyone else&rsquo;s, so incoming orders reach them first.</p>
+      </div>
+    </article>
+
+    <article class="step" data-step="3b" data-scene="mm" data-chapter="3">
+      <div class="step-body">
+        <p>Now let people arrive, at random. A pension fund rebalancing. A first-time investor. Someone selling shares to cover rent. None of them knows anything the market doesn&rsquo;t.</p>
+        <p>Each buyer pays $50.01 and each seller receives $49.99. Measured against the $50.00 mid-price, every fill earns the market maker 1&cent; a share. Buy from one person and sell to the next and that&rsquo;s 2&cent;. It&rsquo;s a pittance. Do it a hundred thousand times a day and it&rsquo;s a business.</p>
+        <p class="takeaway">The market maker isn&rsquo;t betting on direction. It&rsquo;s renting out its patience at 2&cent; a share&mdash;the patience our buyer didn&rsquo;t have in Chapter 1.</p>
+        <p class="aside">There&rsquo;s an &ldquo;if&rdquo; hiding in that sentence. Keep reading.</p>
+      </div>
+    </article>
+
+    <article class="step" id="ch4" data-step="4a" data-scene="inv" data-chapter="4">
+      <div class="step-body">
+        <p class="eyebrow"><span class="num">04</span> The cost of saying yes</p>
+        <h2>Inventory Risk</h2>
+        <p class="lede">The market maker only keeps the spread if buyers and sellers show up in roughly equal numbers. Every share they&rsquo;re stuck holding is a bet on direction they never wanted to make.</p>
+        <p>That pile of shares is <strong>inventory</strong>. Crowds aren&rsquo;t polite, so send one: ten sell orders in three seconds. Every seller takes the market maker&rsquo;s bid. Watch the gauge at the top of the graphic fill toward its risk limit, the dotted lines.</p>
+      </div>
+    </article>
+
+    <article class="step" data-step="4b" data-scene="inv" data-chapter="4">
+      <div class="step-body">
+        <p>Heavy selling also drags the true price down, so the shares the market maker just bought are worth less by the second. Without a defense they sit on 800 shares, the most their risk rules allow, and every one is losing.</p>
+        <p>The defence is to <strong>skew</strong>. When long, shift both quotes lower: a lower bid says <em>I don&rsquo;t want more</em>, a lower ask says <em>take these off my hands</em>. Skew is now on, at 0.4&cent; per 100 shares held. Watch both quotes slide down and the shares drain out, then reset and send the same wave to compare.</p>
+        <p>It costs something: selling at a discount gives up some of the spread. It&rsquo;s insurance. Once inventory drains, press <em>Price slips 5&cent;</em> and compare the damage with skew on and off.</p>
+      </div>
+    </article>
+
+    <article class="step" id="ch5" data-step="5a" data-scene="tox" data-chapter="5">
+      <div class="step-body">
+        <p class="eyebrow"><span class="num">05</span> Toxic flow</p>
+        <h2>Adverse Selection</h2>
+        <p class="lede">So far every customer was random. Now meet the one who isn&rsquo;t. At 10:00:00 a headline lands: the company just won a contract. The true value of the share jumps 10&cent; to <strong>$50.10</strong>.</p>
+        <p>Meet the same market maker, still quoting a 2&cent; spread, now five price levels deep so it can fill bigger orders. Its quotes can&rsquo;t move as fast as a headline. For about a second, the ask still says $50.01. A trader who read the news first buys every share offered below $50.10. Press <span class="gold-t">&#9889; Break the news</span>.</p>
+      </div>
+    </article>
+
+    <article class="step" data-step="5b" data-scene="tox" data-chapter="5">
+      <div class="step-body">
+        <p>The market maker just sold shares at $50.01 that were worth $50.10, and not through bad luck. <em>The customers who are right are exactly the ones who trade with you.</em> Economists call this <strong>adverse selection</strong>. Traders call the flow <strong>toxic</strong>.</p>
+        <p>And the market maker can&rsquo;t tell who is who. So the spread has to be wide enough that what ordinary customers pay covers the occasional ambush. If a fraction <em>p</em> of orders are informed, and news moves the price by <em>J</em>, the break-even half-spread <em>h</em> (half the gap between bid and ask) is simply</p>
+        <p class="formula" aria-label="break-even half-spread equals p times J"><i>h</i> = <i>p</i> &times; <i>J</i></p>
+        <p>At 10% informed flow and 10&cent; news, <em>h</em> is 1&cent;, which is the 2&cent; spread you saw in Chapter 3. Slide them up. More informed flow, or bigger news, and the spread must widen. That is why spreads gape at earnings releases and on &ldquo;volatile&rdquo; days. It&rsquo;s arithmetic, not greed.</p>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<section class="sandbox" id="ch6" aria-labelledby="sbTitle">
+  <div class="sb-wrap">
+    <header class="sb-head">
+      <div>
+        <p class="eyebrow"><span class="num">06</span> Your turn</p>
+        <h2 id="sbTitle">Be the Market&nbsp;Maker</h2>
+      </div>
+      <div>
+        <p class="lede">Two dials: <strong>spread width</strong>, how far apart your bid and ask sit, and <strong>inventory skew</strong>, how hard you lean your quotes against your position. Then 15 seconds of orders hit you. Every run faces the same stream, so the dials are the only thing that changes.</p>
+        <p class="hint">The challenge: finish above $100 on the normal day <em>and</em> above $0 on the volatile one, with a single pair of dials.</p>
+        <p class="goal" id="challenge" aria-live="polite"></p>
+      </div>
+    </header>
+
+    <div class="sb-grid">
+      <form class="sb-panel" id="sbForm" onsubmit="return false">
+        <fieldset class="seg" aria-label="Market regime">
+          <legend>Market regime</legend>
+          <label><input type="radio" name="regime" value="normal" checked><span>Normal day</span></label>
+          <label><input type="radio" name="regime" value="volatile"><span>Volatile day</span></label>
+        </fieldset>
+        <p class="regime-note" id="regimeNote"></p>
+
+        <div class="dial">
+          <label for="spreadIn">Spread width</label>
+          <div class="dial-row"><input id="spreadIn" type="range" min="2" max="24" step="1" value="4"><output id="spreadOut"></output></div>
+          <p class="dial-note" id="spreadNote"></p>
+        </div>
+        <div class="dial">
+          <label for="skewIn">Inventory skew <small>&cent; per 100 shares held</small></label>
+          <div class="dial-row"><input id="skewIn" type="range" min="0" max="2" step="0.25" value="0"><output id="skewOut"></output></div>
+          <p class="dial-note" id="skewNote"></p>
+        </div>
+
+        <div class="sb-actions">
+          <button type="button" class="btn primary" id="runBtn">&#9654; Run 15 seconds</button>
+          <button type="button" class="btn ghost" id="skipBtn" disabled>Skip to the end</button>
+          <button type="button" class="btn ghost" id="seedBtn">New order stream</button>
+        </div>
+        <div class="history" id="history" hidden>
+          <h3>Your runs</h3>
+          <ol id="historyList"></ol>
+        </div>
+      </form>
+
+      <div class="sb-view">
+        <div class="stats sb-stats">
+          <div class="stat"><span class="k">Clock</span><span class="v" id="sbClock">0:00 / 0:15</span></div>
+          <div class="stat"><span class="k">P&amp;L</span><span class="v" id="sbPnl">$0.00</span></div>
+          <div class="stat"><span class="k">Fills</span><span class="v" id="sbFills">0</span></div>
+          <div class="stat inv-stat"><span class="k">Inventory (shares)</span><span class="v" id="sbInv">0 sh</span><span class="meter" aria-hidden="true"><i id="sbMeter"></i></span></div>
+        </div>
+        <div class="sb-canvas" id="sbCanvas"><svg id="sbSvg" role="img" aria-label="Live chart: true value, your quotes and fills on top; your profit and loss below"></svg></div>
+        <div class="sb-legend" aria-hidden="true">
+          <span><i class="dot t-bid"></i>You bought</span>
+          <span><i class="dot t-ask"></i>You sold</span>
+          <span><i class="x"></i>Sold to someone who already knew</span>
+          <span><i class="band"></i>Your quotes</span>
+        </div>
+        <div class="result" id="result" hidden aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="coda" id="coda">
+  <div class="coda-body">
+    <p class="eyebrow">What the spread really is</p>
+    <h2>What the spread pays for</h2>
+    <figure class="coda-art"><svg id="codaSvg" viewBox="0 0 520 440" role="img" aria-label="The opening order book again, but now an indigo market-maker bid and ask stand in the gap between buyers and sellers."></svg><figcaption>Same market, one hour later. The gap now has someone standing in it.</figcaption></figure>
+    <p class="lede">Next time you tap <em>Buy</em> and the price barely twitches, remember what was behind it: a firm that stood in the gap before you arrived, quoted both sides, and stayed solvent through the hours when someone knew more than it did.</p>
+    <p>The spread pays for three things, and you have now watched each one hurt:</p>
+    <ol class="three">
+      <li><b>Waiting.</b> Someone stood there so you didn&rsquo;t have to (Chapter 1).</li>
+      <li><b>Holding.</b> Someone absorbed shares nobody else wanted yet (Chapter 4).</li>
+      <li><b>Being wrong.</b> Someone traded against a person who already knew (Chapter 5).</li>
+    </ol>
+    <p class="pull">Tight spreads are what it looks like when all three are cheap. Wide spreads are what it looks like when they aren&rsquo;t.</p>
+
+    <details class="notes-wrap"><summary>What this model leaves out, and where the ideas come from</summary>
+    <div class="notes">
+      <div>
+        <h3>What this model leaves out</h3>
+        <ul>
+          <li>Many competing market makers. Competition is why real spreads are often a single cent.</li>
+          <li>Queue priority, hidden orders, fees and rebates.</li>
+          <li>Real speed. Quotes go stale in microseconds. Here it&rsquo;s about a second in Chapter 5 and 0.3 seconds in the sandbox, slowed so you can watch.</li>
+          <li>Hedging in other markets, which is how real desks cut inventory risk.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Where the ideas come from</h3>
+        <ul>
+          <li>Glosten &amp; Milgrom (1985), <em>Bid, ask and transaction prices in a specialist market with heterogeneously informed traders</em>. The idea behind <em>h</em>&nbsp;&asymp;&nbsp;<em>p</em>&nbsp;&times;&nbsp;<em>J</em>, which is a first-order simplification of their model.</li>
+          <li>Ho &amp; Stoll (1981), on inventory and quote setting.</li>
+          <li>Avellaneda &amp; Stoikov (2008), <em>High-frequency trading in a limit order book</em>. The idea behind inventory skew.</li>
+        </ul>
+      </div>
+    </div>
+    </details>
+    <div class="coda-cta"><button type="button" class="btn primary" id="replayBtn">Replay the sandbox on a volatile day &rarr;</button></div>
+    <p class="fine">All numbers are simulated. Nothing here is investment advice.</p>
+  </div>
+</section>
+
+<footer class="foot">
+  <span>The Invisible Counterparty</span>
+  <button type="button" data-target="top">Back to the top &uarr;</button>
+</footer>
+
+<noscript><p class="noscript">This essay is interactive and needs JavaScript. The text above reads on its own; the simulations will not run.</p></noscript>
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+/* =====================================================================
+   parts/motion.css — transitions, reveal, micro-interactions, reduced motion.
+   Loaded after styles.css. Animates only transform / opacity / colour tokens.
+   Nothing here can leave content invisible: every hidden state is gated by
+   html.motion-ready AND :not(.is-in), and motion.js force-adds .is-in on a failsafe.
+   ===================================================================== */
+
+/* ---------- 1. Reveal (first intersect). Visible by default. ---------- */
+[data-motion="reveal"] {
+  transition: opacity var(--dur-l, 520ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)) var(--reveal-delay, 0ms),
+              transform var(--dur-l, 520ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)) var(--reveal-delay, 0ms);
+}
+html.motion-ready [data-motion="reveal"]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+/* ---------- 2. Scene cross-fade (stage frame never moves) ---------- */
+.scene {
+  transform: translateY(10px);
+  transition: opacity 180ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              transform 180ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              visibility 0s linear 180ms;
+}
+.scene.is-active {
+  transform: translateY(0);
+  transition: opacity 420ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              transform 420ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              visibility 0s linear 0s;
+}
+.scene:not(.is-active) { pointer-events: none; }
+
+/* Stage figure title swap: one-shot entrance (no fill-mode, so it can never stay hidden) */
+.stage__title.is-swap { animation: title-in 320ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+@keyframes title-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 3. SVG tweens (Visual sets style.transform on .mv, opacity on .fade) ---------- */
+.mv   { transition: transform var(--dur-m, 280ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+.fade { transition: opacity var(--dur-m, 280ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+
+/* ---------- 4. Step activation, nav, progress ---------- */
+.step {
+  transition: border-left-color 200ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              background-color 200ms var(--ease-out, cubic-bezier(0.22,1,0.36,1));
+}
+.step__label { transition: color 200ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+
+#chapter-nav { position: relative; }
+.nav-ind {
+  position: absolute; left: 0; top: 0; width: 100px; height: 2px;
+  background: var(--ink, #15202B);
+  transform-origin: 0 50%;
+  transform: translate(0, 0) scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-ind.is-on { opacity: 1; }
+.nav-ind.is-placed {
+  transition: transform var(--dur-m, 280ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              opacity var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1));
+}
+#progress-bar { will-change: transform; transform-origin: 0 50%; }
+.chapter-btn { transition: color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), background-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+.chapter-btn__num { transition: background-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), border-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+
+/* ---------- 5. Micro-interactions (150 ms) ---------- */
+[data-motion="control"] {
+  transition: transform var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              background-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              border-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)),
+              color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1));
+}
+button[data-motion="control"]:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(0.97); }
+.btn { transition: transform var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), background-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), border-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+.btn[aria-disabled="true"] { opacity: 0.7; }
+.switch__knob { transition: transform 180ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)), background-color var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+.switch[aria-disabled="true"] { cursor: not-allowed; }
+.switch[aria-disabled="true"] .switch__label { color: var(--ink-2, #46515C); }
+
+input[type="range"]::-webkit-slider-thumb { transition: transform var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), box-shadow var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+input[type="range"]:active:not(:disabled)::-webkit-slider-thumb { transform: scale(1.08); }
+input[type="range"]::-moz-range-thumb { transition: transform var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)), box-shadow var(--dur-s, 150ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+input[type="range"]:active:not(:disabled)::-moz-range-thumb { transform: scale(1.08); }
+
+/* One-shot pulse (HTML readouts and SVG groups). Class is removed by JS after 640 ms. */
+@keyframes flash {
+  0%   { background-color: var(--signal-soft, #F7E5B8); outline: 2px solid var(--signal, #D99A1E); outline-offset: 2px; }
+  100% { background-color: transparent; outline: 2px solid transparent; outline-offset: 2px; }
+}
+@keyframes flash-svg {
+  0%   { opacity: 0.35; transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.is-flash { animation: flash 600ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+svg .is-flash, svg.is-flash { animation: flash-svg 600ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)); transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* Sandbox result: one-shot rise when [hidden] is removed */
+#sb-result:not([hidden]) { animation: result-in var(--dur-l, 520ms) var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
+@keyframes result-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 6. Intro: nothing hidden. One subtle ambient drift, one optional cue. ---------- */
+#intro-viz { animation: drift 9s ease-in-out infinite; }
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+[data-motion="cue"] { animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(6px); }
+}
+
+/* ---------- 7. Reduced motion: no transitions, no animation, no transform tweens ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  [data-motion="reveal"], html.motion-ready [data-motion="reveal"]:not(.is-in) { opacity: 1 !important; transform: none !important; }
+  .scene, .scene.is-active { transform: none !important; }
+  .nav-ind { transition: none !important; }
+  #intro-viz, [data-motion="cue"] { animation: none !important; transform: none !important; }
+  .is-flash { outline: 2px solid var(--signal-line, #A87206); outline-offset: 2px; background-color: var(--signal-soft, #F7E5B8); }
+  svg .is-flash { outline: none; background: none; }
+}
+/* same rules when the page is forced into the reduced path with ?reduced=1 (motion.js adds html.is-reduced) */
+html.is-reduced *, html.is-reduced *::before, html.is-reduced *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+html.is-reduced [data-motion="reveal"], html.is-reduced.motion-ready [data-motion="reveal"]:not(.is-in) { opacity: 1 !important; transform: none !important; }
+html.is-reduced .scene, html.is-reduced .scene.is-active { transform: none !important; }
+html.is-reduced #intro-viz, html.is-reduced [data-motion="cue"] { animation: none !important; transform: none !important; }
+html.is-reduced .is-flash { outline: 2px solid var(--signal-line, #A87206); outline-offset: 2px; background-color: var(--signal-soft, #F7E5B8); }
+html.is-reduced svg .is-flash { outline: none; background: none; }

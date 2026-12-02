@@ -1,0 +1,186 @@
+/* motion.css — Worker D. Slide switching, entry choreography, interaction feedback, reduced motion.
+   Rules:
+   - Entry animations are CSS keyframes with fill-mode `backwards` (never "start hidden + transition"):
+     after the animation the element returns to its natural (final) style, so nothing can stay at opacity:0.
+   - Every entry: delay <= 150 ms (--d 0..5 * 30 ms), duration <= 330 ms  =>  complete <= 480 ms.
+   - Only transform / opacity / stroke-dashoffset are animated.
+   - No ambient / looping motion anywhere.
+   - Low-specificity fallbacks use :where() so styles.css (Worker C) always wins. */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ---------- Slide visibility (stage mode) ---------- */
+html:not(.js) .slide { display: none; }
+html:not(.js) #slide-01 { display: block; }
+
+html.js body:not(.is-stack) .slide { display: none; }
+html.js body:not(.is-stack) .slide.is-active { display: block; z-index: 2; }
+html.js body:not(.is-stack) .slide.is-leaving {
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+  animation: m-leave 160ms var(--ease-io) both;
+}
+/* stack mode (<= 720 px): every slide visible, final state */
+body.is-stack .slide { display: block; }
+html:has(body.is-stack), body.is-stack { overflow-x: hidden; overflow-y: auto; height: auto; }
+
+/* ---------- Keyframes ---------- */
+@keyframes m-leave   { from { opacity: 1; } to { opacity: 0; } }
+@keyframes m-rise    { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes m-fade    { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-scale   { from { opacity: 0; transform: scale(.965); } to { opacity: 1; transform: none; } }
+@keyframes m-bar     { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes m-bar-v   { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes m-draw    { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes m-pop     { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes m-panel   { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes m-ov-in   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-ov-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Entry choreography (runs on every visit: inactive slides are display:none) ---------- */
+[data-motion] { --d: 0; }
+[data-motion-delay="0"] { --d: 0; }
+[data-motion-delay="1"] { --d: 1; }
+[data-motion-delay="2"] { --d: 2; }
+[data-motion-delay="3"] { --d: 3; }
+[data-motion-delay="4"] { --d: 4; }
+[data-motion-delay="5"] { --d: 5; }
+
+.slide.is-active [data-motion="rise"] {
+  animation: m-rise 320ms var(--ease-out) backwards;
+  animation-delay: calc(var(--d, 0) * 30ms);
+}
+.slide.is-active [data-motion="fade"] {
+  animation: m-fade 280ms var(--ease-out) backwards;
+  animation-delay: calc(var(--d, 0) * 30ms);
+}
+.slide.is-active [data-motion="scale-in"] {
+  animation: m-scale 330ms var(--ease-out) backwards;
+  animation-delay: calc(var(--d, 0) * 30ms);
+  transform-origin: 50% 50%;
+}
+.slide.is-active [data-motion="bar"] {
+  animation: m-bar 330ms var(--ease-out) backwards;
+  animation-delay: calc(var(--d, 0) * 30ms);
+  transform-origin: 0 50%;
+}
+.slide.is-active [data-motion="bar-v"] {
+  animation: m-bar-v 330ms var(--ease-out) backwards;
+  animation-delay: calc(var(--d, 0) * 30ms);
+  transform-origin: 50% 100%;
+}
+.slide.is-active [data-motion="draw"] {
+  animation: m-draw 330ms var(--ease-out) backwards;
+  animation-delay: calc(var(--d, 0) * 30ms);
+}
+.slide.is-active [data-motion="pop"] {
+  animation: m-pop 280ms var(--ease-out) backwards;
+  animation-delay: calc(var(--d, 0) * 30ms);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+/* count: number is tweened by JS (360 ms); a fade-free element, final text is always in the DOM */
+[data-motion="count"] { font-variant-numeric: tabular-nums; }
+
+/* Tab panel swap (functional feedback) */
+.slide.is-active [role="tabpanel"]:not([hidden]) { animation: m-panel 200ms var(--ease-out) backwards; }
+
+/* ---------- Progress bar ---------- */
+:where(#progress-bar) { display: block; width: 100%; height: 100%; }
+#progress-bar {
+  transform-origin: 0 50%;
+  transition: transform 260ms var(--ease-io);
+}
+
+/* ---------- UI feedback: 150 ms ---------- */
+#deck-chrome button, .seg, .port-chip, [role="tab"], .ov-thumb, #btn-overview-close {
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out),
+              color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), transform 150ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+#deck-chrome button:active, .seg:active, .port-chip:active, [role="tab"]:active,
+.ov-thumb:active, #btn-overview-close:active { transform: scale(.98); }
+:where(#deck-chrome button) { cursor: pointer; }
+:where(#deck-chrome button[disabled]) { opacity: .38; cursor: default; pointer-events: none; }
+:where(.seg, .port-chip, [role="tab"], .ov-thumb, #btn-overview-close) { cursor: pointer; }
+
+/* Size toggle (slide 5): lift 200 ms */
+.size-card { transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out); }
+.size-card.is-focus { transform: translateY(-4px); }
+#chart-sizes .chart-row { transition: background-color 150ms var(--ease-out), transform 200ms var(--ease-out); }
+
+/* Eco tabs (slide 11): sliding indicator (created by motion.js), diagram state cross-fade */
+#eco-tabs { position: relative; }
+.tab-indicator {
+  position: absolute; left: 0; top: 0;
+  width: 1px; height: 3px;
+  background: var(--accent, #0071E3);
+  transform-origin: 0 0;
+  transform: translate(var(--x, 0px), var(--y, 0px)) scaleX(var(--w, 0));
+  transition: transform 220ms var(--ease-io);
+  pointer-events: none;
+}
+.tab-indicator.is-instant { transition: none; }
+#diagram-eco [data-state-show] { transition: opacity 200ms var(--ease-out); }
+
+/* Port hot state (slide 12): 180 ms */
+[data-port-shape] {
+  transition: transform 180ms var(--ease-out), stroke 180ms var(--ease-out), fill 180ms var(--ease-out), opacity 180ms var(--ease-out);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.port-chip { transition-duration: 180ms; }
+
+/* ---------- Overview ---------- */
+#overview[hidden] { display: none !important; }
+:where(#overview) {
+  position: fixed; inset: 0; z-index: 50; overflow: auto;
+  background: var(--bg, #F6FAFD);
+}
+#overview:not([hidden]) { animation: m-ov-in 180ms var(--ease-out) backwards; }
+#overview:not([hidden]) #overview-grid > li {
+  animation: m-ov-rise 220ms var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 7) * 20ms);
+}
+:where(#overview-grid) { list-style: none; margin: 0; padding: 0; }
+:where(.ov-thumb) {
+  position: relative; display: block; width: 100%; padding: 0; margin: 0;
+  border: 2px solid var(--line, #D3E2EC); border-radius: 12px; overflow: hidden;
+  background: var(--bg, #F6FAFD); font: inherit; color: inherit;
+}
+:where(.ov-thumb[aria-current="true"]) { border-color: var(--accent, #0071E3); }
+:where(.ov-thumb:focus-visible) { outline: 3px solid var(--accent, #0071E3); outline-offset: 2px; }
+:where(.ov-num) {
+  position: absolute; left: 8px; bottom: 8px; z-index: 3; min-width: 28px; padding: 2px 8px;
+  border-radius: 999px; background: var(--ink, #0F2A43); color: #fff;
+  font: 600 15px/1.4 "SF Mono", ui-monospace, Menlo, Consolas, monospace; text-align: center;
+}
+.ov-frame { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; pointer-events: none; background: var(--bg, #F6FAFD); }
+#overview .ov-frame > .slide {
+  position: absolute; left: 0; top: 0; right: auto; bottom: auto;
+  width: 1440px; height: 810px; display: block; z-index: auto;
+  transform: scale(var(--ov-scale, .25)); transform-origin: 0 0;
+}
+
+/* touch: allow vertical scroll, we handle horizontal swipes */
+:where(#stage) { touch-action: pan-y; }
+
+/* ---------- Static (overview clones, stack mode): final state, no animation ---------- */
+.is-static, .is-static *, .is-static *::before, .is-static *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ---------- Reduced motion: instant cuts, final states ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  html.js body:not(.is-stack) .slide.is-leaving { display: none !important; }
+}
